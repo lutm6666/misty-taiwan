@@ -1,0 +1,103 @@
+const test = require('node:test'), assert = require('node:assert/strict'), fs = require('fs'), path = require('path');
+const E = require('../engine.js');
+const dir = path.join(__dirname, '../story');
+for (const f of fs.readdirSync(dir).filter(f => f.endsWith('.js'))) require(path.join(dir, f));
+const story = globalThis.MISTY.practice;
+const text = list => list.map(e => e.text || '').join('｜');
+
+test('每份劇本都走得到結局，文字也沒有超量', () => {
+  for (const s of Object.values(globalThis.MISTY)) assert.deepEqual(E.validate(s), [], s.id);
+});
+test('日期的各種寫法都算對', () => {
+  const q = story.questions[0];
+  for (const t of ['10月11日', '十月十一日', '10/11', '1011', '10.11', '10-11', '１０／１１', '民國47年10月11日', '四十七年十月十一日', '47/10/11', '1958/10/11', '1958-10-11', '19581011', '一九五八年十月十一日', '是10月11號吧', '10月11', '10 月 11 日']) assert.equal(E.judge(q, t), 'right', t);
+  for (const t of ['10月', '11日', '1957年10月11日']) assert.equal(E.judge(q, t), 'partial', t);
+  for (const t of ['10月12日', '11/10', '9月']) assert.equal(E.judge(q, t), 'wrong', t);
+  for (const t of ['不知道', '', '99/99', '阿土']) assert.equal(E.judge(q, t), 'format', t);
+});
+test('人名與房號：容許贅字，但不會把別人當成同一個人', () => {
+  const name = { type: 'text', accept: ['許月琴', '月琴'] }, room = { type: 'text', accept: ['204', '204號房'] };
+  for (const t of ['許月琴', ' 許 月琴 ', '我覺得是許月琴吧', '應該是月琴', '許月琴。']) assert.equal(E.judge(name, t), 'right', t);
+  assert.equal(E.judge(name, '許月琴的妹妹'), 'partial');
+  assert.equal(E.judge(name, '不是許月琴'), 'partial');
+  assert.equal(E.judge(name, '許秋蘭'), 'wrong');
+  for (const t of ['204', '２０４', '二〇四', '二零四', '二百零四', '204號房', '二〇四號房']) assert.equal(E.judge(room, t), 'right', t);
+  for (const t of ['1204', '2040', '205', '201 202 203 204']) assert.notEqual(E.judge(room, t), 'right', t);
+});
+test('練習案能從頭玩到結局', () => {
+  const g = E.create(story);
+  assert.deepEqual(g.state.docs, ['ticket', 'parts']);
+  g.answer('10/11'); assert.ok(g.state.docs.includes('roster'));
+  assert.match(text(g.answer('春生')), /本人怎麼說/);
+  g.visit('去找春生'); assert.ok(g.state.docs.includes('slip'));
+  g.answer('阿土'); assert.equal(g.current().id, 'home');
+  g.visit('豆漿店'); assert.equal(g.state.end, true); assert.equal(g.current(), null);
+});
+test('最後一題用「回答」輸入地點也能過', () => {
+  const g = E.create(story);
+  g.answer('10/11'); g.visit('春生'); g.answer('土仔'); g.answer('豆漿店樓上');
+  assert.equal(g.state.end, true);
+});
+test('還沒有線索就猜，不會推進，也不會洩漏猜對了', () => {
+  const g = E.create(story);
+  const a = g.visit('豆漿店').at(-1).text, before = structuredClone(g.state.docs);
+  assert.match(a, /手上沒有東西能帶|劃掉|沒有人接話/); assert.deepEqual(g.state.docs, before); assert.equal(g.state.end, false);
+});
+test('把所有名字一次貼上去沒有用', () => {
+  const g = E.create(story); g.answer('10/11');
+  assert.match(g.visit('春生阿成阿土').at(-1).text, /一次查一件事/);
+  assert.ok(!g.state.docs.includes('slip'));
+});
+test('提示一段一段給，最多三段', () => {
+  const g = E.create(story);
+  assert.deepEqual([1, 2, 3, 4].map(() => g.hint()[0].hint), [1, 2, 3, 3]);
+  assert.equal(g.hintsUsed(), 3);
+});
+test('殘響只出現在該有的證物，也不會推進進度', () => {
+  const g = E.create(story);
+  assert.deepEqual(g.listen('key'), []); assert.deepEqual(g.listen('ticket'), []);
+  g.visit('水門巷9號'); const done = [...g.state.done];
+  assert.equal(g.listen('key')[0].echo, true); assert.deepEqual(g.state.done, done);
+  const mute = structuredClone(story); mute.docs.key.echo = '';
+  const m = E.create(mute); m.visit('魏太太'); assert.equal(m.listen('key')[0].silent, true);
+});
+test('存檔可以接著玩，壞掉或別案的存檔會重新開始', () => {
+  const g = E.create(story); g.answer('10/11');
+  const again = E.create(story, JSON.parse(JSON.stringify(g.state)));
+  assert.equal(again.current().id, 'night'); assert.equal(again.state.log.length, g.state.log.length);
+  for (const bad of [null, {}, { v: 99, story: 'practice' }, { ...g.state, story: 'other' }]) assert.equal(E.create(story, bad).current().id, 'spring');
+});
+test('劇本檢查抓得到常見錯誤', () => {
+  const s = structuredClone(story);
+  s.questions[1].ask = '阿土是誰？'; s.questions[0].hints.pop(); s.topics[1].give = ['沒有這個']; s.start.say.push('長'.repeat(61));
+  const out = E.validate(s).join('\n');
+  for (const r of [/直接寫出答案/, /三段提示/, /沒有證物/, /超過 60 字/, /走不到/]) assert.match(out, r);
+});
+
+const ch1 = globalThis.MISTY.chapter1;
+test('第一章能從頭玩到結局，報告要留白才封得起來', () => {
+  const g = E.create(ch1), q = () => g.current().id;
+  g.visit('租冊'); g.visit('布包'); g.answer('二〇四'); assert.equal(q(), 'match');
+  assert.match(text(g.answer('撕口對得上')), /另一半紙/); assert.equal(q(), 'match');
+  g.visit('春雨洗衣店'); g.answer('撕口對得上'); assert.equal(q(), 'rope');
+  g.visit('門後'); g.visit('窗外'); g.visit('春雨洗衣店'); assert.ok(g.state.done.includes('clerk'));
+  g.answer('打了三個結的那條'); assert.equal(q(), 'rhythm');
+  g.answer('兩快一慢'); assert.equal(q(), 'seal');
+  g.visit('阿順'); g.visit('布包'); g.visit('領薪簿'); g.answer('6/11'); assert.equal(q(), 'copy');
+  const address = '許月琴現住址';
+  assert.match(text(g.seal({ [address]: '永安寓204室' })), /今晚/); assert.equal(q(), 'copy');
+  assert.match(text(g.seal({ [address]: '基隆' })), /留空/); assert.equal(q(), 'copy');
+  g.seal({ [address]: '' }); assert.equal(g.state.end, true); assert.equal(g.state.report[address], '');
+});
+test('第一章：敲門節奏的各種說法', () => {
+  const q = ch1.questions.find(q => q.id === 'rhythm');
+  for (const t of ['兩快一慢', '二快一慢', '2快1慢', '兩短一長', '快快慢', '2+1', '兩下，停一下，再一下', '先拉兩下，隔一會，再拉一下', '叩叩…叩', '叩、叩。叩', '叩叩 叩', '叩叩停叩', '先敲了兩下，停了一下，又敲了一下', '兩下，等三秒，一下', '連拉兩下停一口氣再拉一下', '兩下一下']) assert.equal(E.judge(q, t), 'right', t);
+  for (const t of ['三下', '叩叩叩', '一快兩慢', '兩慢一快', '一下停兩下', '不是兩快一慢', '叩', '兩下停十下再敲一下', '兩下停一下', '十二下再一下', '兩下一下再兩下', '叩叩叩…叩', '叩叩…叩叩', '12+1']) assert.equal(E.judge(q, t), 'wrong', t);
+});
+test('第一章：憑據和繩子的各種說法', () => {
+  const [m, r] = ['match', 'rope'].map(id => ch1.questions.find(q => q.id === id));
+  for (const t of ['缺角', '右下角', '撕口', '梅花印', '半枚印章', '印花合得起來', '裁下來的角', '三角紙', '角對得上']) assert.equal(E.judge(m, t), 'right', t);
+  for (const t of ['日期', '忌四', '不是梅花印', '名字', '主角', '角色', '街角']) assert.equal(E.judge(m, t), 'wrong', t);
+  for (const t of ['三個結', '打結的那條', '有結的', '繩結', '結', '打了三個結的繩子', '沒拴曬衣架的', '沒有綁在曬衣架上的那條']) assert.equal(E.judge(r, t), 'right', t);
+  for (const t of ['木珠', '曬衣架那條', '沒有打結的', '左邊', '結束', '結果', '結帳']) assert.equal(E.judge(r, t), 'wrong', t);
+});

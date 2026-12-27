@@ -1,0 +1,30 @@
+// 文字版，盲測用，不會寫入任何檔案，也不會印出答案。
+// 每次把到目前為止的動作全部列出來，只顯示最後一步的結果：
+//   node play.cjs chapter1
+//   node play.cjs chapter1 "查訪 布包" "回答 二〇一"
+// 動作：查訪 某某／回答 某某／看 證物名／聽 證物名／提示／封緘 內容（留白就只寫「封緘」）
+const fs = require('fs'), path = require('path'), E = require('./engine.js');
+const dir = path.join(__dirname, 'story');
+for (const f of fs.readdirSync(dir).filter(f => f.endsWith('.js'))) require(path.join(dir, f));
+const [id = 'practice', ...moves] = process.argv.slice(2), story = globalThis.MISTY[id];
+if (!story) { console.log('有這些案子：' + Object.keys(globalThis.MISTY).join('、')); process.exit(1); }
+const g = E.create(story), find = name => g.state.docs.find(d => story.docs[d].title.includes(name));
+const cell = c => (typeof c === 'string' ? c : `${c.late}（不同墨色）`);
+const show = d => [`【${story.docs[d].title}】`, ...story.docs[d].body.map(b => typeof b === 'string' ? b : b.table ? b.table.map(r => r.map(cell).join(' ｜ ')).join('\n') : b.hand ? `（手寫）${b.hand}` : b.stamp ? `（印）${b.stamp}` : `（照片）${b.photo}`), ...(story.docs[d].echo === undefined ? [] : ['（可以「聽」）'])].join('\n');
+const line = e => e.doc ? `＋取得證物：${story.docs[e.doc].title}` : e.me ? `> ${e.mode} ${e.text}` : e.hint ? `提示 ${e.hint}/${e.of}：${e.text}` : e.who ? `${e.who}「${e.text}」` : e.text;
+let out = g.state.log.map(line);
+for (const m of moves) {
+  const [verb, ...rest] = m.trim().split(/\s+/), arg = rest.join(' ');
+  if (verb === '查訪') out = g.visit(arg).map(line);
+  else if (verb === '回答') out = g.answer(arg).map(line);
+  else if (verb === '提示') out = g.hint().map(line);
+  else if (verb === '封緘') { const q = g.current(); out = q?.type === 'report' ? g.seal(Object.fromEntries(q.fields.filter(f => f.blank).map(f => [f.label, arg]))).map(line) : ['現在沒有要封緘的東西。']; }
+  else if (verb === '看' || verb === '聽') { const d = find(arg); out = !d ? ['手上沒有這件證物。'] : verb === '看' ? [show(d)] : g.listen(d).map(line); if (!out.length) out = ['這件東西沒什麼好聽的。']; }
+  else out = [`看不懂「${verb}」。`];
+}
+console.log(out.join('\n'));
+const q = g.current();
+console.log('\n手上的證物：' + g.state.docs.map(d => story.docs[d].title).join('、'));
+if (q) console.log('眼前的問題：' + q.ask);
+if (q?.type === 'report') console.log(q.fields.map(f => `  ${f.label}：${f.blank ? '（可填，可留白）' : f.value}`).join('\n') + `\n  ${q.small}`);
+if (g.state.end) console.log('—— 結案 ——');
