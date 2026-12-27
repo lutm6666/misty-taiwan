@@ -5,11 +5,11 @@
 線上玩：https://lutm6666.github.io/misty-taiwan/ ，或直接用瀏覽器開 `index.html`。純前端，不連網、不用 AI，進度存在瀏覽器裡。
 
 - `engine.js`：輸入判定、進度、提示、劇本檢查
-- `index.html`、`style.css`、`ui.js`：書桌畫面；`art.js`：線索印章與放圖；`img/`：人物、物件與街景
+- `index.html`、`style.css`、`ui.js`：書桌畫面；`art.js`：線索印章與放圖；`img/`：人物、物件與街景；`photo.js`：相片放大、翻面、對照
 - `sound.js`：播放與混音；`foley.js`、`rain.js`：真實錄音
 - `fonts/`：只含遊戲用字的字型，改過文字後重跑 `node tools/fonts.cjs`
 - `story/practice.js`：練習案，和正式劇情無關
-- `story/chapter1.js`：第一章，**含解答**
+- `story/chapter1.js`、`chapter2.js`：第一、二章，**含解答**
 - `play.cjs`：文字版，盲測用
 - `劇本格式.md`：怎麼寫一案
 - 測試：`node --test tests/engine.test.cjs`（`story/` 裡的每份劇本都會自動檢查）
@@ -17,7 +17,7 @@
 ## 寫作原則
 
 1. 每題答案都能只靠證物推出來。
-2. 短文字、只放證物，不放裝飾用的場景圖。
+2. 短文字、只放證物，不放裝飾用的場景圖；圖裡的線索另有文字版。
 3. 人物、商號與組織全部虛構；制度和年代查到出處才寫。
 
 ## 字型

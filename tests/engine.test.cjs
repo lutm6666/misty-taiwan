@@ -14,7 +14,7 @@ test('會開口的人都有頭像，用到的圖檔都在', () => {
   for (const s of Object.values(globalThis.MISTY)) {
     need.clear(); people(s);
     for (const who of need) assert.ok(s.cast[who], `${s.id} 的 ${who} 沒有頭像`);
-    for (const f of [...Object.values(s.cast), ...Object.values(s.docs).map(d => d.art).filter(Boolean)]) assert.ok(fs.existsSync(path.join(root, 'img', f + '.webp')), f);
+    for (const f of [...Object.values(s.cast), ...Object.values(s.docs).flatMap(d => [d.art, d.image, ...(d.images || []).map(x => x.image || x)]).filter(Boolean)]) assert.ok(fs.existsSync(path.join(root, 'img', f + '.webp')), f);
   }
   for (const f of ['index.html', 'style.css']) for (const [m] of fs.readFileSync(path.join(root, f), 'utf8').matchAll(/img\/[\w-]+\.webp/g)) assert.ok(fs.existsSync(path.join(root, m)), m);
 });
@@ -52,6 +52,10 @@ test('還沒有線索就猜，不會推進，也不會洩漏猜對了', () => {
   const g = E.create(story);
   const a = g.visit('豆漿店').at(-1).text, before = structuredClone(g.state.docs);
   assert.match(a, /手上沒有東西能帶|劃掉|沒有人接話/); assert.deepEqual(g.state.docs, before); assert.equal(g.state.end, false);
+});
+test('查訪時寫了日期，會提醒切換，對錯都回同一句', () => {
+  const say = t => E.create(story).visit(t).at(-1).text;
+  assert.match(say('10/11'), /回答問題/); assert.equal(say('10/11'), say('10/12'));
 });
 test('把所有名字一次貼上去沒有用', () => {
   const g = E.create(story); g.answer('10/11');
@@ -110,6 +114,35 @@ test('第一章：憑據和繩子的各種說法', () => {
   for (const t of ['日期', '忌四', '不是梅花印', '名字', '主角', '角色', '街角']) assert.equal(E.judge(m, t), 'wrong', t);
   for (const t of ['三個結', '打結的那條', '有結的', '繩結', '結', '打了三個結的繩子', '沒拴曬衣架的', '沒有綁在曬衣架上的那條']) assert.equal(E.judge(r, t), 'right', t);
   for (const t of ['木珠', '曬衣架那條', '沒有打結的', '左邊', '結束', '結果', '結帳']) assert.equal(E.judge(r, t), 'wrong', t);
+});
+
+const ch2 = globalThis.MISTY.chapter2;
+test('第二章能從頭玩到結局，報告要留白才封得起來', () => {
+  const g = E.create(ch2), q = () => g.current().id;
+  g.answer('318'); assert.equal(q(), 'bag');
+  g.visit('照相館'); g.answer('318那袋'); g.answer('臉盆'); assert.equal(q(), 'scar');
+  g.answer('月牙，左邊分岔'); assert.equal(q(), 'scar');
+  g.visit('吳家'); g.answer('月牙，左邊分岔'); assert.equal(q(), 'how');
+  g.visit('裁相刀'); g.answer('不是鬼，是貼上去的'); assert.equal(q(), 'client');
+  g.visit('取相簿'); g.visit('月底結帳單'); g.answer('和泰行付的'); assert.equal(q(), 'returnBox');
+  g.visit('飯鋪'); g.answer('井巷的十二號'); assert.equal(q(), 'copy');
+  g.seal({ 親手剪貼者: '阿芬' }); assert.equal(q(), 'copy');
+  g.seal({ 親手剪貼者: '' }); assert.equal(g.state.end, true); assert.equal(g.state.docs.length, 11);
+});
+test('第二章：各題的各種說法', () => {
+  const say = {
+    bag: [['318', '三一八', '底片袋318', '袋號318', '不是317，是318', '不是 317 是 318', '不是第 317 袋，是 318 袋'], ['316', '3180', '不是318', '不是 318', '不是第 318 袋', '不是底片 318']],
+    basin: [['臉盆', '洗臉盆', '不是凳子，是臉盆'], ['盆栽', '竹凳', '不是臉盆']],
+    scar: [['月牙，左邊分岔', '左端分岔，像月牙', '月牙，左邊分岔，不在右邊', '月牙，左邊分岔，右邊沒有分岔', '像鉤子，左邊'], ['月牙', '左邊', '月牙 右邊分岔', '月牙，左右都分岔', '月牙，左邊沒有分岔', '月牙，分岔在右邊不在左邊']],
+    how: [['貼上去的', '不是鬼，是貼上去的', '不是 鬼 是貼上去的', '不是鬼 貼上去的', '不是本人，是合成的', '從別張照片剪過來', '用剪刀剪人像放進去'], ['鬼', '剪刀', '不是貼的', '沒有剪貼', '走進去的']],
+    client: [['和泰行', '向和泰行收', '不是永昌號，是和泰行'], ['永昌號', '水生', '不是和泰行', '不是 和泰行', '不是向 和泰行收', '不是 向 和泰行 收']],
+    returnBox: [['井巷12號', '井巷的十二號', '井巷 12'], ['井巷2號', '12號', '井巷120號', '不是 井巷12號', '不是井巷 12 號']],
+  };
+  for (const [id, [right, wrong]] of Object.entries(say)) {
+    const q = ch2.questions.find(q => q.id === id);
+    for (const t of right) assert.equal(E.judge(q, t), 'right', `${id}：${t}`);
+    for (const t of wrong) assert.notEqual(E.judge(q, t), 'right', `${id}：${t}`);
+  }
 });
 
 test('字型包含遊戲裡的每一個字（缺字就跑 node tools/fonts.cjs）', () => {
