@@ -262,4 +262,4 @@ narrow.addEventListener('change', () => { if (!$('#game').hidden) desk(); });
 const fit = () => { document.documentElement.style.setProperty('--h', visualViewport.height + 'px'); scrollTo(0, 0); };
 if (window.visualViewport) { visualViewport.addEventListener('resize', fit); fit(); }
 cover();
-for (const [src, then] of [['foley.js', foley], ['rain.js', () => { if (raining.wanted) raining(true); }]]) { const s = el('script'); s.src = src; s.onload = then; if (then === foley) s.onerror = settle; document.body.append(s); }
+for (const [src, then] of [['foley.js', foley], ['rain.js', () => { if (raining.wanted) raining(true); }]]) { const s = el('script'); s.src = asset(src); s.onload = then; if (then === foley) s.onerror = settle; document.body.append(s); }

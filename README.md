@@ -8,6 +8,7 @@
 - `index.html`、`style.css`、`ui.js`：書桌畫面；`art.js`：線索印章與放圖；`img/`：人物、物件與街景；`photo.js`：相片放大、翻面、對照
 - `sound.js`：播放與混音；`foley.js`、`rain.js`：真實錄音
 - `fonts/`：只含遊戲用字的字型，改過文字後重跑 `node tools/fonts.cjs`
+- `tools/version.cjs`：替檔案加版本碼，**上傳前一定要重跑**（字型之後才跑），不然玩家會拿到舊檔
 - `story/practice.js`：練習案，和正式劇情無關
 - `story/chapter1.js`、`chapter2.js`：第一、二章，**含解答**
 - `play.cjs`：文字版，盲測用

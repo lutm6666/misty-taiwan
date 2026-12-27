@@ -18,7 +18,7 @@ const MistyArt = (() => {
     s.classList.add('seal');
     return s;
   }
-  const image = (file, alt, cls) => Object.assign(new Image(), { src: `img/${file}.webp`, alt, className: cls });
+  const image = (file, alt, cls) => Object.assign(new Image(), { src: asset(`img/${file}.webp`), alt, className: cls });
   const LABEL = { key: '銅製上鍊鑰匙', thimble: '銀頂針' };
   const object = name => image(name, LABEL[name], 'thing');
   const portrait = file => image(file, '', 'face');   // 名字就寫在旁邊，不必重複唸

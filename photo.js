@@ -11,7 +11,7 @@ const MistyPhoto = (() => {
   // 一張相片的正面或背面。s = { doc, at, back }
   function face(s) {
     if (s.back) return make('span', 'verso', s.doc.back);
-    const i = new Image(); i.src = `img/${shots(s.doc)[s.at].image}.webp`; i.alt = words(s); i.draggable = false;
+    const i = new Image(); i.src = asset(`img/${shots(s.doc)[s.at].image}.webp`); i.alt = words(s); i.draggable = false;
     return i;
   }
   // 翻面與切換的按鈕，桌上和放大時共用
