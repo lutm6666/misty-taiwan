@@ -91,7 +91,7 @@ test('第一章能從頭玩到結局，報告要留白才封得起來', () => {
 });
 test('第一章：敲門節奏的各種說法', () => {
   const q = ch1.questions.find(q => q.id === 'rhythm');
-  for (const t of ['兩快一慢', '二快一慢', '2快1慢', '兩短一長', '快快慢', '2+1', '兩下，停一下，再一下', '先拉兩下，隔一會，再拉一下', '叩叩…叩', '叩、叩。叩', '叩叩 叩', '叩叩停叩', '先敲了兩下，停了一下，又敲了一下', '兩下，等三秒，一下', '連拉兩下停一口氣再拉一下', '兩下一下']) assert.equal(E.judge(q, t), 'right', t);
+  for (const t of ['兩快一慢', '二快一慢', '2快1慢', '兩短一長', '快快慢', '2+1', '兩下，停一下，再一下', '先拉兩下，隔一會，再拉一下', '叩叩…叩', '叩、叩。叩', '叩叩 叩', '叩叩停叩', '先敲了兩下，停了一下，又敲了一下', '兩下，等三秒，一下', '連拉兩下停一口氣再拉一下', '兩下一下', '21', '2 1', '二、一']) assert.equal(E.judge(q, t), 'right', t);
   for (const t of ['三下', '叩叩叩', '一快兩慢', '兩慢一快', '一下停兩下', '不是兩快一慢', '叩', '兩下停十下再敲一下', '兩下停一下', '十二下再一下', '兩下一下再兩下', '叩叩叩…叩', '叩叩…叩叩', '12+1']) assert.equal(E.judge(q, t), 'wrong', t);
 });
 test('第一章：憑據和繩子的各種說法', () => {
@@ -100,4 +100,12 @@ test('第一章：憑據和繩子的各種說法', () => {
   for (const t of ['日期', '忌四', '不是梅花印', '名字', '主角', '角色', '街角']) assert.equal(E.judge(m, t), 'wrong', t);
   for (const t of ['三個結', '打結的那條', '有結的', '繩結', '結', '打了三個結的繩子', '沒拴曬衣架的', '沒有綁在曬衣架上的那條']) assert.equal(E.judge(r, t), 'right', t);
   for (const t of ['木珠', '曬衣架那條', '沒有打結的', '左邊', '結束', '結果', '結帳']) assert.equal(E.judge(r, t), 'wrong', t);
+});
+
+test('字型包含遊戲裡的每一個字（缺字就跑 node tools/fonts.cjs）', () => {
+  const css = fs.readFileSync(path.join(__dirname, '../fonts/fonts.css'), 'utf8');
+  for (const family of ['Cactus Classical Serif', 'Iansui']) {
+    const have = new Set([...css.matchAll(new RegExp(`font-family:"${family}".*?unicode-range:([^}]+)`, 'g'))].flatMap(m => m[1].split(',')));
+    assert.deepEqual(require('../tools/fonts.cjs').characters().filter(c => !have.has('U+' + c.codePointAt(0).toString(16))), [], family);
+  }
 });

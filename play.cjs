@@ -10,7 +10,7 @@ const [id = 'practice', ...moves] = process.argv.slice(2), story = globalThis.MI
 if (!story) { console.log('有這些案子：' + Object.keys(globalThis.MISTY).join('、')); process.exit(1); }
 const g = E.create(story), find = name => g.state.docs.find(d => story.docs[d].title.includes(name));
 const cell = c => (typeof c === 'string' ? c : `${c.late}（不同墨色）`);
-const show = d => [`【${story.docs[d].title}】`, ...story.docs[d].body.map(b => typeof b === 'string' ? b : b.table ? b.table.map(r => r.map(cell).join(' ｜ ')).join('\n') : b.hand ? `（手寫）${b.hand}` : b.stamp ? `（印）${b.stamp}` : `（照片）${b.photo}`), ...(story.docs[d].echo === undefined ? [] : ['（可以「聽」）'])].join('\n');
+const show = d => [`【${story.docs[d].title}】`, ...story.docs[d].body.map(b => typeof b === 'string' ? b : b.table ? b.table.map(r => r.map(cell).join(' ｜ ')).join('\n') : b.hand ? `（手寫）${b.hand}` : b.stamp || b.seal ? `（印）${b.stamp || b.seal}` : `（照片）${b.photo}`), ...(story.docs[d].echo === undefined ? [] : ['（可以「聽」）'])].join('\n');
 const line = e => e.doc ? `＋取得證物：${story.docs[e.doc].title}` : e.me ? `> ${e.mode} ${e.text}` : e.hint ? `提示 ${e.hint}/${e.of}：${e.text}` : e.who ? `${e.who}「${e.text}」` : e.text;
 let out = g.state.log.map(line);
 for (const m of moves) {

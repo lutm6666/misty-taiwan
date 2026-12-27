@@ -188,7 +188,7 @@
   /* ---------- 劇本檢查：給寫劇本的人用 ---------- */
   const LIMIT = { line: 60, say: 8, doc: 200 };
   function docText(doc) {
-    return (doc.body || []).map(b => typeof b === 'string' ? b : b.hand || b.stamp || b.photo || (b.table || []).flat().map(c => (typeof c === 'string' ? c : c.late)).join('')).join('');
+    return (doc.body || []).map(b => typeof b === 'string' ? b : b.hand || b.stamp || b.seal || b.photo || (b.table || []).flat().map(c => (typeof c === 'string' ? c : c.late)).join('')).join('');
   }
   function validate(story) {
     const bad = [], ids = new Set();

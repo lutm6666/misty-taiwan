@@ -3,294 +3,40 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,interactive-widget=resizes-content">
-<meta name="theme-color" content="#1a120c">
+<meta name="theme-color" content="#0d0f12">
 <title>霧中的臺灣</title>
-<style>
-:root{--wood:#1a120c;--wood2:#2b1d12;--paper:#e9dfc6;--ink:#2c241a;--late:#2b4a86;--text:#e6dccb;--dim:#a39681;--lamp:#e0b266;--line:#4a3826;--red:#a5402f;
- --serif:"Noto Serif TC","Songti TC","PMingLiU",serif;--hand:"DFKai-SB","BiauKai","Kaiti TC","標楷體",serif}
-*{box-sizing:border-box}
-[hidden]{display:none!important}
-html,body{margin:0;height:100%;overflow:hidden;background:var(--wood);color:var(--text);font:17px/1.75 var(--serif)}
-button,input,textarea{font:inherit;color:inherit}
-button{cursor:pointer;background:none;border:1px solid var(--line);border-radius:4px;padding:.35em .9em;min-height:44px}
-button:focus-visible,input:focus-visible,textarea:focus-visible{outline:2px solid var(--lamp);outline-offset:2px}
-body::before{content:"";position:fixed;inset:0;pointer-events:none;background:radial-gradient(90vmax 60vmax at 30% -5%,rgba(224,178,102,.20),transparent 65%),repeating-linear-gradient(92deg,rgba(0,0,0,.14) 0 2px,transparent 2px 9px)}
-
-#cover{position:relative;height:100%;overflow:auto;display:grid;place-content:center;justify-items:center;gap:1.1rem;padding:2rem;text-align:center}
-#cover h1{font-size:clamp(2.4rem,9vw,4rem);letter-spacing:.22em;margin:0 -.22em 0 0;font-weight:600;color:var(--lamp)}
-#cover p{margin:0;color:var(--dim);max-width:24em}
-#cases{display:grid;gap:.7rem;width:min(22rem,80vw)}
-#cases button{border-color:var(--lamp);padding:.7em}
-
-#game{position:relative;height:var(--h,100dvh);display:grid;grid-template:"top top" auto "desk talk" minmax(0,1fr) "desk ask" auto/minmax(0,1.15fr) minmax(0,1fr);max-width:1320px;margin:auto;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
-header{grid-area:top;display:flex;align-items:center;gap:.8rem;padding:.4rem 1rem;border-bottom:1px solid var(--line)}
-header button{padding:.35em .7em;font-size:.92rem;white-space:nowrap}
-header h2{font-size:1rem;margin:0;font-weight:600;flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-header small{color:var(--dim)}
-#tabs{display:none}
-
-#desk{grid-area:desk;overflow:auto;padding:1rem;border-right:1px solid var(--line)}
-#pile{display:flex;flex-wrap:wrap;gap:.5rem;margin-bottom:1rem}
-#pile button{background:var(--wood2);text-align:left;line-height:1.3;font-size:.92rem}
-#pile button[aria-pressed=true]{background:var(--paper);color:var(--ink);border-color:var(--paper)}
-#pile .new::after{content:"新";margin-left:.5em;color:var(--lamp);font-size:.8em}
-#open{display:flex;flex-wrap:wrap;gap:1rem;align-items:flex-start}
-.paper{position:relative;flex:1 1 17rem;max-width:30rem;background:var(--paper);color:var(--ink);padding:1.1rem 1.2rem 1.3rem;box-shadow:0 8px 24px rgba(0,0,0,.5)}
-.paper:nth-child(odd){transform:rotate(-.5deg)}.paper:nth-child(even){transform:rotate(.6deg)}
-.paper h3{margin:0 0 .6rem;font-size:1.08rem;border-bottom:1px solid #b7a681;padding-bottom:.35rem}
-.paper h3 small{float:right;color:#7a6a4c;font-weight:400}
-.paper p{margin:.5rem 0}
-.paper table{border-collapse:collapse;width:100%;font-size:.98rem}
-.paper td{border:1px solid #b7a681;padding:.22em .55em;vertical-align:top}
-.paper .hand{font-family:var(--hand);font-size:1.18rem;line-height:1.7}
-.paper .late{color:var(--late);font-family:var(--hand)}
-.paper .stamp{display:inline-block;color:var(--red);border:2px solid var(--red);padding:.05em .5em;transform:rotate(-5deg)}
-.paper .purple{color:#6b3f86;border-color:#6b3f86}
-.paper .photo{background:#3a3027;color:#d8ccb4;padding:1rem;border:8px solid #f5eedd}
-.paper button{border-color:#7a6a4c;margin-top:.5rem}
-#report{max-width:34rem;margin-bottom:1.2rem}
-#report dl{margin:0;display:grid;grid-template-columns:auto 1fr;gap:.35rem 1rem}
-#report dt{color:#7a6a4c}#report dd{margin:0;border-bottom:1px solid #b7a681}
-#report input{width:100%;font-size:18px;font-family:var(--hand);border:0;background:rgba(255,255,255,.35);padding:.3em .5em;min-height:44px}
-#report small{display:block;margin:.8rem 0;color:#7a6a4c}
-#memo{margin-top:1.2rem}
-#memo label{color:var(--dim);display:block;margin-bottom:.3rem;font-size:.92rem}
-#memo textarea{width:100%;min-height:8rem;resize:vertical;background:var(--wood2);border:1px solid var(--line);border-radius:4px;padding:.7rem;font-size:16px;line-height:1.8}
-
-#log{grid-area:talk;overflow:auto;padding:1rem 1.1rem;overscroll-behavior:contain}
-#log>*{margin:0 0 .75rem;animation:in .35s both}
-#log b{color:var(--lamp);font-weight:600;margin-right:.5em}
-#log .me{margin-left:auto;width:fit-content;max-width:85%;background:var(--wood2);border:1px solid var(--line);border-radius:4px;padding:.2em .8em}
-#log .me small,#log .hint small{color:var(--dim);margin-right:.6em}
-#log .got{color:var(--lamp);border-color:var(--lamp);display:block;font-size:.95rem}
-#log .hint{border-left:3px solid var(--dim);padding-left:.8em}
-#log .echo{font-family:var(--hand);font-size:1.25rem;text-align:center;color:#b9cfd2;padding:1rem 0;animation-duration:2.4s}
-#log .knock{display:block;width:100%;border:0;font-size:1.5rem;letter-spacing:.2em;padding:.8rem 0;color:var(--text)}
-#log .end{border-top:1px solid var(--line);padding-top:1rem;text-align:center}
-@keyframes in{from{opacity:0;transform:translateY(5px)}}
-
-#ask{grid-area:ask;border-top:1px solid var(--line);padding:.7rem 1rem calc(.8rem);background:rgba(26,18,12,.92)}
-#question{margin:0 0 .5rem;display:flex;gap:.8rem;align-items:center}
-#question span{flex:1}
-#question button{flex:none;font-size:.9rem;color:var(--dim)}
-#mode{display:flex;gap:.4rem;margin-bottom:.5rem}
-#mode button{flex:1}
-#mode button[aria-pressed=true]{border-color:var(--lamp);color:var(--lamp);background:var(--wood2)}
-#entry{display:flex;gap:.5rem}
-#entry input{flex:1;min-width:0;background:var(--paper);color:var(--ink);border:0;border-radius:4px;padding:.45em .8em;font-size:18px}
-#entry button{background:var(--lamp);color:#1a120c;border:0;font-weight:600}
-
-@media (max-width:860px){
- #game{grid-template:"top" auto "tabs" auto "main" minmax(0,1fr) "ask" auto/minmax(0,1fr)}
- #desk,#log{grid-area:main;border:0}
- #tabs{grid-area:tabs;display:flex;border-bottom:1px solid var(--line)}
- #tabs button{flex:1;border:0;border-bottom:3px solid transparent;border-radius:0;color:var(--dim)}
- #tabs button[aria-pressed=true]{color:var(--lamp);border-color:var(--lamp)}
- #game[data-tab=talk] #desk,#game[data-tab=desk] #log{display:none}
- #question span{font-size:.98rem;line-height:1.5}
-}
-@media (max-height:520px){#mode button,#tabs button,header button,#entry button{min-height:36px}header{padding:.1rem 1rem}#ask{padding:.4rem 1rem}}
-@media (prefers-reduced-motion:reduce){*{animation:none!important}}
-</style>
+<link rel="stylesheet" href="fonts/fonts.css">
+<link rel="stylesheet" href="style.css">
 </head>
 <body>
 <main id="cover">
-  <h1>霧中的臺灣</h1>
-  <p>有些事，不敢報警，也不敢去問道士。<br>於是他們來找你。</p>
+  <div class="night" aria-hidden="true"><i class="lamp"></i><svg class="town" viewBox="0 0 1200 420" preserveAspectRatio="xMidYMax slice"><path d="M0 420V210h90l20-26h120l20 26h60v-40h100v40h50l24-30h150l24 30h52v-54h90v54h70l22-28h140l22 28h166v210z" fill="#28343a"/><g fill="none" stroke="#0b0f12" stroke-width="2"><path d="M-20 60Q260 150 520 66Q820 170 1220 40M-20 84Q260 172 520 84Q820 190 1220 66M-20 112Q260 190 520 102Q820 208 1220 96"/></g><path d="M515 40h10v380h-10zM484 62h72v6h-72zM490 82h60v6h-60z" fill="#0b0f12"/><path d="M0 420V196h20l34-34h170l40 40h26v28h-24v190zM700 420V262h-18v-18l44-34h190l40 34h60v-62l36-34h148v312z" fill="#11181c"/><path d="M70 236h9v24h-9zm12 0h9v24h-9z" fill="#c98f45"/><path d="M160 236h9v24h-9zm12 0h9v24h-9z" fill="#6b4d2a"/><path d="M790 286h9v24h-9zm12 0h9v24h-9z" fill="#7a5830"/><path d="M1090 240h9v24h-9zm12 0h9v24h-9z" fill="#d9a354"/></svg><i class="fog"></i><i class="fog two"></i><i class="rain"></i><i class="rain two"></i></div>
+  <div class="glass" aria-hidden="true">代寫書信　契紙謄抄</div>
+  <div class="name"><h1>霧中的臺灣</h1><p>有些事，不敢報警，<br>也不敢去問道士。<br>於是他們來找你。</p></div>
   <div id="cases"></div>
-  <p><small>沒有選項可以點。讀證物，想清楚，自己寫下答案。</small></p>
 </main>
 
 <div id="game" data-tab="talk" hidden>
-  <header><button id="leave">離開</button><h2 id="title"></h2><button id="sound">聲音 開</button><button id="restart">重來</button></header>
-  <nav id="tabs"><button data-tab="talk">對話</button><button data-tab="desk" id="deskTab">證物</button></nav>
+  <header><button id="leave">收卷</button><h2 id="title"></h2><button id="sound"></button><button id="restart">重來</button></header>
+  <nav id="tabs"><button data-tab="talk">手記</button><button data-tab="desk" id="deskTab">證物</button></nav>
   <section id="desk" aria-label="書桌">
-    <div id="paperwork"></div>
-    <div id="pile"></div>
-    <div id="open"></div>
-    <div id="memo"><label for="notes">我的筆記（只存在這台裝置）</label><textarea id="notes" placeholder="人名、日期、對不上的地方……"></textarea></div>
+    <div id="index" role="tablist" aria-label="證物"></div>
+    <div id="sheet"></div>
+    <p id="pager"><button aria-label="上一件">‹</button><span></span><button aria-label="下一件">›</button></p>
+    <div id="memo"><label for="notes">便條（只存在這台裝置）</label><textarea id="notes" placeholder="人名、日期、對不上的地方……"></textarea></div>
   </section>
-  <section id="log" aria-live="polite" aria-label="對話"></section>
+  <section id="log" aria-live="polite" aria-label="手記"></section>
   <section id="ask">
     <p id="question"><span></span><button id="hint">提示</button></p>
     <div id="mode"><button data-mode="visit">查訪</button><button data-mode="answer">回答問題</button></div>
     <form id="entry" autocomplete="off"><input id="text" aria-label="輸入" enterkeyhint="send" maxlength="40" autocapitalize="off" spellcheck="false"><button>寫下</button></form>
   </section>
+  <div id="shade" aria-hidden="true"></div>
 </div>
 
 <script src="engine.js"></script>
 <script src="story/practice.js"></script>
 <script src="story/chapter1.js"></script>
-<script>
-'use strict';
-const $ = s => document.querySelector(s);
-const el = (tag, cls, text) => { const n = document.createElement(tag); if (cls) n.className = cls; if (text !== undefined) n.textContent = text; return n; };
-// 存檔放不進去（例如無痕模式）時照樣能玩，只是不會記住
-const store = {
-  get(k) { try { return JSON.parse(localStorage.getItem('misty2:' + k)); } catch { return null; } },
-  set(k, v) { try { localStorage.setItem('misty2:' + k, JSON.stringify(v)); } catch { /* 不影響遊玩 */ } },
-  del(k) { try { localStorage.removeItem('misty2:' + k); } catch { /* 同上 */ } },
-};
-let game, mode = 'visit', opened = [], seen = new Set();
-const narrow = matchMedia('(max-width:860px)');
-
-function cover() {
-  $('#game').hidden = true; $('#cover').hidden = false;
-  $('#cases').replaceChildren(...Object.values(MISTY).map(s => {
-    const saved = store.get(s.id), b = el('button', '', s.title + (saved?.end ? '（已結案）' : saved ? '（繼續）' : ''));
-    b.onclick = () => open(s);
-    return b;
-  }));
-}
-function open(story) {
-  game = MistyEngine.create(story, store.get(story.id));
-  opened = game.state.docs.slice(0, narrow.matches ? 1 : 2); seen = new Set(game.state.docs);
-  $('#cover').hidden = true; $('#game').hidden = false;
-  $('#title').replaceChildren(story.title, ' ', el('small', '', story.place));
-  $('#notes').value = store.get(story.id + ':notes') || '';
-  $('#log').replaceChildren(); draw(game.state.log, false); setMode('visit'); tab('talk'); save();
-}
-const save = () => store.set(game.story.id, game.state);
-
-function row(e) {
-  if (e.doc) {
-    const b = el('button', 'got', `取得證物：${game.story.docs[e.doc]?.title ?? ''}`);
-    b.onclick = () => { show(e.doc); tab('desk'); };
-    return b;
-  }
-  if (e.knock) {   // 擬聲字一定看得到；聲音只是輔助，點一下可以重聽
-    const b = el('button', 'knock', e.text);
-    b.title = '再聽一次'; b.onclick = () => knock(e.knock);
-    return b;
-  }
-  const p = el('p', e.me ? 'me' : e.hint ? 'hint' : e.echo ? 'echo' : '');
-  if (e.me) p.append(el('small', '', e.mode));
-  if (e.hint) p.append(el('small', '', `提示 ${e.hint}/${e.of}`));
-  if (e.who) p.append(el('b', '', e.who));
-  p.append(e.who ? `「${e.text}」` : e.text);
-  return p;
-}
-let audio;
-function knock(times) {
-  if (store.get('mute')) return;
-  try {
-    audio ||= new (window.AudioContext || window.webkitAudioContext)(); audio.resume();
-    for (const t of times) for (const [hz, vol, len] of [[118, .9, .16], [243, .35, .07], [610, .12, .03]]) {
-      const o = audio.createOscillator(), g = audio.createGain(), at = audio.currentTime + .06 + t;
-      o.frequency.setValueAtTime(hz * 1.25, at); o.frequency.exponentialRampToValueAtTime(hz, at + .03);
-      g.gain.setValueAtTime(vol, at); g.gain.exponentialRampToValueAtTime(.001, at + len);
-      o.connect(g).connect(audio.destination); o.start(at); o.stop(at + len);
-    }
-  } catch { /* 沒有聲音也能玩 */ }
-}
-function draw(list, animate = true) {
-  const log = $('#log'), rows = list.map(row);
-  rows.forEach((n, i) => { if (animate) n.style.animationDelay = Math.min(i * .35, 2) + 's'; else n.style.animation = 'none'; });
-  log.append(...rows);
-  if (animate) list.forEach((e, i) => { if (e.knock) setTimeout(() => knock(e.knock), Math.min(i * .35, 2) * 1000); });
-  if (game.state.end && !log.querySelector('.end')) {
-    const n = game.hintsUsed(), end = el('div', 'end');
-    end.append(el('p', '', '結案'), el('p', '', n ? `這一案用了 ${n} 次提示。` : '這一案沒有用提示。'));
-    log.append(end);
-  }
-  desk(); ask();
-  // 停在這次新內容的開頭，長一點的回應才不會被捲過頭
-  if (animate && rows.length) log.scrollTop = rows[0].offsetTop - log.offsetTop - 12; else log.scrollTop = log.scrollHeight;
-}
-function show(id) {
-  seen.add(id);
-  if (opened.includes(id)) opened = opened.filter(x => x !== id);
-  opened = [id, ...opened].slice(0, 2);
-  desk();
-  $('#desk').scrollTop = 0;
-}
-function desk() {
-  const { docs } = game.state;
-  $('#pile').replaceChildren(...docs.map(id => {
-    const b = el('button', seen.has(id) ? '' : 'new', game.story.docs[id].title);
-    b.setAttribute('aria-pressed', opened.includes(id));
-    b.onclick = () => { if (opened.includes(id)) { opened = opened.filter(x => x !== id); desk(); } else show(id); };
-    return b;
-  }));
-  const q = game.current(), form = q?.type === 'report' ? $('#report') || report(q) : null;   // 重畫時留住已經填的字
-  if (form?.parentNode !== $('#paperwork')) $('#paperwork').replaceChildren(...(form ? [form] : []));
-  $('#open').replaceChildren(...opened.map(paper));
-  const fresh = docs.filter(id => !seen.has(id)).length;
-  $('#deskTab').textContent = `證物 ${docs.length}${fresh ? `（新 ${fresh}）` : ''}`;
-}
-function paper(id) {
-  const d = game.story.docs[id], n = el('article', 'paper'), h = el('h3', '', d.title);
-  h.append(el('small', '', d.kind)); n.append(h);
-  for (const b of d.body) {
-    if (typeof b === 'string') n.append(el('p', '', b));
-    else if (b.table) {
-      const t = el('table');
-      for (const r of b.table) { const tr = t.insertRow(); for (const c of r) { const td = tr.insertCell(); if (typeof c === 'string') td.textContent = c; else { td.className = 'late'; td.textContent = c.late; } } }
-      n.append(t);
-    } else { const k = ['hand', 'stamp', 'photo'].find(k => b[k]); if (k) n.append(el('p', k + (b.purple ? ' purple' : ''), b[k])); }
-  }
-  if (d.echo !== undefined) {
-    const b = el('button', '', '閉上眼，聽');
-    b.onclick = () => { const out = game.listen(id); save(); draw(out); tab('talk'); };
-    n.append(b);
-  }
-  return n;
-}
-function report(q) {
-  const f = el('form', 'paper'), dl = el('dl'); f.id = 'report'; f.autocomplete = 'off';
-  for (const x of q.fields) {
-    const dd = el('dd');
-    if (x.blank) { const i = el('input'); i.name = x.label; i.maxLength = 30; i.setAttribute('aria-label', x.label); dd.append(i); } else dd.textContent = x.value;
-    dl.append(el('dt', '', x.label), dd);
-  }
-  f.append(el('h3', '', q.title), dl, el('small', '', q.small), el('button', '', '封緘'));
-  f.onsubmit = e => { e.preventDefault(); const out = game.seal(Object.fromEntries(new FormData(f))); save(); tab('talk'); draw(out); };
-  return f;
-}
-function ask() {
-  const q = game.current();
-  $('#question').hidden = !q; $('#mode').hidden = $('#entry').hidden = game.state.end;
-  const paperwork = q?.type === 'report';
-  $('#hint').textContent = paperwork ? '攤開謄清本' : '提示';
-  if (q) $('#question span').textContent = q.ask;
-  const closed = !q || Boolean(q.by) || paperwork;
-  setMode(closed ? 'visit' : mode);
-  document.querySelector('[data-mode=answer]').disabled = closed;
-  document.querySelector('[data-mode=answer]').style.opacity = closed ? .4 : 1;
-}
-function setMode(m) {
-  mode = m;
-  document.querySelectorAll('[data-mode]').forEach(b => b.setAttribute('aria-pressed', b.dataset.mode === m));
-  $('#text').placeholder = m === 'visit' ? '想查誰、去哪裡？' : game?.current()?.type === 'date' ? '寫下日期' : '寫下你的答案';
-}
-function tab(t) {
-  $('#game').dataset.tab = t;
-  document.querySelectorAll('#tabs button').forEach(b => b.setAttribute('aria-pressed', b.dataset.tab === t));
-  if (t === 'desk' || !narrow.matches) { opened.forEach(id => seen.add(id)); desk(); }
-}
-$('#entry').onsubmit = e => {
-  e.preventDefault();
-  const v = $('#text').value; if (!v.trim()) return;
-  const before = game.state.docs.length, out = game[mode](v);
-  $('#text').value = ''; save();
-  if (game.state.docs.length > before) opened = [game.state.docs.at(-1), ...opened].slice(0, 2);
-  tab('talk'); draw(out);
-};
-// 注音選字時按 Enter 不算送出（Safari 會漏報 isComposing，所以多看 keyCode）
-$('#text').onkeydown = e => { if (e.key === 'Enter' && (e.isComposing || e.keyCode === 229)) e.preventDefault(); };
-$('#hint').onclick = () => { if (game.current().type === 'report') { tab('desk'); $('#desk').scrollTop = 0; return; } const out = game.hint(); save(); tab('talk'); draw(out); };
-$('#notes').oninput = e => store.set(game.story.id + ':notes', e.target.value);
-const soundLabel = () => { $('#sound').textContent = store.get('mute') ? '聲音 關' : '聲音 開'; };
-$('#sound').onclick = () => { store.set('mute', !store.get('mute')); soundLabel(); };
-soundLabel();
-$('#leave').onclick = cover;
-$('#restart').onclick = () => { if (confirm('要從頭開始這一案嗎？進度會清掉，筆記會留著。')) { store.del(game.story.id); open(game.story); } };
-document.querySelectorAll('[data-mode]').forEach(b => b.onclick = () => { setMode(b.dataset.mode); $('#text').focus(); });
-document.querySelectorAll('#tabs button').forEach(b => b.onclick = () => tab(b.dataset.tab));
-// iPhone 鍵盤彈出時，把畫面縮到鍵盤上方
-const fit = () => { document.documentElement.style.setProperty('--h', visualViewport.height + 'px'); scrollTo(0, 0); };
-if (window.visualViewport) { visualViewport.addEventListener('resize', fit); fit(); }
-cover();
-</script>
+<script src="ui.js"></script>
 </body>
 </html>
