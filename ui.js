@@ -77,7 +77,7 @@ document.addEventListener('visibilitychange', () => { if (audio) document.hidden
 
 /* ---------- 封面 ---------- */
 function cover() {
-  quiet(); raining(false);
+  MistyPhoto.close(); quiet(); raining(false);
   $('#game').hidden = true; $('#cover').hidden = false;
   $('#cases').replaceChildren(...Object.values(MISTY).map(s => {
     const saved = store.get(s.id), b = el('button', saved?.end ? 'shut' : '');
@@ -104,7 +104,8 @@ function row(e) {
   const again = e.who && e.who === speaker;
   speaker = e.who || null;
   if (e.doc) {
-    const b = el('button', 'got', `收進：${game.story.docs[e.doc]?.title ?? ''}`);
+    const name = game.story.docs[e.doc]?.title ?? '', b = el('button', 'got', name);
+    b.append(el('small', '', '攤開 ›')); b.setAttribute('aria-label', `收進${name}，攤開看`);
     b.onclick = () => { page = e.doc; tab('desk'); top0(); };
     return b;
   }
@@ -172,13 +173,14 @@ function desk() {
 
 const SKIN = { 帳冊: 'ledger', 表格: 'ledger', 抄本: 'ledger', 單據: 'slip', 字條: 'note', 紙片: 'scrap' };
 function paper(id) {
-  const d = game.story.docs[id], n = el('article', `paper ${d.art ? 'object' : SKIN[d.kind] || 'note'}${d.cut ? ' cut' : ''}`), h = el('h3', '', d.title);
+  const d = game.story.docs[id], pic = MistyPhoto.has(d), n = el('article', `paper ${pic ? 'black' : d.art ? 'object' : SKIN[d.kind] || 'note'}${d.cut ? ' cut' : ''}`), h = el('h3', '', d.title);
   n.dataset.doc = game.story.id + '/' + id;
   h.append(el('small', '', d.kind)); n.append(h);
   if (d.art) n.append(MistyArt.object(d.art));
   if (d.kind === '紙片') { const t = el('div', 'tri'), i = el('div'); i.append(MistyArt.plum()); t.append(i); n.append(t); }
   if (d.cut) n.append(MistyArt.plum());
-  for (const b of d.body) {
+  if (pic) n.append(MistyPhoto.sheet(d, () => game.state.docs.map(i => game.story.docs[i]).filter(MistyPhoto.has)));
+  else for (const b of d.body) {
     if (typeof b === 'string') n.append(el('p', '', b));
     else if (b.seal) n.append(MistyArt.crackedSeal());
     else if (b.table) {
@@ -217,9 +219,10 @@ function ask() {
   setMode(closed ? 'visit' : mode);
 }
 function setMode(m) {
-  mode = m;
+  mode = m; $('#ask').dataset.ask = m;
+  $('#entry button').textContent = m === 'visit' ? '去查' : '寫下';
   $$('[data-mode]').forEach(b => b.setAttribute('aria-pressed', b.dataset.mode === m));
-  $('#text').placeholder = m === 'visit' ? '想查誰、去哪裡？' : game?.current()?.type === 'date' ? '寫下日期' : '寫下你的答案';
+  $('#text').placeholder = m === 'visit' ? '人名、地方或東西' : game?.current()?.type === 'date' ? '寫下日期' : '寫下你的答案';
 }
 function tab(t) {
   $('#game').dataset.tab = t;

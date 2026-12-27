@@ -59,8 +59,10 @@
     }
     // pattern：開放式回答（例如「怎麼敲」），比對保留標點的原句，因為停頓可能只寫成「叩叩…叩」
     if (question.pattern) {
-      const raw = base(text).replace(new RegExp(NUM, 'g'), chineseNumber);
-      const no = /不是|並非|不對/.test(raw) || (question.reject && new RegExp(question.reject).test(raw));
+      // 「不是鬼，是貼上去的」：先拿掉否定的那半句，只看玩家真正主張的部分
+      // 空格通常等於逗號，但「不是第 318 袋」「不是向 和泰行收」的空格還在同一句裡
+      const raw = base(text).replace(new RegExp(NUM, 'g'), chineseNumber).replace(/(?:不是|並非|不對)\s*(?:[第向跟找去在給由被那這個]\s*)*(?:[^,.。;；、\s]|\s+(?=\d))*?(?=而?是|[,.。;；、]|\s+(?!\d)|$)/g, '');
+      const no = question.reject && new RegExp(question.reject).test(raw);
       return !no && new RegExp(question.pattern).test(raw) ? 'right' : 'wrong';
     }
     if (question.accept.some(key => same(text, key))) return 'right';
@@ -96,6 +98,7 @@
     partialDate: '日期只對了一部分。把年、月、日再核對一次。',
     format: '這裡要寫的是日期，例如「3月5日」。',
     again: '這裡已經問過了。',
+    toAnswer: '這像是答案，不是要去的地方。先切到「回答問題」再寫。',
     unproven: '說得通，可是手上的證據還不夠。',
     unsure: '我能確定嗎？沒有把握的欄位，可以留空。',
     noQuestion: '眼前沒有要回答的問題，先去查訪吧。',
@@ -130,6 +133,7 @@
       if (!clean(text)) return;
       push({ me: true, mode: '查訪', text: String(text).trim() });
       const t = findTopic(topics(), text, s.done);
+      if (!t && current()?.type === 'date' && parseDate(text)) return line(SAY.toAnswer);   // 不管對錯都這樣回，不洩漏答案
       if (!t) return line(clean(text).length > 14 ? SAY.long : pick(SAY.unknown));
       if (t === 'many') return line(SAY.many);
       if (s.done.includes(t.id)) return (t.again || [SAY.again]).forEach(line);
