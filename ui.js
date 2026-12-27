@@ -11,42 +11,60 @@ const REPORT = '#report';
 let game, mode = 'visit', page = null, form = null, seen = new Set();
 const narrow = matchMedia('(max-width:860px)');
 
-/* ---------- 聲音：全部現場合成，沒有音檔 ---------- */
-let audio, rain, isMuted = Boolean(store.get('mute'));
-function sound() { audio ||= new (window.AudioContext || window.webkitAudioContext)(); audio.resume(); return audio; }
+/* ---------- 聲音：全部現場合成，沒有音檔（sound.js） ---------- */
+const LOUD = [['聲音大', 1], ['聲音小', .4], ['聲音關', 0]];
+let audio, master, hall, rainBus, rain, loud = store.get('mute') === true ? 2 : store.get('loud') ?? 0;
+function sound() {
+  if (!audio) {
+    audio = new (window.AudioContext || window.webkitAudioContext)();
+    master = audio.createGain(); master.gain.value = LOUD[loud][1];
+    master.connect(MistySound.soft(audio, audio.destination));
+    hall = MistySound.room(audio, master, .35);
+    rainBus = audio.createGain(); rainBus.gain.value = 0; rainBus.connect(master);
+  }
+  audio.resume();
+  return audio;
+}
+function play(name, delay = 0) {
+  if (!LOUD[loud][1]) return;
+  try { const a = sound(); MistySound[name](a, hall, a.currentTime + .03 + delay); } catch { /* 沒有聲音也能玩 */ }
+}
+// 排好但還沒發生的震動與聲音；離開或重來時要一起取消
+let timers = [];
+const later = (fn, ms) => timers.push(setTimeout(fn, ms));
+function quiet() {
+  timers.forEach(clearTimeout); timers = [];
+  $('#game').classList.remove('thud');
+  if (hall) { hall.disconnect(); hall = MistySound.room(audio, master, .35); }
+}
+const RAIN = .55;
 function raining(on) {
   try {
-    if (!on || isMuted) { rain?.stop(); rain = null; return; }
-    if (rain) return;
-    const a = sound(), len = a.sampleRate * 4, buf = a.createBuffer(1, len, a.sampleRate), d = buf.getChannelData(0);
-    for (let i = 0; i < len; i++) d[i] = Math.random() * 2 - 1;
-    rain = a.createBufferSource(); rain.buffer = buf; rain.loop = true;
-    const low = a.createBiquadFilter(), high = a.createBiquadFilter(), g = a.createGain();
-    low.type = 'lowpass'; low.frequency.value = 1500; high.type = 'highpass'; high.frequency.value = 260;
-    g.gain.setValueAtTime(0, a.currentTime); g.gain.linearRampToValueAtTime(.05, a.currentTime + 2.5);
-    rain.connect(low).connect(high).connect(g).connect(a.destination); rain.start();
+    if (!on) { rain?.stop(); rain = null; return; }
+    if (rain || !LOUD[loud][1]) return;
+    const a = sound(), t = a.currentTime;
+    rain = MistySound.rain(a, rainBus);
+    rainBus.gain.cancelScheduledValues(t); rainBus.gain.setValueAtTime(0, t); rainBus.gain.linearRampToValueAtTime(RAIN, t + 2);
   } catch { rain = null; }
+}
+// 重要的聲音出來時，雨先退開
+function hush(sec) {
+  if (!rain) return;
+  const g = rainBus.gain, t = audio.currentTime;
+  g.cancelScheduledValues(t); g.setTargetAtTime(RAIN * .22, t, .08); g.setTargetAtTime(RAIN, t + sec, .7);
 }
 function knock(times) {
   const box = $('#game');
-  for (const t of times) setTimeout(() => { box.classList.remove('thud'); void box.offsetWidth; box.classList.add('thud'); }, 60 + t * 1000);
-  setTimeout(() => box.classList.remove('thud'), 700 + times.at(-1) * 1000);
-  if (isMuted) return;
-  try {
-    const a = sound();
-    for (const t of times) for (const [hz, vol, len] of [[118, .9, .16], [243, .35, .07], [610, .12, .03]]) {
-      const o = a.createOscillator(), g = a.createGain(), at = a.currentTime + .06 + t;
-      o.frequency.setValueAtTime(hz * 1.25, at); o.frequency.exponentialRampToValueAtTime(hz, at + .03);
-      g.gain.setValueAtTime(vol, at); g.gain.exponentialRampToValueAtTime(.001, at + len);
-      o.connect(g).connect(a.destination); o.start(at); o.stop(at + len);
-    }
-  } catch { /* 沒有聲音也能玩 */ }
+  for (const t of times) later(() => { box.classList.remove('thud'); void box.offsetWidth; box.classList.add('thud'); }, 200 + t * 1000);
+  later(() => box.classList.remove('thud'), 850 + times.at(-1) * 1000);
+  hush(times.at(-1) + 1.2);
+  for (const t of times) play('knock', .17 + t);
 }
 document.addEventListener('visibilitychange', () => { if (audio) document.hidden ? audio.suspend() : audio.resume(); });
 
 /* ---------- 封面 ---------- */
 function cover() {
-  raining(false);
+  quiet(); raining(false);
   $('#game').hidden = true; $('#cover').hidden = false;
   $('#cases').replaceChildren(...Object.values(MISTY).map(s => {
     const saved = store.get(s.id), b = el('button', saved?.end ? 'shut' : '');
@@ -56,21 +74,25 @@ function cover() {
   }));
 }
 function open(story) {
+  quiet();
   game = MistyEngine.create(story, store.get(story.id));
   form = null; seen = new Set(store.get(story.id + ':seen') || game.state.docs); page = game.state.docs[0] ?? null;
   $('#cover').hidden = true; $('#game').hidden = false;
   $('#title').replaceChildren(story.title, el('small', '', story.place));
   $('#notes').value = store.get(story.id + ':notes') || '';
-  $('#log').replaceChildren(); tab('talk'); setMode('visit'); draw(game.state.log, false); save();
+  speaker = null; $('#log').replaceChildren(); tab('talk'); setMode('visit'); draw(game.state.log, false); save();
   raining(true);
 }
 const save = () => { store.set(game.story.id, game.state); store.set(game.story.id + ':seen', [...seen]); };
 
 /* ---------- 手記 ---------- */
+let speaker = null;   // 同一個人連著說話，只放一次頭像
 function row(e) {
+  const again = e.who && e.who === speaker;
+  speaker = e.who || null;
   if (e.doc) {
     const b = el('button', 'got', `收進：${game.story.docs[e.doc]?.title ?? ''}`);
-    b.onclick = () => { page = e.doc; tab('desk'); $('#desk').scrollTop = 0; };
+    b.onclick = () => { page = e.doc; tab('desk'); top0(); };
     return b;
   }
   if (e.knock) {   // 擬聲字一定看得到；聲音只是輔助，點一下可以重聽
@@ -78,10 +100,10 @@ function row(e) {
     b.title = '再聽一次'; b.onclick = () => knock(e.knock);
     return b;
   }
-  const p = el('p', e.me ? 'me' : e.hint ? 'hint' : e.echo ? 'echo' : '');
+  const p = el('p', e.me ? 'me' : e.hint ? 'hint' : e.echo ? 'echo' : e.who ? 'say' : '');
   if (e.me) { const m = el('small', '', e.mode[0]); m.setAttribute('aria-label', e.mode); p.append(m); }
   if (e.hint) p.append(el('small', '', `提示 ${e.hint}／${e.of}`));
-  if (e.who) p.append(el('b', '', e.who));
+  if (e.who && !again) { p.classList.add('first'); p.append(MistyArt.portrait(game.story.cast?.[e.who]), el('b', '', e.who)); }
   p.append(e.who ? `「${e.text}」` : e.text);
   return p;
 }
@@ -89,21 +111,27 @@ function draw(list, animate = true) {
   const log = $('#log'), rows = list.map(row), at = i => Math.min(i * .4, 2.4);
   rows.forEach((n, i) => { if (animate) n.style.animationDelay = at(i) + 's'; else n.style.animation = 'none'; });
   log.append(...rows);
-  if (animate) list.forEach((e, i) => { if (e.knock) setTimeout(() => knock(e.knock), at(i) * 1000); });
+  if (animate) list.forEach((e, i) => {
+    if (e.knock) later(() => knock(e.knock), at(i) * 1000);
+    if (e.doc) play('paper', at(i));
+    if (e.echo) { hush(at(i) + 3); play('breath', at(i)); }
+  });
   if (game.state.end && !log.querySelector('.end')) {
     const n = game.hintsUsed(), end = el('div', 'end');
     end.append(el('b', '', '結案'), n ? `這一案用了 ${n} 次提示。` : '這一案沒有用提示。');
     log.append(end);
+    if (animate) play('stamp', 1.95);
   }
   desk(); ask();
   // 停在這次新內容的開頭，長一點的回應才不會被捲過頭
-  if (animate && rows.length) log.scrollTop = rows[0].offsetTop - log.offsetTop - 12; else log.scrollTop = log.scrollHeight;
+  if (animate && rows.length) log.scrollTop = rows[0].offsetTop - log.offsetTop - 12; else log.scrollTop = log.querySelector('.me') ? log.scrollHeight : 0;   // 剛開案就從頭讀
 }
 
 /* ---------- 證物：一次一件，點頁籤、按箭頭或左右滑切換 ---------- */
 const isReport = () => game.current()?.type === 'report';
 const pages = () => [...(isReport() ? [REPORT] : []), ...game.state.docs];
-function show(id) { page = id; desk(); $('#desk').scrollTop = 0; }
+const top0 = () => { $('#desk').scrollTop = $('#bench').scrollTop = 0; };
+function show(id) { if (id !== page) play('paper'); page = id; desk(); top0(); }
 function turn(step) { const p = pages(), next = p[p.indexOf(page) + step]; if (next) show(next); }
 function desk() {
   const list = pages(), sheet = $('#sheet'), bar = $('#index');
@@ -118,7 +146,7 @@ function desk() {
   }));
   const now = bar.querySelector('[aria-selected=true]');
   if (now) bar.scrollLeft = now.offsetLeft - (bar.clientWidth - now.offsetWidth) / 2;
-  if (!page) sheet.replaceChildren();
+  if (!page) { const f = el('div', 'folder'); f.append(el('b', '', game.story.title), el('p', '', '還沒有證物。先去查訪。')); sheet.replaceChildren(f); }
   else if (page === REPORT) { if (sheet.firstChild !== form) sheet.replaceChildren(form); }
   else if (sheet.firstChild?.dataset.doc !== game.story.id + '/' + page) sheet.replaceChildren(paper(page));
   const i = list.indexOf(page), [prev, next] = $$('#pager button');
@@ -129,35 +157,17 @@ function desk() {
   $('#deskTab').className = fresh ? 'new' : '';
 }
 
-/* 畫出來的證物。重要細節一律另外寫成文字，看不到圖也能解。 */
-const svg = (w, h, body, label) => { const t = el('template'); t.innerHTML = `<svg width="${w}" height="${h}" viewBox="0 0 ${w} ${h}" role="img" aria-label="${label}">${body}</svg>`; return t.content.firstChild; };
-function plum() {
-  const petals = [0, 72, 144, 216, 288].map(a => `<circle cx="51" cy="27" r="15.5" transform="rotate(${a} 51 51)"/><path d="M51 45V25" transform="rotate(${a} 51 51)"/>`).join('');
-  const s = svg(102, 102, `<g fill="rgba(98,52,128,.3)" stroke="#62347f" stroke-width="2.6">${petals}<circle cx="51" cy="51" r="6" fill="#62347f"/></g>`, '紫色梅花印');
-  s.classList.add('plum');
-  return s;
-}
-function crackedSeal() {   // 外框缺左上角，裂紋穿過「琴」
-  const t = (x, y, c) => `<text x="${x}" y="${y}" font-size="37" text-anchor="middle" fill="#a3301c" font-family="Cactus Classical Serif,Songti TC,PMingLiU,serif">${c}</text>`;
-  const s = svg(104, 104, `<g transform="rotate(-3 52 52)" opacity=".88"><path d="M27 7H97V97H7V28" fill="rgba(163,48,28,.09)" stroke="#a3301c" stroke-width="4.5"/>${t(73, 46, '許')}${t(73, 87, '月')}${t(30, 52, '琴')}${t(30, 89, '印')}<path d="M5 22L19 33L24 41L37 45L41 56L50 61" fill="none" stroke="#e2cf9c" stroke-width="3.4"/></g>`, '許月琴的印，缺左上角，有裂紋');
-  s.classList.add('seal');
-  return s;
-}
-const ART = {
-  key: () => svg(230, 100, '<defs><linearGradient id="k" x2="0" y2="1"><stop stop-color="#f0cf86"/><stop offset=".5" stop-color="#a8762f"/><stop offset="1" stop-color="#5d3c12"/></linearGradient></defs><g fill="url(#k)" stroke="#3c260b" stroke-width="1.5"><path fill-rule="evenodd" d="M50 50C44 22 8 20 8 50S44 78 50 50ZM36 50C33 37 20 38 20 50S33 63 36 50Z"/><path fill-rule="evenodd" d="M54 50C60 22 96 20 96 50S60 78 54 50ZM68 50C71 37 84 38 84 50S71 63 68 50Z"/><rect x="46" y="40" width="13" height="20" rx="3"/><path d="M59 45H176V40H205V60H176V55H59Z"/><rect x="196" y="45" width="9" height="10" fill="#2b1a08"/></g>', '銅製上鍊鑰匙'),
-  thimble: () => svg(120, 130, `<defs><linearGradient id="t"><stop stop-color="#5f6468"/><stop offset=".3" stop-color="#f1f1ea"/><stop offset=".6" stop-color="#9a9c9b"/><stop offset="1" stop-color="#3b3d40"/></linearGradient></defs><g stroke="#2a2b2d" stroke-width="1.5"><path d="M36 30C38 10 82 10 84 30L97 106H23Z" fill="url(#t)"/><path d="M20 104H100V115C82 124 38 124 20 115Z" fill="url(#t)"/></g><g fill="rgba(20,22,24,.5)">${Array.from({ length: 6 }, (_, r) => Array.from({ length: 6 }, (_, c) => `<circle cx="${60 + (c - 2.5) * (8 + r * 1.3) + (r % 2 ? 2 : -2)}" cy="${28 + r * 11}" r="1.9"/>`).join('')).join('')}</g>`, '銀頂針'),
-};
 const SKIN = { 帳冊: 'ledger', 表格: 'ledger', 抄本: 'ledger', 單據: 'slip', 字條: 'note', 紙片: 'scrap' };
 function paper(id) {
   const d = game.story.docs[id], n = el('article', `paper ${d.art ? 'object' : SKIN[d.kind] || 'note'}${d.cut ? ' cut' : ''}`), h = el('h3', '', d.title);
   n.dataset.doc = game.story.id + '/' + id;
   h.append(el('small', '', d.kind)); n.append(h);
-  if (d.art) n.append(ART[d.art]());
-  if (d.kind === '紙片') { const t = el('div', 'tri'), i = el('div'); i.append(plum()); t.append(i); n.append(t); }
-  if (d.cut) n.append(plum());
+  if (d.art) n.append(MistyArt.object[d.art]());
+  if (d.kind === '紙片') { const t = el('div', 'tri'), i = el('div'); i.append(MistyArt.plum()); t.append(i); n.append(t); }
+  if (d.cut) n.append(MistyArt.plum());
   for (const b of d.body) {
     if (typeof b === 'string') n.append(el('p', '', b));
-    else if (b.seal) n.append(crackedSeal());
+    else if (b.seal) n.append(MistyArt.crackedSeal());
     else if (b.table) {
       const t = el('table');
       for (const r of b.table) { const tr = t.insertRow(); for (const c of r) { const td = tr.insertCell(); if (typeof c === 'string') td.textContent = c; else { td.className = 'late'; td.textContent = c.late; } } }
@@ -187,7 +197,7 @@ function report(q) {
 /* ---------- 提問與輸入 ---------- */
 function ask() {
   const q = game.current(), closed = !q || Boolean(q.by) || isReport(), answer = $('[data-mode=answer]');
-  $('#question').hidden = !q; $('#mode').hidden = $('#entry').hidden = game.state.end;
+  $('#question').hidden = !q; $('#ask').hidden = game.state.end;
   if (q) $('#question span').textContent = q.ask;
   $('#hint').textContent = isReport() ? '攤開謄清本' : '提示';
   answer.disabled = closed;
@@ -207,7 +217,7 @@ $('#entry').onsubmit = e => {
   e.preventDefault();
   const v = $('#text').value; if (!v.trim()) return;
   const before = game.state.docs.length, out = game[mode](v);
-  $('#text').value = ''; save();
+  $('#text').value = ''; save(); play('pen');
   if (game.state.docs.length > before) page = game.state.docs[before];   // 自動攤開剛拿到的第一件
   if (isReport() && !form) page = REPORT;
   tab('talk'); draw(out);
@@ -215,12 +225,16 @@ $('#entry').onsubmit = e => {
 // 注音選字時按 Enter 不算送出（Safari 會漏報 isComposing，所以多看 keyCode）
 $('#text').onkeydown = e => { if (e.key === 'Enter' && (e.isComposing || e.keyCode === 229)) e.preventDefault(); };
 $('#hint').onclick = () => {
-  if (isReport()) { page = REPORT; tab('desk'); $('#desk').scrollTop = 0; return; }
+  if (isReport()) { page = REPORT; tab('desk'); top0(); return; }
   const out = game.hint(); save(); tab('talk'); draw(out);
 };
 $('#notes').oninput = e => store.set(game.story.id + ':notes', e.target.value);
-const soundLabel = () => { $('#sound').textContent = isMuted ? '聲音關' : '聲音開'; };
-$('#sound').onclick = () => { isMuted = !isMuted; store.set('mute', isMuted); soundLabel(); raining(true); };
+const soundLabel = () => { $('#sound').textContent = LOUD[loud][0]; };
+$('#sound').onclick = () => {
+  loud = (loud + 1) % LOUD.length; store.set('loud', loud); store.del('mute'); soundLabel();
+  if (master) master.gain.setTargetAtTime(LOUD[loud][1], audio.currentTime, .05);
+  raining(true); play('knock');
+};
 soundLabel();
 $('#leave').onclick = cover;
 $('#restart').onclick = () => { if (confirm('要從頭開始這一案嗎？進度會清掉，便條會留著。')) { store.del(game.story.id); store.del(game.story.id + ':seen'); open(game.story); } };
