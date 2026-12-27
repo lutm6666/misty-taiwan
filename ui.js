@@ -141,7 +141,7 @@ function draw(list, animate = true) {
   if (animate && rows.length) log.scrollTop = rows[0].offsetTop - log.offsetTop - 12; else log.scrollTop = log.querySelector('.me') ? log.scrollHeight : 0;   // 剛開案就從頭讀
 }
 
-/* ---------- 證物：一次一件，點頁籤、按箭頭或左右滑切換 ---------- */
+/* ---------- 證物：一次一件，點頁籤或按箭頭切換 ---------- */
 const isReport = () => game.current()?.type === 'report';
 const pages = () => [...(isReport() ? [REPORT] : []), ...game.state.docs];
 const top0 = () => { $('#desk').scrollTop = $('#bench').scrollTop = 0; };
@@ -257,14 +257,6 @@ $('#restart').onclick = () => { if (confirm('要從頭開始這一案嗎？進�
 $$('[data-mode]').forEach(b => b.onclick = () => { setMode(b.dataset.mode); $('#text').focus(); });
 $$('#tabs button').forEach(b => b.onclick = () => tab(b.dataset.tab));
 $$('#pager button').forEach((b, i) => b.onclick = () => turn(i ? 1 : -1));
-let from = null;
-$('#sheet').addEventListener('touchstart', e => { from = e.touches.length === 1 && !e.target.closest('input') ? [e.touches[0].clientX, e.touches[0].clientY] : null; }, { passive: true });
-$('#sheet').addEventListener('touchend', e => {
-  if (!from) return;
-  const x = e.changedTouches[0].clientX - from[0], y = e.changedTouches[0].clientY - from[1];
-  from = null;
-  if (Math.abs(x) > 55 && Math.abs(x) > 2 * Math.abs(y)) turn(x < 0 ? 1 : -1);
-}, { passive: true });
 narrow.addEventListener('change', () => { if (!$('#game').hidden) desk(); });
 // iPhone 鍵盤彈出時，把畫面縮到鍵盤上方
 const fit = () => { document.documentElement.style.setProperty('--h', visualViewport.height + 'px'); scrollTo(0, 0); };
