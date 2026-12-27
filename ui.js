@@ -11,39 +11,47 @@ const REPORT = '#report';
 let game, mode = 'visit', page = null, form = null, seen = new Set();
 const narrow = matchMedia('(max-width:860px)');
 
-/* ---------- 聲音：全部現場合成，沒有音檔（sound.js） ---------- */
+/* ---------- 聲音（sound.js；錄音在 foley.js 和 rain.js，封面出現後才載入） ---------- */
 const LOUD = [['聲音大', 1], ['聲音小', .4], ['聲音關', 0]];
-let audio, master, hall, rainBus, rain, loud = store.get('mute') === true ? 2 : store.get('loud') ?? 0;
+let audio, master, near, hall, rainBus, rain, loud = store.get('mute') === true ? 2 : store.get('loud') ?? 0;
 function sound() {
   if (!audio) {
     audio = new (window.AudioContext || window.webkitAudioContext)();
     master = audio.createGain(); master.gain.value = LOUD[loud][1];
     master.connect(MistySound.soft(audio, audio.destination));
-    hall = MistySound.room(audio, master, .35);
+    buses(); foley();
     rainBus = audio.createGain(); rainBus.gain.value = 0; rainBus.connect(master);
   }
   audio.resume();
   return audio;
 }
+// 桌上的聲音直接出來；只有殘響從空屋子傳來
+function buses() { near = audio.createGain(); near.connect(master); hall = MistySound.room(audio, near, .35); }
+// 錄音還沒就緒就要敲門時先記著，好了再敲，才不會漏掉。載入失敗也放行，畫面照樣會震
+let ready = false, waiting = null;
+function settle() { ready = true; const go = waiting; waiting = null; go?.(); }
+function foley() { if (audio && globalThis.MISTY_FOLEY) MistySound.load(audio).then(settle); }
 function play(name, delay = 0) {
   if (!LOUD[loud][1]) return;
-  try { const a = sound(); MistySound[name](a, hall, a.currentTime + .03 + delay); } catch { /* 沒有聲音也能玩 */ }
+  try { const a = sound(); MistySound.hit(a, name === 'breath' ? hall : near, name, a.currentTime + .03 + delay); } catch { /* 沒有聲音也能玩 */ }
 }
 // 排好但還沒發生的震動與聲音；離開或重來時要一起取消
 let timers = [];
 const later = (fn, ms) => timers.push(setTimeout(fn, ms));
 function quiet() {
-  timers.forEach(clearTimeout); timers = [];
+  timers.forEach(clearTimeout); timers = []; waiting = null;
   $('#game').classList.remove('thud');
-  if (hall) { hall.disconnect(); hall = MistySound.room(audio, master, .35); }
+  if (near) { near.disconnect(); buses(); }
 }
 const RAIN = .55;
 function raining(on) {
   try {
-    if (!on) { rain?.stop(); rain = null; return; }
-    if (rain || !LOUD[loud][1]) return;
+    if (!on) { raining.wanted = false; rain?.stop(); rain = null; return; }
+    raining.wanted = true;
+    if (rain || !LOUD[loud][1] || !globalThis.MISTY_RAIN) return;   // 錄音還沒載完，載完會再叫一次
     const a = sound(), t = a.currentTime;
-    rain = MistySound.rain(a, rainBus);
+    const mine = rain = MistySound.rain(a, rainBus);
+    mine.ready.catch(() => { mine.stop(); if (rain === mine) rain = null; });   // 只收掉自己這一次，別動到新開的案子
     rainBus.gain.cancelScheduledValues(t); rainBus.gain.setValueAtTime(0, t); rainBus.gain.linearRampToValueAtTime(RAIN, t + 2);
   } catch { rain = null; }
 }
@@ -54,6 +62,11 @@ function hush(sec) {
   g.cancelScheduledValues(t); g.setTargetAtTime(RAIN * .22, t, .08); g.setTargetAtTime(RAIN, t + sec, .7);
 }
 function knock(times) {
+  if (!ready && LOUD[loud][1]) {
+    waiting = () => knock(times);
+    try { sound(); } catch { settle(); }
+    return;
+  }
   const box = $('#game');
   for (const t of times) later(() => { box.classList.remove('thud'); void box.offsetWidth; box.classList.add('thud'); }, 200 + t * 1000);
   later(() => box.classList.remove('thud'), 850 + times.at(-1) * 1000);
@@ -103,7 +116,7 @@ function row(e) {
   const p = el('p', e.me ? 'me' : e.hint ? 'hint' : e.echo ? 'echo' : e.who ? 'say' : '');
   if (e.me) { const m = el('small', '', e.mode[0]); m.setAttribute('aria-label', e.mode); p.append(m); }
   if (e.hint) p.append(el('small', '', `提示 ${e.hint}／${e.of}`));
-  if (e.who && !again) { p.classList.add('first'); p.append(MistyArt.portrait(game.story.cast?.[e.who]), el('b', '', e.who)); }
+  if (e.who && !again) { p.classList.add('first'); p.append(MistyArt.portrait(game.story.cast[e.who]), el('b', '', e.who)); }
   p.append(e.who ? `「${e.text}」` : e.text);
   return p;
 }
@@ -162,7 +175,7 @@ function paper(id) {
   const d = game.story.docs[id], n = el('article', `paper ${d.art ? 'object' : SKIN[d.kind] || 'note'}${d.cut ? ' cut' : ''}`), h = el('h3', '', d.title);
   n.dataset.doc = game.story.id + '/' + id;
   h.append(el('small', '', d.kind)); n.append(h);
-  if (d.art) n.append(MistyArt.object[d.art]());
+  if (d.art) n.append(MistyArt.object(d.art));
   if (d.kind === '紙片') { const t = el('div', 'tri'), i = el('div'); i.append(MistyArt.plum()); t.append(i); n.append(t); }
   if (d.cut) n.append(MistyArt.plum());
   for (const b of d.body) {
@@ -233,7 +246,7 @@ const soundLabel = () => { $('#sound').textContent = LOUD[loud][0]; };
 $('#sound').onclick = () => {
   loud = (loud + 1) % LOUD.length; store.set('loud', loud); store.del('mute'); soundLabel();
   if (master) master.gain.setTargetAtTime(LOUD[loud][1], audio.currentTime, .05);
-  raining(true); play('knock');
+  raining(true);
 };
 soundLabel();
 $('#leave').onclick = cover;
@@ -254,3 +267,4 @@ narrow.addEventListener('change', () => { if (!$('#game').hidden) desk(); });
 const fit = () => { document.documentElement.style.setProperty('--h', visualViewport.height + 'px'); scrollTo(0, 0); };
 if (window.visualViewport) { visualViewport.addEventListener('resize', fit); fit(); }
 cover();
+for (const [src, then] of [['foley.js', foley], ['rain.js', () => { if (raining.wanted) raining(true); }]]) { const s = el('script'); s.src = src; s.onload = then; if (then === foley) s.onerror = settle; document.body.append(s); }

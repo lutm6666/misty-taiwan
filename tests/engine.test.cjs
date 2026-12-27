@@ -8,6 +8,16 @@ const text = list => list.map(e => e.text || '').join('｜');
 test('每份劇本都走得到結局，文字也沒有超量', () => {
   for (const s of Object.values(globalThis.MISTY)) assert.deepEqual(E.validate(s), [], s.id);
 });
+test('會開口的人都有頭像，用到的圖檔都在', () => {
+  const root = path.join(__dirname, '..'), need = new Set();
+  const people = o => { if (o && typeof o === 'object') { if (typeof o.who === 'string') need.add(o.who); Object.values(o).forEach(people); } };
+  for (const s of Object.values(globalThis.MISTY)) {
+    need.clear(); people(s);
+    for (const who of need) assert.ok(s.cast[who], `${s.id} 的 ${who} 沒有頭像`);
+    for (const f of [...Object.values(s.cast), ...Object.values(s.docs).map(d => d.art).filter(Boolean)]) assert.ok(fs.existsSync(path.join(root, 'img', f + '.webp')), f);
+  }
+  for (const f of ['index.html', 'style.css']) for (const [m] of fs.readFileSync(path.join(root, f), 'utf8').matchAll(/img\/[\w-]+\.webp/g)) assert.ok(fs.existsSync(path.join(root, m)), m);
+});
 test('日期的各種寫法都算對', () => {
   const q = story.questions[0];
   for (const t of ['10月11日', '十月十一日', '10/11', '1011', '10.11', '10-11', '１０／１１', '民國47年10月11日', '四十七年十月十一日', '47/10/11', '1958/10/11', '1958-10-11', '19581011', '一九五八年十月十一日', '是10月11號吧', '10月11', '10 月 11 日']) assert.equal(E.judge(q, t), 'right', t);

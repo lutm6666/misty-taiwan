@@ -15,18 +15,19 @@ button:disabled{opacity:.35;cursor:default}
 :focus-visible{outline:2px solid var(--lamp);outline-offset:2px}
 
 /* ---- 封面：雨夜的窗 ---- */
-#cover{position:relative;height:100%;overflow:auto;display:grid;grid-template-rows:minmax(20rem,1fr) auto;justify-items:center;gap:1.5rem;padding:max(2rem,env(safe-area-inset-top)) 1.2rem max(1.6rem,env(safe-area-inset-bottom))}
+#cover{--sill:calc(12.5rem + 9vh);position:relative;height:100%;overflow:auto;display:grid;grid-template-rows:minmax(20rem,1fr) auto;justify-items:center;gap:1.5rem;padding:max(2rem,env(safe-area-inset-top)) 1.2rem max(1.6rem,env(safe-area-inset-bottom))}
 .night{position:fixed;inset:0;overflow:hidden;background:linear-gradient(#10151b,#1d242a 45%,#15130f 80%,#0c0906)}
 .night i{position:absolute;display:block}
 .lamp{width:70vmax;height:70vmax;right:-14vmax;top:-22vmax;background:radial-gradient(closest-side,rgba(255,206,128,.62),rgba(220,150,70,.2) 28%,transparent 70%);animation:flicker 7s infinite}
-.town{position:absolute;left:0;bottom:calc(12.5rem + 9vh);width:100%;height:46vh}
+.town{position:absolute;left:0;top:0;width:100%;height:calc(100% - var(--sill));object-fit:cover;object-position:50% 60%;filter:brightness(.72)}
 .fog{inset:20% -60% -10%;background:radial-gradient(40% 32% at 25% 60%,rgba(176,190,192,.3),transparent),radial-gradient(46% 30% at 70% 45%,rgba(160,172,176,.24),transparent);animation:drift 46s linear infinite alternate}
 .fog.two{inset:40% -80% -20%;opacity:.8;animation-duration:70s;animation-direction:alternate-reverse}
 .rain{inset:-60% -20%;opacity:.38;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='240' stroke='%23c9d6da' stroke-width='1' stroke-linecap='round'%3E%3Cpath d='M20 10l-3 26M70 60l-4 34M118 20l-3 22M146 120l-4 30M40 150l-3 24M96 190l-4 32' opacity='.6'/%3E%3C/svg%3E");animation:fall .9s linear infinite}
 .rain.two{opacity:.2;background-size:260px 390px;animation-duration:1.3s;animation-name:fall2}
 /* 窗台：下半部是桌面，卷宗放在上頭 */
-#cover::after{content:"";position:fixed;inset:auto 0 0;height:calc(12.5rem + 9vh);pointer-events:none;border-top:9px solid #35220f;background:linear-gradient(rgba(0,0,0,.6),transparent 2.2rem),var(--board),linear-gradient(#3a2414,#150c06);box-shadow:0 -6px 24px #000}
-.glass{position:fixed;top:12%;left:calc(50% - min(45vw,22rem));writing-mode:vertical-rl;letter-spacing:.35em;color:rgba(226,190,120,.34);font-size:1rem}
+#cover::after{content:"";position:fixed;inset:auto 0 0;height:var(--sill);pointer-events:none;border-top:9px solid #35220f;background:linear-gradient(rgba(0,0,0,.6),transparent 2.2rem),var(--board),linear-gradient(#3a2414,#150c06);box-shadow:0 -6px 24px #000}
+.glass{position:fixed;top:12%;left:calc(50% - min(45vw,22rem));writing-mode:vertical-rl;letter-spacing:.35em;color:rgba(236,205,140,.72);font-size:1rem;text-shadow:0 0 6px #000,0 1px 3px #000}
+.name::before{content:"";position:absolute;inset:-3rem -5rem;z-index:-1;background:radial-gradient(closest-side,rgba(4,7,9,.78),rgba(4,7,9,.5) 55%,transparent)}
 .name{position:relative;z-index:1;align-self:center;display:flex;flex-direction:row-reverse;gap:1.6rem;align-items:flex-start}
 h1{writing-mode:vertical-rl;margin:0;font-weight:400;font-size:clamp(2.6rem,calc((91vh - 18.5rem)/5.9),5.6rem);line-height:1.1;letter-spacing:.14em;color:#f0e4cb;text-shadow:0 0 26px rgba(200,212,214,.55),0 2px 2px #000;animation:mist 9s ease-in-out infinite alternate}
 .name p{writing-mode:vertical-rl;margin:2.6rem 0 0;color:#c3b698;letter-spacing:.16em;line-height:2.1;text-shadow:0 1px 3px #000}
@@ -43,12 +44,12 @@ h1{writing-mode:vertical-rl;margin:0;font-weight:400;font-size:clamp(2.6rem,calc
 #shade{position:absolute;inset:0;z-index:4;pointer-events:none;background:radial-gradient(48% 78% at 22% 20%,rgba(255,204,120,.26),rgba(255,196,110,.08) 55%,transparent 75%),radial-gradient(100% 95% at 45% 42%,transparent 55%,rgba(5,3,1,.62));animation:flicker 9s infinite}
 /* 窗外：上緣一條看得到街景的窗 */
 header{grid-area:top;position:relative;z-index:5;height:var(--top);overflow:hidden;display:flex;align-items:center;gap:.5rem;padding:0 1.1rem .5rem;color:#d9c7a0;background:linear-gradient(#0f151b,#27323a);border-bottom:.55rem solid #3b2513;border-image:linear-gradient(#6b4526,#1c1008) 1;box-shadow:0 6px 16px rgba(0,0,0,.65)}
-header .view{position:absolute;inset:0;width:100%;height:100%}
+header .view{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 47%}
 .drops{position:absolute;inset:-240px -20%;opacity:.5;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='240' stroke='%23c9d6da' stroke-width='1' stroke-linecap='round'%3E%3Cpath d='M20 10l-3 26M70 60l-4 34M118 20l-3 22M146 120l-4 30M40 150l-3 24M96 190l-4 32' opacity='.6'/%3E%3C/svg%3E");animation:fall .9s linear infinite}
 header button{position:relative;font-size:.92rem;padding:0 .8em;min-height:40px;white-space:nowrap;background:rgba(18,12,7,.78);border:1px solid rgba(199,154,78,.5)}
 header h2{position:relative;font-size:1.12rem;line-height:2.3rem;margin:0 auto;font-weight:400;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:#f1dfb6;letter-spacing:.1em;padding:0 1.5rem;background:var(--board),linear-gradient(#53331a,#2c1a0c);border:2px solid #a67c3b;box-shadow:inset 0 0 0 3px #1d1108,inset 0 0 0 4px rgba(199,154,78,.45),0 4px 10px rgba(0,0,0,.6)}
 header h2 small{color:#c3a873;margin-left:.9em;font-size:.86em}
-#lamp{position:absolute;z-index:6;pointer-events:none;top:env(safe-area-inset-top);left:calc(17% - 5.5rem);width:11rem;height:calc(var(--top) + .5rem);filter:drop-shadow(0 6px 10px rgba(255,205,120,.35))}
+#lamp{position:absolute;z-index:6;pointer-events:none;top:env(safe-area-inset-top);left:calc(17% - 6rem);width:12rem;height:calc(var(--top) + 1rem);object-fit:cover;object-position:50% 100%;filter:drop-shadow(0 6px 10px rgba(255,205,120,.35))}
 #tabs{display:none}
 
 #bench{grid-area:bench;min-height:0;display:flex;flex-direction:column;gap:.8rem;padding:1.1rem .5rem .9rem 1.3rem}
@@ -65,7 +66,7 @@ header h2 small{color:#c3a873;margin-left:.9em;font-size:.86em}
 #sheet{position:relative;filter:drop-shadow(0 12px 14px rgba(0,0,0,.6));padding:.9rem 0 2rem;max-width:34rem;margin:auto;touch-action:pan-y}
 /* 壓在底下的舊紙，和夾住它們的銅夾 */
 #sheet:not(:empty)::before{content:"";position:absolute;inset:1.2rem .1rem 2.3rem;background:var(--grain),#b9a273;transform:rotate(1.7deg)}
-#sheet:not(:empty)::after{content:"";position:absolute;top:.15rem;right:12%;width:52px;height:38px;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 52 38'%3E%3Cdefs%3E%3ClinearGradient id='g' x2='0' y2='1'%3E%3Cstop stop-color='%23fbe0a0'/%3E%3Cstop offset='.5' stop-color='%23b98838'/%3E%3Cstop offset='1' stop-color='%235f3e12'/%3E%3C/linearGradient%3E%3C/defs%3E%3Cpath d='M17 14C12-3 40-3 35 14' fill='none' stroke='%23c99a48' stroke-width='3'/%3E%3Cpath d='M6 13H46L50 34H2Z' fill='url(%23g)' stroke='%23432a0a'/%3E%3Cpath d='M9 19H43' stroke='%23fff0c4' opacity='.6'/%3E%3C/svg%3E")}
+#sheet:not(:empty)::after{content:"";position:absolute;top:-.3rem;right:12%;width:58px;height:58px;background:url(img/clip.webp) 50%/contain no-repeat;filter:drop-shadow(0 3px 2px rgba(0,0,0,.5))}
 /* 缺角、物件、空卷宗：底下不墊紙，缺的地方才看得清楚 */
 #sheet:has(.cut,.object,.scrap,.folder)::before,#sheet:has(.folder)::after{display:none}
 .folder{position:relative;margin-top:1.6rem;min-height:13rem;padding:1.8rem 2rem;color:#3a2611;background:var(--grain),linear-gradient(#cfae70,#ab8748);box-shadow:inset 0 0 40px rgba(80,45,10,.45)}
@@ -77,7 +78,10 @@ header h2 small{color:#c3a873;margin-left:.9em;font-size:.86em}
 #pager button{width:54px;min-height:42px;font-size:1.6rem;line-height:1}
 
 #tray{position:relative;flex:none;display:flex;gap:1.2rem;height:clamp(6.6rem,20vh,10.5rem)}
-#props{flex:none;height:100%;aspect-ratio:310/130}
+#props{flex:none;height:100%;display:flex;align-items:flex-end;gap:.5rem;padding:0 .3rem .3rem}
+#props img{display:block;height:100%;filter:drop-shadow(0 7px 5px rgba(0,0,0,.6))}
+#props .cup{position:relative;height:80%}#props .ink{height:62%}#props .pad{height:36%}#props .pen{height:44%;margin-left:-1rem}
+.steam{position:absolute;left:12%;top:-34%;width:50%}
 .steam path{animation:steam 5s ease-in-out infinite;opacity:0}.steam path+path{animation-delay:1.8s}
 #memo{flex:1;min-width:0;display:flex;flex-direction:column;padding:.35rem 1rem .5rem;color:var(--ink);background:linear-gradient(#8d3423 .45rem,transparent 0),var(--grain),#d8c48c;box-shadow:0 7px 14px rgba(0,0,0,.5),2px 3px 0 #b39c62,4px 6px 0 #cdb87e;transform:rotate(-.6deg);padding-top:.7rem}
 #memo label{font-size:.85rem;line-height:1.5rem;color:#5d4520}
@@ -112,7 +116,7 @@ header h2 small{color:#c3a873;margin-left:.9em;font-size:.86em}
 .object,.scrap{color:#ddcfb4;background:var(--grain),radial-gradient(75% 85% at 50% 34%,#4b3a35,#1f1716);text-align:center}
 .object h3,.scrap h3{text-align:left;border-color:rgba(220,190,140,.35)}
 .object h3 small,.scrap h3 small{color:#b19a74}
-.object svg{margin:1.2rem auto;filter:drop-shadow(0 10px 7px rgba(0,0,0,.7))}
+.thing{display:block;max-width:80%;height:clamp(9rem,30vh,15rem);object-fit:contain;margin:.8rem auto;filter:drop-shadow(0 14px 9px rgba(0,0,0,.7))}
 .tri{width:200px;height:200px;margin:1rem auto;filter:drop-shadow(0 9px 6px rgba(0,0,0,.7))}
 .tri div{position:relative;height:100%;background:var(--grain),#e4cf98;clip-path:polygon(100% 0,100% 100%,0 100%,15% 88%,31% 66%,43% 59%,63% 34%,73% 30%,88% 12%)}
 .tri .plum{position:absolute;left:49px;top:49px}
@@ -138,7 +142,7 @@ header h2 small{color:#c3a873;margin-left:.9em;font-size:.86em}
 #log .say{position:relative;padding-left:4.4rem}
 #log .first{min-height:4rem}
 #log .first b{display:block;letter-spacing:.12em}
-#log .face{position:absolute;left:0;top:.2rem;width:3rem;height:3.6rem;border:3px solid #efe5ca;box-shadow:0 2px 6px rgba(50,25,0,.55);transform:rotate(-2.5deg)}
+#log .face{position:absolute;left:0;top:0;width:3.4rem;height:4rem;object-fit:cover;object-position:50% 20%;border:3px solid #efe5ca;box-shadow:0 2px 6px rgba(50,25,0,.55);transform:rotate(-2.5deg)}
 #log .first:nth-child(even) .face{transform:rotate(2deg)}
 #log .me{padding-top:2rem;text-align:right;font-family:var(--hand);color:var(--pen);font-size:1.28rem}
 #log .me small{display:inline-block;font:.82rem/1.45rem var(--serif);width:1.6rem;text-align:center;color:var(--red);border:1.5px solid;border-radius:50%;margin:.2rem .6rem 0 0;transform:rotate(-8deg);vertical-align:top}
@@ -211,5 +215,8 @@ header h2 small{color:#c3a873;margin-left:.9em;font-size:.86em}
  #mode,#entry{flex:1 0 100%}
 }
 @media (max-height:640px){#cover{grid-template-rows:minmax(12rem,1fr) auto;padding-top:1rem;gap:1.2rem}h1{font-size:2.15rem}.name p{margin-top:0;line-height:1.7}}
-@media (max-height:560px){header button,#tabs button,#mode button{min-height:34px}#entry input{min-height:42px}#ask{padding:.3rem .8rem .5rem}#cover{grid-template:1fr/auto minmax(0,24rem);place-content:center;align-items:center;gap:2.5rem;padding-top:1rem;padding-bottom:1rem}#cover::after{height:24vh}.town{bottom:24vh}h1{font-size:min(2.6rem,13vh)}.name p{margin-top:0}.glass{display:none}}
+@media (max-height:560px){header button,#tabs button,#mode button{min-height:34px}#entry input{min-height:42px}#ask{padding:.3rem .8rem .5rem}#cover{grid-template:1fr/auto minmax(0,24rem);place-content:center;align-items:center;gap:2.5rem;padding-top:1rem;padding-bottom:1rem}#cover::after{height:24vh}.town{height:76vh}h1{font-size:min(2.6rem,13vh)}.name p{margin-top:0}.glass{display:none}}
+@media (min-width:861px) and (min-height:561px){#cover{--sill:calc(6.6rem + 9vh);grid-template-rows:minmax(12rem,1fr) auto}#cases{grid-template-columns:1fr 1fr;gap:1rem 1.6rem;width:min(52rem,100%)}h1{font-size:clamp(2.6rem,calc((100vh - var(--sill) - 5rem)/5.9),6.4rem)}.name p{margin-top:1.6rem}}
+/* 電腦畫面矮：物件放左邊、說明放右邊，字才不會被推到頁碼底下 */
+@media (min-width:861px) and (max-height:760px){.object{min-height:0;text-align:left;display:flow-root}.object .thing{float:left;width:44%;height:auto;max-height:min(12rem,25vh);margin:.3rem 1.3rem .3rem 0}.object>button{margin:.7rem 0 0;display:inline-block}}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
