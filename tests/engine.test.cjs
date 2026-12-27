@@ -145,6 +145,9 @@ test('第二章：各題的各種說法', () => {
   }
 });
 
+test('版本碼是最新的（沒過就跑 node tools/version.cjs）', () => {
+  for (const [f, text] of Object.entries(require('../tools/version.cjs').stamp())) assert.ok(fs.readFileSync(path.join(__dirname, '..', f), 'utf8').replace(/\r\n/g, '\n') === text, f);
+});
 test('字型包含遊戲裡的每一個字（缺字就跑 node tools/fonts.cjs）', () => {
   const css = fs.readFileSync(path.join(__dirname, '../fonts/fonts.css'), 'utf8');
   for (const family of ['Cactus Classical Serif', 'Iansui']) {
