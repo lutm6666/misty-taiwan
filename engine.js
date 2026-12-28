@@ -182,7 +182,8 @@
     function missed(text) {
       const x = subject(text), key = t => digits(t).replace(/照片/g, '相片').replace(/錘/g, '槌'), docs = s.docs.map(id => story.docs[id]);
       let kind = KIND.find(([, r]) => r.test(x) || (/^\d/.test(digits(x)) && r.test(digits(x))))?.[0] || 'other';
-      const seen = (x.length > 1 || kind === 'thing') && key([...docs.map(d => d.title + docText(d) + (d.back || '')), ...s.log.filter(e => !e.me && !e.hint && !e.miss).map(e => (e.who || '') + (e.text || ''))].join('｜')).includes(key(x));
+      const files = people(root.MISTY_PEOPLE?.[story.id]).map(p => [p.name, ...p.info.map(i => i.text), ...[p.life, p.likes, p.dislikes, p.facts].flat().map(f => f.text)].join('｜'));   // 檔案裡看得到的也算出現過
+      const seen = (x.length > 1 || kind === 'thing') && key([...files, ...docs.map(d => d.title + docText(d) + (d.back || '')), ...s.log.filter(e => !e.me && !e.hint && !e.miss).map(e => (e.who || '') + (e.text || ''))].join('｜')).includes(key(x));
       if (seen && Object.keys(story.cast || {}).includes(x)) kind = 'person';   // 登場過才認得，不然等於先說出有這個人
       if (x.length > 1 && docs.some(d => key(d.title).includes(key(x)) && kind !== 'person' && kind !== 'place')) kind = 'held';
       else if (seen && ['person', 'place', 'thing', 'other'].includes(kind)) kind = { person: 'seenPerson', place: 'seenPlace' }[kind] || 'seenThing';
@@ -247,10 +248,15 @@
       push({ echo: true, silent: !doc.echo, text: doc.echo || doc.silence || SAY.silence });
     };
 
-    // 人物冊：只列出已經登場的人，和已經知道的事
-    const people = list => (list || [])
-      .filter(p => has(p.needs) && (!p.who || s.log.some(e => p.who.includes(e.who))))
-      .map(p => ({ ...p, facts: p.facts.filter(f => typeof f === 'string' || has([f[1]])).map(f => typeof f === 'string' ? f : f[0]) }));
+    // 人物檔案：只列出已經登場的人，和已經知道的事。left 是還空著幾條
+    const people = list => (list || []).filter(p => has(p.needs) && (!p.who || s.log.some(e => p.who.includes(e.who)))).map(p => {
+      let left = 0;
+      const open = x => (x === undefined ? [] : typeof x === 'string' ? [x] : x)
+        .map(f => typeof f === 'string' ? { text: f } : Array.isArray(f) ? { text: f[0], needs: f[1] } : f)
+        .filter(f => !f.needs || has([f.needs]) || (left++, false)).map(f => ({ text: f.text, key: Boolean(f.key) }));
+      const info = Object.entries(p.info || {}).map(([label, x]) => { const t = open(x).map(f => f.text); return { label, text: t.at(-1) || '未詳', old: t.slice(0, -1) }; });
+      return { name: p.name, face: p.face, role: p.role, from: p.from, info, life: open(p.life), likes: open(p.likes), dislikes: open(p.dislikes), facts: open(p.facts), left };
+    });
 
     if (!s.log.length) { if (story.guide) push({ ...story.guide }); apply(story.start); }
     fresh = [];
