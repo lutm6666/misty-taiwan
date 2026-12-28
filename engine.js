@@ -182,7 +182,7 @@
     function missed(text) {
       const x = subject(text), key = t => digits(t).replace(/照片/g, '相片').replace(/錘/g, '槌'), docs = s.docs.map(id => story.docs[id]);
       let kind = KIND.find(([, r]) => r.test(x) || (/^\d/.test(digits(x)) && r.test(digits(x))))?.[0] || 'other';
-      const files = people([...(root.MISTY_PEOPLE?.[story.id] || []), ...(root.MISTY_LORE?.[story.id] || [])]).map(p => [p.name, ...p.info.map(i => i.text), ...[p.life, p.likes, p.dislikes, p.facts, p.bio || []].flat().map(f => f.text || f.h || '')].join('｜'));   // 檔案裡看得到的也算出現過
+      const files = people([...(root.MISTY_PEOPLE?.[story.id] || []), ...(root.MISTY_LORE?.[story.id] || [])]).map(p => [p.name, ...p.info.map(i => i.text), ...(p.bio || p.page).map(f => f.text || f.h || '')].join('｜'));   // 檔案裡看得到的也算出現過
       const seen = (x.length > 1 || kind === 'thing') && key([...files, ...docs.map(d => d.title + docText(d) + (d.back || '')), ...s.log.filter(e => !e.me && !e.hint && !e.miss).map(e => (e.who || '') + (e.text || ''))].join('｜')).includes(key(x));
       if (seen && Object.keys(story.cast || {}).includes(x)) kind = 'person';   // 登場過才認得，不然等於先說出有這個人
       if (x.length > 1 && docs.some(d => key(d.title).includes(key(x)) && kind !== 'person' && kind !== 'place')) kind = 'held';
@@ -261,7 +261,7 @@
       // 底下還沒有內容的小標題、頭尾和重複的分隔都不顯示
       const tidy = list => list.filter((f, i) => f.text || (f.h ? list[i + 1]?.text : list.slice(0, i).some(x => x.text) && list.slice(i + 1).some(x => x.text) && !list[i - 1]?.cut));
       const info = Object.entries(p.info || {}).map(([label, x]) => { const t = open(x).map(f => f.text); return { label, text: t.at(-1) || '未詳', old: t.slice(0, -1) }; });
-      return { name: p.name, face: p.face, role: p.role ?? p.kind, from: p.from, info, life: open(p.life), likes: open(p.likes), dislikes: open(p.dislikes), facts: open(p.facts ?? p.text), bio: p.bio && tidy(open(p.bio)), page: p.tab && tidy(open(p.text)), tab: p.tab, img: p.img, cap: p.cap, marks: p.marks || [], left };
+      return { name: p.name, face: p.face, from: p.from, info, bio: p.bio && tidy(open(p.bio)), page: p.tab && tidy(open(p.text)), tab: p.tab, img: p.img, cap: p.cap, marks: p.marks || [], left };
     });
 
     if (!s.log.length) { if (story.guide) push({ ...story.guide }); apply(story.start); }
