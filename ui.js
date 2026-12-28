@@ -109,7 +109,7 @@ function row(e) {
     b.onclick = () => { page = e.doc; tab('desk'); top0(); };
     return b;
   }
-  if (e.guide) {   // 練習案的查訪教學；點例子會填進輸入框，要不要送出由玩家決定
+  if (e.guide) {   // 序的查訪教學；點例子會填進輸入框，要不要送出由玩家決定
     const g = el('div', 'guide'), list = el('div');
     for (const [kind, name] of e.guide) {
       const b = el('button', '', name); b.prepend(el('small', '', kind));
@@ -126,7 +126,7 @@ function row(e) {
   }
   const p = el('p', e.me ? 'me' : e.hint ? 'hint' : e.echo ? 'echo' : e.who ? 'say' : '');
   if (e.me) { const m = el('small', '', e.mode[0]); m.setAttribute('aria-label', e.mode); p.append(m); }
-  if (e.hint) p.append(el('small', '', `提示 ${e.hint}／${e.of}`));
+  if (e.hint) p.append(el('small', '', '我想了想'));
   if (e.who && !again) {
     const face = game.story.cast[e.who], pic = MistyArt.portrait(face);
     pic.title = '看人物介紹'; pic.onclick = () => { alone = true; book = 'who'; gather(); album(true, folk.find(p => p.face === face)?.name); };
@@ -147,7 +147,7 @@ function draw(list, animate = true) {
   if (animate) noted(); else before = tally();
   if (game.state.end && !log.querySelector('.end')) {
     const n = game.hintsUsed(), end = el('div', 'end');
-    end.append(el('b', '', '結案'), n ? `這一案用了 ${n} 次提示。` : '這一案沒有用提示。');
+    end.append(el('b', '', '結案'), n ? `這一案，我停下來想了 ${n} 次。` : '這一案，一路想到底。');
     log.append(end);
     if (animate) play('stamp', 1.95);
   }
@@ -224,85 +224,109 @@ function report(q) {
   return f;
 }
 
-/* ---------- 人物冊、見聞冊：同一本，上面切換。左邊選，右邊看；只有查到的才列出來 ---------- */
-let folk = [], alone = true, book = 'who';   // 冊子裡現在列出的條目；alone：人物只看眼前這一案；book：who 人物、lore 見聞
+/* ---------- 人物冊、見聞冊：左邊名單，右邊內容；只有查到的才列出來 ---------- */
+let folk = [], links = new Map(), alone = true, book = 'who', kind = 'all', latest = new Set();   // folk 眼前列出的條目；alone：人物只看這一案；book：who 人物、lore 見聞；kind：見聞的分類
+const KINDS = [['new', '最新'], ['all', '全部'], ['地方', '地方'], ['怪談', '怪談'], ['行業', '行業'], ['案情', '案情']];
 // 前面章節查到的，接在同一個人的檔案前面
 function known(story, g) {
   return g.people(MISTY_PEOPLE[story.id]).map(p => {
     const past = p.from && MISTY[p.from], saved = past && store.get(p.from), old = past && known(past, MistyEngine.create(past, saved)).find(o => o.name === p.name);
     if (!old) return p;
-    if (!saved) old.facts = [];   // 前一章沒玩過，就只帶基本資料，不帶那時查到的事
+    if (!saved) { old.facts = []; if (old.bio) { const cut = old.bio.findIndex(f => f.cut); if (cut > 0) old.bio.length = cut; } }   // 前一章沒玩過，就只帶基本資料，不帶那時查到的事
     const join = k => [...old[k], ...p[k].filter(f => !old[k].some(o => o.text === f.text))];
-    return { ...p, info: p.info.length ? p.info : old.info, life: join('life'), likes: join('likes'), dislikes: join('dislikes'), facts: join('facts') };
+    const bio = p.bio && old.bio ? [...old.bio, { cut: true }, ...p.bio.filter(f => f.text && !old.bio.some(o => o.text === f.text))] : p.bio;
+    return { ...p, info: p.info.length ? p.info : old.info, life: join('life'), likes: join('likes'), dislikes: join('dislikes'), facts: join('facts'), bio };
   });
 }
-const lines = p => [p.name, ...p.info.map(i => i.label + i.text), ...[p.life, p.likes, p.dislikes, p.facts].flat().map(f => f.text)].map(t => p.name + '｜' + t);
+const body = p => p.bio || p.page || (p.life.length && p.facts.length ? [...p.life, { cut: true }, ...p.facts] : [...p.life, ...p.facts]);   // 後面是還沒改寫的舊寫法：先接成兩段
+const lines = p => [p.name, ...p.info.map(i => i.label + i.text), ...body(p).filter(f => f.text).map(f => f.text)].map(t => p.name + '｜' + t);
 const readOf = id => new Set(store.get(id + ':read') || []);
 const fresh = (p, read) => lines(p).some(t => !read.has(t));
-const lore = (story, g) => g.people(MISTY_LORE[story.id]);
-function gather() {
-  if (book === 'lore') {   // 見聞是越積越多的：眼前這一案排前面，查過的案子也都在
-    const now = $('#game').hidden ? null : game.story, all = Object.values(MISTY).filter(s => s === now || store.get(s.id));
-    folk = all.sort((a, b) => (b === now) - (a === now)).flatMap(s => lore(s, s === now ? game : MistyEngine.create(s, store.get(s.id))).map(p => ({ ...p, case: s.id })));
-    return;
-  }
-  const me = { info: [], life: [], likes: [], dislikes: [], left: 0, ...MistyEngine.create(MISTY.practice).people([MISTY_PEOPLE.me])[0], case: 'me' };
-  folk = [me];
-  for (const s of alone ? [game.story] : Object.values(MISTY).filter(s => store.get(s.id)))
-    folk.push(...known(s, s === game?.story ? game : MistyEngine.create(s, store.get(s.id))).map(p => ({ ...p, case: s.id })));
+// 主角自己那一頁。標了 echo 的段落，要在任何一案真的聽見過殘響才寫得上
+function self() {
+  const heard = [game?.state, ...Object.values(MISTY).map(s => store.get(s.id))].some(s => s?.log.some(e => e.echo && !e.silent)), me = MISTY_PEOPLE.me;
+  const bio = me.bio.filter(f => heard || f[1] !== 'echo').map(f => Array.isArray(f) ? f[0] : f);
+  return { ...MistyEngine.create(MISTY.practice).people([{ ...me, bio }])[0], case: 'me' };
 }
+const lore = (story, g) => g.people(MISTY_LORE[story.id]);
+const inKind = p => kind === 'all' || (kind === 'new' ? latest.has(p.case + p.name) : (p.tab || '行業') === kind);
+function gather() {
+  const now = $('#game').hidden ? null : game.story, at = s => s === now ? game : MistyEngine.create(s, store.get(s.id)), played = Object.values(MISTY).filter(s => s === now || store.get(s.id));
+  const cast = [self(), ...(alone && game ? [game.story] : played).flatMap(s => known(s, at(s)).map(p => ({ ...p, case: s.id })))];
+  // 見聞是越積越多的：眼前這一案排前面，查過的案子也都在
+  const notes = played.sort((a, b) => (b === now) - (a === now)).flatMap(s => lore(s, at(s)).map(p => ({ ...p, case: s.id })));
+  links = new Map([...notes.filter(p => p.tab !== '案情').map(p => [p.name, 'lore']), ...cast.map(p => [p.name, 'who'])]);
+  folk = book === 'lore' ? notes : cast;
+}
+const newest = () => { latest = new Set(folk.filter(p => fresh(p, readOf(p.case))).map(p => p.case + p.name)); };
 function album(only, name, which = 'who') {
   alone = only; book = which; gather();
-  play('paper'); roll(); if (!$('#people').open) { $('#people').showModal(); $('#people').focus(); }
-  const p = folk.find(p => p.name === name);
-  if (p || !narrow.matches) file(p || folk.find(p => fresh(p, readOf(p.case))) || folk[0]); else file(null);
+  if (which === 'lore') { newest(); kind = !name && latest.size ? 'new' : 'all'; }
+  play('paper'); if (!$('#people').open) { $('#people').showModal(); $('#people').focus(); }
+  turn(name);
 }
-// 選人的那一欄
+// 翻到指定的人或條目；沒指定就挑有新內容的
+function turn(name) {
+  const list = book === 'lore' ? folk.filter(inKind) : folk;
+  file(list.find(p => p.name === name) || list.find(p => fresh(p, readOf(p.case))) || list[0]);
+  $('#cast [aria-current=true]')?.scrollIntoView({ block: 'nearest' });
+}
+// 左邊的名單
 function roll(now) {
-  const out = [], groups = book === 'lore' ? new Set(folk.map(p => p.case)).size > 1 : !alone; let last = 'me';
-  for (const p of folk) {
-    if (groups && p.case !== last) out.push(el('h4', '', MISTY[p.case].title));
+  const out = [], list = book === 'lore' ? folk.filter(inKind) : folk, groups = new Set(list.filter(p => p.case !== 'me').map(p => p.case)).size > 1; let last = 'me';
+  for (const p of list) {
+    if (groups && p.case !== last) out.push(el('h4', '', MISTY[p.case].title.split('｜')[0]));
     last = p.case;
-    const b = el('button', fresh(p, readOf(p.case)) ? 'new' : ''), t = el('span', '', p.name);
-    t.append(el('small', '', p.role));
-    b.append(book === 'lore' ? el('i', 'seal', p.role[0]) : p.face ? MistyArt.portrait(p.face) : el('i', 'face', '？'), t);
+    const b = el('button', fresh(p, readOf(p.case)) ? 'new' : '', p.name);
     b.setAttribute('aria-current', p === now); b.onclick = () => { play('paper'); file(p); };
     out.push(b);
   }
-  if (!folk.length) out.push(el('p', '', '還沒有記下什麼。查案時碰上的行業、規矩和傳說，會寫在這裡。'));
   for (const b of $('#books').children) b.setAttribute('aria-pressed', b.dataset.book === book);
+  $('#people').dataset.book = book; $('#kinds').hidden = book !== 'lore';
+  $('#kinds').replaceChildren(...KINDS.map(([k, t]) => { const b = el('button', '', t); b.setAttribute('aria-pressed', k === kind); b.onclick = () => { kind = k; if (k === 'new') newest(); play('paper'); turn(); }; return b; }));
   const at = $('#cast').scrollTop; $('#cast').replaceChildren(...out); $('#cast').scrollTop = at;
 }
-// 一個人的檔案。翻過以後才補上的條文標「新」，看過就不再標
+// 內文：別的人名、條目名可以點過去；marks 是要標出來的詞。同一頁每個詞只標第一次
+function prose(text, p, used) {
+  const n = document.createDocumentFragment(), words = [...links.keys(), ...(p.marks || [])].filter(w => w !== p.name && !used.has(w)).sort((a, b) => b.length - a.length);
+  for (let i = 0, from = 0; i <= text.length; i++) {
+    const w = words.find(w => !used.has(w) && text.startsWith(w, i));
+    if (!w && i < text.length) continue;
+    n.append(text.slice(from, i)); if (!w) break;
+    used.add(w);
+    if (links.has(w)) { const b = el('button', 'link', w); b.onclick = () => album(alone, w, links.get(w)); n.append(b); } else n.append(el('mark', '', w));
+    i += w.length - 1; from = i + 1;
+  }
+  return n;
+}
+// 右邊的一頁。翻過以後才補上的段落標「新」，看過就不再標
 function file(p) {
-  $('#people').classList.toggle('reading', Boolean(p));
-  if (!p) { $('#file').replaceChildren(); roll(); return; }
-  const read = readOf(p.case), n = el('article', 'person'), top = el('div', 'top'), id = el('div'), h = el('h3', '', p.name), met = read.has(p.name + '｜' + p.name), isNew = t => met && !read.has(p.name + '｜' + t);   // 頭一次翻開整頁都沒看過，就不必每行都標
-  h.append(el('small', '', p.role)); id.append(h);
-  if (p.info.length) {
-    const dl = el('dl');
+  if (!p) { $('#file').replaceChildren(el('p', 'none', kind === 'new' ? '沒有新的見聞。' : '還沒有記下什麼。')); roll(); return; }
+  const read = readOf(p.case), n = el('article', `person ${book}${p.tab === '案情' ? ' memo' : ''}`), h = el('h3', '', p.name), met = read.has(p.name + '｜' + p.name), isNew = t => met && !read.has(p.name + '｜' + t), used = new Set();   // 頭一次翻開整頁都沒看過，就不必每行都標
+  if (book === 'lore') {
+    n.append(h);
+    if (p.img) { const f = el('figure'); f.append(MistyArt.picture(p.img, p.cap || p.name)); if (p.cap) f.append(el('figcaption', '', p.cap)); n.append(f); }
+  } else {
+    const top = el('div', 'top'), id = el('div'), dl = el('dl');
     for (const i of p.info) { const dd = el('dd', i.text === '未詳' ? 'blank' : isNew(i.label + i.text) ? 'fresh' : ''); dd.append(...i.old.map(t => el('s', '', t)), i.text); dl.append(el('dt', '', i.label), dd); }
-    id.append(dl);
+    id.append(h, dl); top.append(p.face ? MistyArt.portrait(p.face) : el('span', 'face', '沒有相片'), id); n.append(top);
   }
-  if (book === 'lore') n.classList.add('lore'); else top.append(p.face ? MistyArt.portrait(p.face) : el('span', 'face', '沒有相片'));
-  top.append(id); n.append(top);
-  for (const [title, list] of [['生平', p.life], ['喜歡', p.likes], ['討厭', p.dislikes], [book === 'lore' ? '' : p.case === 'me' ? '關於我' : '查到的事', p.facts]]) if (list.length) {
-    const box = el('section', title.length > 2 ? 'found' : ''); if (title) box.append(el('h4', '', title));
-    for (const f of list) box.append(el('p', (f.key ? 'key ' : '') + (isNew(f.text) ? 'fresh' : ''), f.text));
-    n.append(box);
+  for (const f of body(p)) {
+    if (f.cut) { n.append(el('p', 'cut', '＊　＊　＊')); continue; }
+    if (f.h) { n.append(el('h4', '', f.h)); continue; }
+    const t = el('p', isNew(f.text) ? 'fresh' : ''); t.append(prose(f.text, p, used)); n.append(t);
   }
-  if (p.left) n.append(el('p', 'left', '還有幾行空著。查下去，才寫得上。'));
   $('#file').replaceChildren(n); $('#file').scrollTop = 0;
   store.set(p.case + ':read', [...new Set([...read, ...lines(p)])]);
   roll(p); if (game && !$('#game').hidden) who();
 }
 function who() {   // 有新的人或新的條文，按鈕會亮
-  const read = readOf(game.story.id), some = list => list.some(p => fresh(p, read)), folks = some(known(game.story, game)), things = some(lore(game.story, game));
+  const read = readOf(game.story.id), some = list => list.some(p => fresh(p, read)), mine = readOf('me'), folks = some(known(game.story, game)) || (mine.size > 0 && fresh(self(), mine)), things = some(lore(game.story, game));
   for (const b of [$('#who'), $('#whoTab')]) { b.textContent = folks ? '人物・新' : things ? '見聞・新' : '人物見聞'; b.classList.toggle('new', folks || things); b.dataset.book = !folks && things ? 'lore' : 'who'; }
 }
 // 這一步讓誰的檔案多了條文，就在手記裡提一句，點了直接翻到那一頁
 let before = null;
-const tally = () => ({ who: new Set(known(game.story, game).flatMap(lines)), lore: new Set(lore(game.story, game).flatMap(lines)) });
+const tally = () => ({ who: new Set([self(), ...known(game.story, game)].flatMap(lines)), lore: new Set(lore(game.story, game).flatMap(lines)) });
 function noted() {
   const now = tally(), was = before; before = now;
   if (was) for (const [which, say] of [['who', '人物冊補上一筆：'], ['lore', '見聞冊記下：']]) {
@@ -319,7 +343,7 @@ function ask() {
   const q = game.current(), closed = !q || Boolean(q.by) || isReport(), answer = $('[data-mode=answer]');
   $('#question').hidden = !q; $('#ask').hidden = game.state.end;
   if (q) $('#question span').textContent = q.ask;
-  $('#hint').textContent = isReport() ? '攤開謄清本' : '提示';
+  $('#hint').textContent = isReport() ? '攤開謄清本' : '思考';
   answer.disabled = closed;
   setMode(closed ? 'visit' : mode);
 }
@@ -363,7 +387,6 @@ $$('[data-mode]').forEach(b => b.onclick = () => { setMode(b.dataset.mode); $('#
 $('#who').onclick = $('#whoTab').onclick = e => album(true, null, e.currentTarget.dataset.book);
 $('#books').onclick = e => { const b = e.target.closest('button'); if (b) album(alone, null, b.dataset.book); };
 $('#album').onclick = () => album(false);
-$('#peopleBack').onclick = () => file(null);
 $('#peopleClose').onclick = () => $('#people').close();
 $('#people').onclick = e => { if (e.target === $('#people')) $('#people').close(); };   // 點旁邊也能闔上
 $$('#tabs [data-tab]').forEach(b => b.onclick = () => tab(b.dataset.tab));

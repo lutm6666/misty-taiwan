@@ -5,8 +5,8 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,interactive-widget=resizes-content">
 <meta name="theme-color" content="#0d0f12">
 <title>霧中的臺灣</title>
-<link rel="stylesheet" href="fonts/fonts.css?v=35445bf7">
-<link rel="stylesheet" href="style.css?v=846f1640">
+<link rel="stylesheet" href="fonts/fonts.css?v=efeeac76">
+<link rel="stylesheet" href="style.css?v=723fc9f5">
 </head>
 <body>
 <main id="cover">
@@ -36,7 +36,7 @@
   </div>
   <section id="log" aria-live="polite" aria-label="手記"></section>
   <section id="ask">
-    <p id="question"><span></span><button id="hint">提示</button></p>
+    <p id="question"><span></span><button id="hint">思考</button></p>
     <div id="mode"><button data-mode="visit">查訪</button><button data-mode="answer">回答問題</button></div>
     <form id="entry" autocomplete="off"><input id="text" aria-label="輸入" enterkeyhint="send" maxlength="40" autocapitalize="off" spellcheck="false"><button>寫下</button></form>
   </section>
@@ -44,20 +44,21 @@
 </div>
 
 <dialog id="people" tabindex="-1" aria-label="人物冊與見聞冊">
-  <div class="bar"><button id="peopleBack">‹ 返回</button><nav id="books"><button data-book="who">人物冊</button><button data-book="lore">見聞冊</button></nav><button id="peopleClose">闔上</button></div>
+  <div class="bar"><nav id="books"><button data-book="who">人物冊</button><button data-book="lore">見聞冊</button></nav><button id="peopleClose">闔上</button></div>
+  <nav id="kinds" aria-label="分類" hidden></nav>
   <div id="files"><nav id="cast" aria-label="目錄"></nav><section id="file" aria-live="polite"></section></div>
 </dialog>
 
-<script>const V = {"foley.js":"322c5e21","rain.js":"f595cbdc","img/acheng.webp":"c79b27cc","img/ashun.webp":"43ed3e5a","img/atu.webp":"04ed5e60","img/chunsheng.webp":"2143280e","img/clerk.webp":"b7232fcb","img/clip.webp":"1e012382","img/cup.webp":"19135adc","img/fen.webp":"3fd3937c","img/ink.webp":"9151b150","img/key.webp":"79fb4440","img/lamp.webp":"a2c6c332","img/landlord.webp":"8d8589d6","img/lin0.webp":"105824e9","img/lin1.webp":"01c229be","img/luo.webp":"b5325995","img/pad.webp":"a6a516cd","img/pen.webp":"d9fe3a1e","img/qiulan.webp":"583a2568","img/street.webp":"30b2f03d","img/studio0.webp":"afb72791","img/studio1.webp":"75f93c02","img/studio2.webp":"64272554","img/thimble.webp":"d3d2c913","img/wei.webp":"916a2b27","img/wu1.webp":"0cf72ff5","img/yansheng.webp":"30de00db","img/zhou.webp":"308478a3"}, asset = f => V[f] ? `${f}?v=${V[f]}` : f;</script>
-<script src="engine.js?v=db50a69d"></script>
-<script src="story/practice.js?v=2aec8fe7"></script>
+<script>const V = {"foley.js":"322c5e21","rain.js":"f595cbdc","img/acheng.webp":"c79b27cc","img/ashun.webp":"43ed3e5a","img/atu.webp":"04ed5e60","img/chunsheng.webp":"2143280e","img/clerk.webp":"b7232fcb","img/clip.webp":"1e012382","img/cup.webp":"19135adc","img/fen.webp":"3fd3937c","img/ink.webp":"9151b150","img/key.webp":"79fb4440","img/lamp.webp":"a2c6c332","img/landlord.webp":"8d8589d6","img/lane.webp":"80aaaa03","img/lin0.webp":"105824e9","img/lin1.webp":"01c229be","img/luo.webp":"b5325995","img/pad.webp":"a6a516cd","img/pen.webp":"d9fe3a1e","img/qiulan.webp":"583a2568","img/shop.webp":"4589c526","img/soy.webp":"57d3cf83","img/street.webp":"30b2f03d","img/studio0.webp":"afb72791","img/studio1.webp":"75f93c02","img/studio2.webp":"64272554","img/thimble.webp":"d3d2c913","img/wei.webp":"916a2b27","img/wu1.webp":"0cf72ff5","img/yansheng.webp":"30de00db","img/zhou.webp":"308478a3"}, asset = f => V[f] ? `${f}?v=${V[f]}` : f;</script>
+<script src="engine.js?v=d1dbe651"></script>
+<script src="story/practice.js?v=9b020a1c"></script>
 <script src="story/chapter1.js?v=e8a1a65c"></script>
 <script src="story/chapter2.js?v=393bf308"></script>
-<script src="people.js?v=443db829"></script>
-<script src="lore.js?v=c0712dd1"></script>
-<script src="art.js?v=49574d96"></script>
+<script src="people.js?v=2ca2f8ce"></script>
+<script src="lore.js?v=6ea7bb5a"></script>
+<script src="art.js?v=84832841"></script>
 <script src="photo.js?v=879be800"></script>
 <script src="sound.js?v=c740bd12"></script>
-<script src="ui.js?v=5d81fec4"></script>
+<script src="ui.js?v=a1fb71b8"></script>
 </body>
 </html>

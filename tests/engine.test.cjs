@@ -5,6 +5,7 @@ for (const f of fs.readdirSync(dir).filter(f => f.endsWith('.js'))) require(path
 const story = globalThis.MISTY.practice;
 const text = list => list.map(e => e.text || '').join('｜');
 
+const parse = f => typeof f === 'string' ? { text: f } : Array.isArray(f) ? { text: f[0], needs: f[1] } : f;   // 人物檔案、見聞冊的一段
 test('每份劇本都走得到結局，文字也沒有超量', () => {
   for (const s of Object.values(globalThis.MISTY)) assert.deepEqual(E.validate(s), [], s.id);
 });
@@ -19,10 +20,12 @@ test('會開口的人都有頭像，用到的圖檔都在', () => {
   for (const f of ['index.html', 'style.css']) for (const [m] of fs.readFileSync(path.join(root, f), 'utf8').matchAll(/img\/[\w-]+\.webp/g)) assert.ok(fs.existsSync(path.join(root, m)), m);
 });
 test('日期的各種寫法都算對', () => {
-  const q = story.questions[0];
+  const q = { ...story.questions[0], accept: ['民國47年10月11日'] };
   for (const t of ['10月11日', '十月十一日', '10/11', '1011', '10.11', '10-11', '１０／１１', '民國47年10月11日', '四十七年十月十一日', '47/10/11', '1958/10/11', '1958-10-11', '19581011', '一九五八年十月十一日', '是10月11號吧', '10月11', '10 月 11 日']) assert.equal(E.judge(q, t), 'right', t);
   for (const t of ['10月', '11日', '1957年10月11日']) assert.equal(E.judge(q, t), 'partial', t);
   for (const t of ['10月12日', '11/10', '9月']) assert.equal(E.judge(q, t), 'wrong', t);
+  for (const t of ['5月11日', '五月十一日', '5/11', '05/11', '0511', '511', '47/5/11', '四十七年五月十一日']) assert.equal(E.judge(story.questions[0], t), 'right', t);
+  for (const t of ['10/11', '512', '5/12']) assert.equal(E.judge(story.questions[0], t), 'wrong', t);
   for (const t of ['不知道', '', '99/99', '阿土']) assert.equal(E.judge(q, t), 'format', t);
 });
 test('人名與房號：容許贅字，但不會把別人當成同一個人', () => {
@@ -34,18 +37,20 @@ test('人名與房號：容許贅字，但不會把別人當成同一個人', ()
   for (const t of ['204', '２０４', '二〇四', '二零四', '二百零四', '204號房', '二〇四號房']) assert.equal(E.judge(room, t), 'right', t);
   for (const t of ['1204', '2040', '205', '201 202 203 204']) assert.notEqual(E.judge(room, t), 'right', t);
 });
-test('練習案能從頭玩到結局', () => {
+test('序能從頭玩到結局', () => {
   const g = E.create(story);
   assert.deepEqual(g.state.docs, ['ticket', 'parts']);
-  g.answer('10/11'); assert.ok(g.state.docs.includes('roster'));
-  assert.match(text(g.answer('春生')), /本人怎麼說/);
+  g.answer('5/11'); assert.ok(g.state.docs.includes('roster'));
+  assert.match(text(g.answer('春生')), /實際守店的人/);
+  assert.doesNotMatch([1, 2, 3].map(() => text(g.hint())).join(), /字條/, '還沒問過春生，不會先提到字條');
   g.visit('去找春生'); assert.ok(g.state.docs.includes('slip'));
+  assert.doesNotMatch(text(g.answer('春生')), /還沒/, '問過以後，不會再說沒問過');
   g.answer('阿土'); assert.equal(g.current().id, 'home');
   g.visit('豆漿店'); assert.equal(g.state.end, true); assert.equal(g.current(), null);
 });
 test('最後一題用「回答」輸入地點也能過', () => {
   const g = E.create(story);
-  g.answer('10/11'); g.visit('春生'); g.answer('土仔'); g.answer('豆漿店樓上');
+  g.answer('5/11'); g.visit('春生'); g.answer('土仔'); g.answer('豆漿店樓上');
   assert.equal(g.state.end, true);
 });
 test('還沒有線索就猜，不會推進，也不會洩漏猜對了', () => {
@@ -76,9 +81,9 @@ test('人物檔案跟著進度增補，查到新住處會留下舊的', () => {
   require('../people.js');
   const P = globalThis.MISTY_PEOPLE, g = E.create(story), who = n => g.people(P.practice).find(p => p.name === n), home = () => who('阿土').info.find(i => i.label === '住處');
   assert.equal(who('阿土'), undefined);
-  g.answer('10/11'); assert.equal(home().text, '未詳'); assert.ok(who('阿土').left > 0); assert.ok(!JSON.stringify(who('阿土')).includes('豆漿店'));
+  g.answer('5/11'); assert.equal(home().text, '未詳'); assert.ok(who('阿土').left > 0); assert.ok(!JSON.stringify(who('阿土')).includes('豆漿店'));
   g.visit('阿土'); assert.match(home().text, /沒人說得上來/);
-  g.visit('春生'); assert.ok(who('春生').facts.some(f => f.key)); g.answer('阿土'); g.visit('豆漿店');
+  g.visit('春生'); assert.match(who('春生').bio.at(-1).text, /字條/); g.answer('阿土'); g.visit('豆漿店');
   assert.equal(home().text, '豆漿店樓上'); assert.equal(home().old.length, 1); assert.equal(who('阿土').left, 0);
 });
 test('只有回應的查訪不推進進度，時候沒到也不先透露', () => {
@@ -94,7 +99,7 @@ test('只有回應的查訪不推進進度，時候沒到也不先透露', () =>
   for (const t of ['門縫', '門底', '西裝', '穿西裝的男人']) assert.ok(hit(b, t), t);
   for (const t of ['白痕', '後門', '灶間']) assert.ok(!hit(b, t), t);
 });
-test('練習案一開頭就教查訪，三個例子都查得到', () => {
+test('序一開頭就教查訪，三個例子都查得到', () => {
   const [first] = E.create(story).state.log;
   assert.deepEqual(first.guide.map(x => x[0]), ['人物', '地方', '物品']);
   for (const [, name] of first.guide) assert.ok(E.create(story).visit(name).every(e => !e.miss), name);
@@ -102,10 +107,10 @@ test('練習案一開頭就教查訪，三個例子都查得到', () => {
 });
 test('查訪時寫了日期，會提醒切換，對錯都回同一句', () => {
   const say = t => E.create(story).visit(t).at(-1).text;
-  assert.match(say('10/11'), /回答問題/); assert.equal(say('10/11'), say('10/12'));
+  assert.match(say('5/11'), /回答問題/); assert.equal(say('5/11'), say('5/12'));
 });
 test('把所有名字一次貼上去沒有用', () => {
-  const g = E.create(story); g.answer('10/11');
+  const g = E.create(story); g.answer('5/11');
   assert.match(g.visit('春生阿成阿土').at(-1).text, /一次查一件事/);
   assert.ok(!g.state.docs.includes('slip'));
 });
@@ -123,7 +128,7 @@ test('殘響只出現在該有的證物，也不會推進進度', () => {
   const m = E.create(mute); m.visit('魏太太'); assert.equal(m.listen('key')[0].silent, true);
 });
 test('存檔可以接著玩，壞掉或別案的存檔會重新開始', () => {
-  const g = E.create(story); g.answer('10/11');
+  const g = E.create(story); g.answer('5/11');
   const again = E.create(story, JSON.parse(JSON.stringify(g.state)));
   assert.equal(again.current().id, 'night'); assert.equal(again.state.log.length, g.state.log.length);
   for (const bad of [null, {}, { v: 99, story: 'practice' }, { ...g.state, story: 'other' }]) assert.equal(E.create(story, bad).current().id, 'spring');
@@ -172,11 +177,13 @@ test('人物冊：會開口的人都在，編號正確，沒查到的不會先�
     for (const p of P[s.id]) {
       if (p.face) assert.ok(faces.has(p.face), p.name);
       for (const w of p.who || []) assert.ok(s.cast[w], w);
-      const items = [...Object.values(p.info || {}), p.life, p.likes, p.dislikes, p.facts].flatMap(x => x === undefined ? [] : typeof x === 'string' ? [{ text: x }] : x.map(f => typeof f === 'string' ? { text: f } : Array.isArray(f) ? { text: f[0], needs: f[1] } : f));
-      for (const n of [...(p.needs || []), ...items.map(f => f.needs).filter(Boolean)]) assert.ok(ids.has(n), `${p.name}：${n}`);
+      const items = [...Object.values(p.info || {}), p.life, p.likes, p.dislikes, p.facts].flatMap(x => x === undefined ? [] : typeof x === 'string' ? [{ text: x }] : x.map(parse)), bio = (p.bio || []).filter(f => f !== '＊').map(parse);
+      for (const n of [...(p.needs || []), ...[...items, ...bio].flatMap(f => [f.needs, f.until]).filter(Boolean)]) assert.ok(ids.has(n), `${p.name}：${n}`);
       for (const f of items) assert.ok(f.text && f.text.length <= 40, `${p.name}：${f.text}`);
+      for (const f of bio) assert.ok((f.text || f.h) && (f.text || f.h).length <= 90, `${p.name}：${f.text}`);
       if (p.info) assert.deepEqual(Object.keys(p.info), ['年齡', '職業', '住處'], `${p.name} 的基本資料欄位和別人不一樣`);
-      if (p.info) for (const k of ['life', 'likes', 'dislikes', 'facts']) assert.ok(p[k]?.length, `${p.name} 少了 ${k}`);
+      if (p.bio) { assert.ok(bio.length >= 3, `${p.name} 的小傳太短`); for (const k of ['life', 'likes', 'dislikes', 'facts']) assert.equal(p[k], undefined, `${p.name} 新舊寫法混用`); }
+      else if (p.info) for (const k of ['life', 'likes', 'dislikes', 'facts']) assert.ok(p[k]?.length, `${p.name} 少了 ${k}`);
       if (p.from) assert.ok(P[p.from].some(o => o.name === p.name), `${p.name} 在 ${p.from} 找不到`);
     }
   }
@@ -192,16 +199,32 @@ test('見聞冊：編號正確，查到才出現，名稱不重複', () => {
   for (const s of Object.values(globalThis.MISTY)) {
     const ids = new Set([...Object.keys(s.docs), ...s.topics.map(t => t.id), ...s.questions.map(q => q.id)]);
     for (const e of L[s.id]) {
-      assert.ok(e.name && e.kind && e.text.length, e.name); assert.ok(!seen.has(e.name), `${e.name} 重複`); seen.add(e.name);
-      const items = e.text.map(f => typeof f === 'string' ? { text: f } : Array.isArray(f) ? { text: f[0], needs: f[1] } : f);
-      for (const n of [...(e.needs || []), ...items.map(f => f.needs).filter(Boolean)]) assert.ok(ids.has(n), `${e.name}：${n}`);
-      for (const f of items) assert.ok(f.text && f.text.length <= 40, `${e.name}：${f.text}`);
+      assert.ok(e.name && (e.kind || ['地方', '怪談', '行業', '案情'].includes(e.tab)) && e.text.length, e.name);
+      assert.ok(e.tab === '案情' || !seen.has(e.name), `${e.name} 重複`); seen.add(e.name);
+      if (e.img) assert.ok(fs.existsSync(path.join(__dirname, '../img', e.img + '.webp')), e.img);
+      const items = e.text.filter(f => f !== '＊').map(parse);
+      for (const n of [...(e.needs || []), ...items.flatMap(f => [f.needs, f.until]).filter(Boolean)]) assert.ok(ids.has(n), `${e.name}：${n}`);
+      for (const f of items) assert.ok((f.text || f.h) && (f.text || f.h).length <= (e.tab ? 70 : 40), `${e.name}：${f.text}`);
     }
   }
   const g = E.create(story), names = () => g.people(L.practice).map(e => e.name);
-  assert.deepEqual(names(), ['代書']);
-  g.visit('掛鐘'); g.answer('10/11'); g.visit('春生'); assert.deepEqual(names(), ['代書', '值夜', '掛鐘', '豆漿店']);
-  assert.equal(g.people(L.practice)[0].role, '行業');
+  assert.deepEqual(names(), ['案情筆記', '代書']);
+  g.visit('掛鐘'); g.answer('5/11'); g.visit('春生'); assert.deepEqual(names(), ['案情筆記', '代書', '值夜', '掛鐘']);
+  g.visit('鐘錶行'); g.visit('魏太太'); assert.ok(['鐘錶行', '水門巷', '回魂'].every(n => names().includes(n)));
+  g.answer('阿土'); assert.ok(!names().includes('豆漿店'), '第三題還沒解開，見聞冊不能先說出店名'); g.visit('豆漿店'); assert.ok(names().includes('豆漿店'));
+});
+test('主角的感應沒聽過就不寫；配角的小傳開頭不提案子', () => {
+  const P = globalThis.MISTY_PEOPLE, heard = P.me.bio.filter(f => f[1] === 'echo');
+  assert.equal(heard.length, 2); assert.ok(P.me.bio.filter(f => typeof f === 'string').every(t => !/聽見|感應|死者/.test(t)));
+  for (const p of P.practice) for (const f of p.bio.filter(f => typeof f === 'string')) assert.doesNotMatch(f, /值夜表|送修單|發條|零件簿|十一日|敲了三下/, p.name);
+});
+test('案情筆記：弄懂的疑問會劃掉，還沒查到的不會先寫出來', () => {
+  const g = E.create(story), note = () => g.people(globalThis.MISTY_LORE.practice).find(p => p.name === '案情筆記').page, has = t => note().some(f => f.text?.includes(t));
+  assert.deepEqual(note().filter(f => f.h).map(f => f.h), ['已經確定', '還沒弄懂']); assert.ok(has('半夜敲三下') && !has('阿土') && !has('春生'));
+  g.answer('5/11'); assert.ok(!has('半夜敲三下') && has('是誰動了那座鐘')); g.visit('春生'); assert.ok(!has('阿土'));
+  g.answer('阿土'); assert.ok(has('守店的是阿土') && has('他住哪裡')); g.visit('豆漿店');
+  assert.ok(!has('他住哪裡') && !has('是誰動了') && has('那三下，是從哪裡來的'));
+  assert.ok(note().every((f, i, a) => !f.h || a[i + 1]?.text), '小標題底下不能是空的');
 });
 test('第一章：敲門節奏的各種說法', () => {
   const q = ch1.questions.find(q => q.id === 'rhythm');
@@ -256,12 +279,12 @@ test('字型包含遊戲裡的每一個字（缺字就跑 node tools/fonts.cjs�
   }
 });
 
-test('練習案：沒問過春生就答對，會指回春生，補查後自動過關；舊存檔也走得完', () => {
-  const g = E.create(story); g.answer('10/11');
+test('序：沒問過春生就答對，會指回春生，補查後自動過關；舊存檔也走得完', () => {
+  const g = E.create(story); g.answer('5/11');
   assert.match(g.answer('阿土').at(-1).text, /春生/); assert.equal(g.current().id, 'night');
   g.visit('春生'); assert.equal(g.current().id, 'home'); g.visit('豆漿店'); assert.equal(g.state.end, true);
   // 舊版沒拿到字條也能過第二題，存檔會停在第三題
-  const old = E.create(story); old.answer('10/11'); old.state.done.push('night');
+  const old = E.create(story); old.answer('5/11'); old.state.done.push('night');
   const o = E.create(story, JSON.parse(JSON.stringify(old.state))); assert.equal(o.current().id, 'home');
   for (let i = 0; i < 2; i++) assert.match(o.visit('豆漿店').at(-1).text, /春生/);
   o.visit('春生'); o.visit('豆漿店'); assert.equal(o.state.end, true);
