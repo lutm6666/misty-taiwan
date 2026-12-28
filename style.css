@@ -16,6 +16,8 @@ button,input,textarea{font:inherit;color:inherit}
 button{cursor:pointer;background:none;border:0;min-height:44px}
 button:disabled{opacity:.35;cursor:default}
 :focus-visible{outline:2px solid var(--lamp);outline-offset:2px}
+/* 梯形頁籤會把外框裁掉，框改畫在裡面 */
+#index button:focus-visible,#tabs button:focus-visible{outline:2px solid #78391e;outline-offset:-5px}
 
 /* ---- 封面：雨夜的窗 ---- */
 #cover{--sill:calc(12.5rem + 9vh);position:relative;height:100%;overflow:hidden auto;overscroll-behavior:contain;display:grid;grid-template-rows:minmax(20rem,1fr) auto;justify-items:center;gap:1.5rem;padding:max(2rem,env(safe-area-inset-top)) 1.2rem max(1.6rem,env(safe-area-inset-bottom))}
