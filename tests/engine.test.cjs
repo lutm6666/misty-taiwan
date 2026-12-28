@@ -175,6 +175,7 @@ test('人物冊：會開口的人都在，編號正確，沒查到的不會先�
       const items = [...Object.values(p.info || {}), p.life, p.likes, p.dislikes, p.facts].flatMap(x => x === undefined ? [] : typeof x === 'string' ? [{ text: x }] : x.map(f => typeof f === 'string' ? { text: f } : Array.isArray(f) ? { text: f[0], needs: f[1] } : f));
       for (const n of [...(p.needs || []), ...items.map(f => f.needs).filter(Boolean)]) assert.ok(ids.has(n), `${p.name}：${n}`);
       for (const f of items) assert.ok(f.text && f.text.length <= 40, `${p.name}：${f.text}`);
+      if (p.info) assert.deepEqual(Object.keys(p.info), ['年齡', '職業', '住處'], `${p.name} 的基本資料欄位和別人不一樣`);
       if (p.info) for (const k of ['life', 'likes', 'dislikes', 'facts']) assert.ok(p[k]?.length, `${p.name} 少了 ${k}`);
       if (p.from) assert.ok(P[p.from].some(o => o.name === p.name), `${p.name} 在 ${p.from} 找不到`);
     }
@@ -237,4 +238,15 @@ test('字型包含遊戲裡的每一個字（缺字就跑 node tools/fonts.cjs�
     const have = new Set([...css.matchAll(new RegExp(`font-family:"${family}".*?unicode-range:([^}]+)`, 'g'))].flatMap(m => m[1].split(',')));
     assert.deepEqual(require('../tools/fonts.cjs').characters().filter(c => !have.has('U+' + c.codePointAt(0).toString(16))), [], family);
   }
+});
+
+test('練習案：沒問過春生就答對，會指回春生，補查後自動過關；舊存檔也走得完', () => {
+  const g = E.create(story); g.answer('10/11');
+  assert.match(g.answer('阿土').at(-1).text, /春生/); assert.equal(g.current().id, 'night');
+  g.visit('春生'); assert.equal(g.current().id, 'home'); g.visit('豆漿店'); assert.equal(g.state.end, true);
+  // 舊版沒拿到字條也能過第二題，存檔會停在第三題
+  const old = E.create(story); old.answer('10/11'); old.state.done.push('night');
+  const o = E.create(story, JSON.parse(JSON.stringify(old.state))); assert.equal(o.current().id, 'home');
+  for (let i = 0; i < 2; i++) assert.match(o.visit('豆漿店').at(-1).text, /春生/);
+  o.visit('春生'); o.visit('豆漿店'); assert.equal(o.state.end, true);
 });
