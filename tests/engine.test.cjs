@@ -266,3 +266,12 @@ test('練習案：沒問過春生就答對，會指回春生，補查後自動�
   for (let i = 0; i < 2; i++) assert.match(o.visit('豆漿店').at(-1).text, /春生/);
   o.visit('春生'); o.visit('豆漿店'); assert.equal(o.state.end, true);
 });
+test('提示會跳過玩家已經查過的步驟，次數不多算', () => {
+  const s = JSON.parse(JSON.stringify(story)), q = s.questions[0], id = s.topics[0].id;
+  q.hints = [{ text: '先查這裡', until: id }, '再想想', '最後一段'];
+  const a = E.create(s); assert.equal(a.hint()[0].text, '先查這裡'); assert.equal(a.hint()[0].text, '再想想'); assert.equal(a.hintsUsed(), 2);
+  const b = E.create(s); b.state.done.push(id);
+  assert.equal(b.hint()[0].text, '再想想'); assert.equal(b.hintsUsed(), 1);
+  assert.equal(b.hint()[0].text, '最後一段'); assert.equal(b.hintsUsed(), 2);
+  q.hints[0].until = '沒有這個編號'; assert.ok(E.validate(s).some(x => /沒有這個編號/.test(x)));
+});
