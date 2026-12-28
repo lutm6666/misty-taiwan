@@ -5,7 +5,7 @@
 /* 手指只能上下捲；例外是手機的證物頁籤（左右）和拿近看的相片（自由拖） */
 *{box-sizing:border-box;touch-action:pan-y}
 [hidden]{display:none!important}
-html{scrollbar-color:#6b4e2b transparent}
+html{scrollbar-color:#6b4e2b transparent}#log,#desk,#bench,#memo textarea{scrollbar-width:thin}
 html,body{margin:0;height:100%;overflow:hidden;overscroll-behavior:none;background:#0d0f12;color:var(--text)}
 html{font-size:18px}
 body{font:1rem/2rem var(--serif)}
@@ -30,7 +30,7 @@ button:disabled{opacity:.35;cursor:default}
 .glass{position:fixed;top:12%;left:calc(50% - min(45vw,22rem));writing-mode:vertical-rl;letter-spacing:.35em;color:rgba(236,205,140,.72);font-size:1rem;text-shadow:0 0 6px #000,0 1px 3px #000}
 .name::before{content:"";position:absolute;inset:-3rem -5rem;z-index:-1;background:radial-gradient(closest-side,rgba(4,7,9,.78),rgba(4,7,9,.5) 55%,transparent)}
 .name{position:relative;z-index:1;align-self:center;display:flex;flex-direction:row-reverse;gap:1.6rem;align-items:flex-start}
-h1{writing-mode:vertical-rl;margin:0;font-weight:400;font-size:clamp(2.6rem,calc((91vh - 18.5rem)/5.9),5.6rem);line-height:1.1;letter-spacing:.14em;color:#f0e4cb;text-shadow:0 0 26px rgba(200,212,214,.55),0 2px 2px #000;animation:mist 9s ease-in-out infinite alternate}
+h1{writing-mode:vertical-rl;margin:0;font-weight:400;font-size:clamp(2.6rem,calc((91vh - 18.5rem)/5.9),5.6rem);line-height:1.1;letter-spacing:.14em;color:#f0e4cb;text-shadow:0 0 22px rgba(200,212,214,.3),0 2px 3px #000}
 .name p{writing-mode:vertical-rl;margin:2.6rem 0 0;color:#c3b698;letter-spacing:.16em;line-height:2.1;text-shadow:0 1px 3px #000}
 #cases{position:relative;z-index:1;display:grid;gap:.9rem;width:min(26rem,100%)}
 #cases button{position:relative;text-align:left;padding:.75rem 1.1rem .7rem;color:var(--ink);background:var(--grain),linear-gradient(#c9ab70,#b08f55);box-shadow:0 5px 16px rgba(0,0,0,.6),inset 0 0 26px rgba(80,45,10,.4);transition:transform .2s}
@@ -264,7 +264,6 @@ header .new{color:#ffd98f;border-color:#ffd98f}
 @keyframes drift{to{transform:translateX(24%)}}
 @keyframes fall{to{transform:translate(-30px,240px)}}
 @keyframes fall2{to{transform:translate(-49px,390px)}}
-@keyframes mist{from{filter:blur(0);opacity:1}to{filter:blur(.7px);opacity:.86}}
 @keyframes haunt{0%{opacity:0;filter:blur(9px);letter-spacing:.5em}100%{opacity:1;filter:blur(0)}}
 @keyframes slam{from{opacity:0;transform:scale(2.3) rotate(4deg)}}
 
