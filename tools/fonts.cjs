@@ -3,7 +3,7 @@
 const fs = require('fs'), path = require('path'), root = path.join(__dirname, '..');
 const FONTS = [['Cactus Classical Serif', 'cactus'], ['Iansui', 'iansui']];
 function characters() {
-  const files = ['index.html', 'ui.js', 'art.js', 'photo.js', 'engine.js', ...fs.readdirSync(path.join(root, 'story')).filter(f => f.endsWith('.js')).map(f => 'story/' + f)];
+  const files = ['index.html', 'ui.js', 'art.js', 'photo.js', 'people.js', 'engine.js', ...fs.readdirSync(path.join(root, 'story')).filter(f => f.endsWith('.js')).map(f => 'story/' + f)];
   const all = new Set(files.map(f => fs.readFileSync(path.join(root, f), 'utf8')).join(''));
   for (let c = 33; c < 127; c++) all.add(String.fromCharCode(c));
   // 玩家常會自己打的字
@@ -15,7 +15,6 @@ if (require.main === module) (async () => {
   const chars = characters(), out = path.join(root, 'fonts');
   let css = '/* 由 tools/fonts.cjs 產生，請勿手改 */\n';
   fs.mkdirSync(out, { recursive: true });
-  for (const f of fs.readdirSync(out)) if (f.endsWith('.woff2')) fs.unlinkSync(path.join(out, f));
   for (const [family, file] of FONTS) {
     for (let i = 0, n = 0; i < chars.length; i += 260, n++) {
       const part = chars.slice(i, i + 260);

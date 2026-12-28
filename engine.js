@@ -88,9 +88,48 @@
     return common.length ? best(common) : 'many';
   }
 
+  /* ---------- 查不到時的回話 ----------
+     只看玩家寫的字屬於哪一類、有沒有在手記或證物裡出現過，完全不看劇本的查訪清單，
+     所以「猜對但時候未到」和「真的無關」聽起來一樣，不會洩漏。 */
+  const KIND = [
+    ['ask', /誰|什麼|甚麼|怎麼|怎樣|如何|為何|哪|幾|多少|是不是|有沒有|[嗎呢?？]$/],
+    ['number', /^\d+$/],
+    ['time', /^\d+[年月日號點時分天].*$|^(昨|今|明|前|後|當)(天|晚|夜|日|早)|^(半夜|早上|晚上|中午|下午|凌晨|時間|日期)$/],
+    ['law', /警察|警員|警局|警官|派出所|分局|憲兵|警總|警備|特務|管區|報警|報案|法院|官府|政府/],
+    ['ghost', /鬼|幽靈|冤魂|亡魂|鬼魂|道士|法師|乩童|師公|符咒|神明|妖怪/],
+    ['truth', /死因|原因|真相|動機|祕密|秘密|兇手|凶手|犯人|嫌犯|幕後/],
+    ['self', /^(我|自己|我自己|沈硯生|硯生|偵探)$/],
+    ['deed', /^(開|關|修|敲|拉|推|撬|踢|拆|偷|打開?|看)[門窗鐘鎖繩線牆櫃箱](?![聲槌錘])/],
+    ['person', /先生|太太|小姐|女士|老闆|闆娘|頭家|夥計|學徒|房東|房客|鄰居|客人|家屬|委託人|孩子|小孩|兒子|女兒|妻子|丈夫|師傅|師母|醫生|老師|學生|司機|車夫|工人|店員|記者|和尚|[伯叔嬸姨姑婆公爺奶爸媽爹娘兄弟姊姐妹]$|^阿.{1,2}$|[人主差兵販匠婦]$|男子|女子|父親|母親|朋友|同事/],
+    ['place', /[街路巷弄店行館所局廟寺站橋河溪港市場院校園樓房室家鋪舖廠庫鄉鎮縣村廊井邊間頂]$|碼頭|門口|附近|隔壁|對面|樓上|樓下|後門|巷口|街口|臺北|基隆/],
+    ['thing', /[信紙筆刀鎖鑰匙鞋衣褲帽傘燈鐘錶章印票單簿冊本書報袋包盒箱櫃桌椅床碗筷杯瓶線繩針釘門窗牆鏡畫布錢米水茶藥菸煙火車頭子帳照片相機槌錘珠輪聲影雨飯菜魚壁條漿跡痕封孔洞]$|東西|證物|線索/],
+    ['person', /^(?:[老小](?=.$)|(?=.{2,3}$))[陳林黃張李王吳劉蔡楊許鄭謝郭洪邱曾廖賴徐周葉蘇莊呂江何蕭羅高潘簡朱鍾彭游詹胡施沈余趙盧梁顏柯翁魏孫戴范方宋鄧杜傅侯曹薛丁卓馬阮董溫唐藍蔣石古紀姚連馮程湯田康姜汪白尤黎嚴韓袁金童陸夏錢].{0,2}$/],
+    ['deed', /^(拉|敲|打開|打破|開門|偷|跟蹤|等|躲|逃|抓|叫|喊|走|跑|翻|拆|推|撬|聽|摸|燒|丟|撿|騙|跟著|埋伏|回家|睡)/],
+  ];
+  const MISS = {
+    ask: ['這件事我也想弄明白。先從哪個人、哪個地方或哪樣東西查起？'],
+    number: ['只寫數字，我不知道該往哪裡查。如果這是答案，先切到「回答問題」。'],
+    time: ['日子和時辰沒辦法登門去問。要查的是人物、地方或物品。'],
+    law: ['委託人就是不敢驚動他們，才來找我。這條路先不走。'],
+    truth: ['這正是我要查的。先找知道的人、去過的地方，或留下來的東西。'],
+    ghost: ['問神問鬼，都問不出憑據。先從人物、地方和物品查起。'],
+    self: ['我自己的事，等這一案辦完再說。'],
+    deed: ['怎麼做先不急。寫下要查的人物、地方或物品就好。'],
+    person: ['我打聽了「%」，眼下沒有人說得上來。', '我提起「%」，對方只是搖頭。'],
+    place: ['我去「%」問了一圈，沒有人接話。', '「%」我繞過去看了，眼下看不出和這一案有什麼關係。'],
+    thing: ['「%」我找過了，眼下沒有頭緒。', '我問起「%」，沒有人說得出什麼。'],
+    other: ['「%」？我想不出該往哪裡查。寫一個人物、一個地方，或一樣物品。'],
+    held: ['「%」已經在手上了，翻開證物就能看。'],
+    seenPerson: ['「%」的名字我記著。眼下問不出新的，線索多一點再來。'],
+    seenPlace: ['「%」我去看了看。眼下沒有新的發現，線索多一點再來。'],
+    seenThing: ['「%」我又想了一遍。眼下查不出新的，線索多一點再來。'],
+    remind: '可以查人物、地方或物品，一次寫一樣。手記和證物裡出現過的，都能試。',
+  };
+  // 「我想去找春生」→「春生」，回話時才好照著說
+  const subject = text => clean(text).replace(/^(?:請|麻煩)?(?:你|您)?(?:幫|替)我(?=.)/, '').replace(/^(?:我?(?:想|要))?(?:再?去|去?找|去?問(?!題)|去?查訪?|調查|拜訪|打聽)+(?:一下)?(?=.)/, '').replace(/(?:看看|一下|吧|了)$/, '') || clean(text);
+
   /* ---------- 進度 ---------- */
   const SAY = {
-    unknown: ['我想了想，手上沒有東西能帶我到那裡。', '我在筆記本上寫下這幾個字，又劃掉了。', '問了一圈，沒有人接話。'],
     many: '一次查一件事。先寫一個人、一個地方，或一樣東西。',
     long: '寫短一點。一個名字、一個地方，或一個日期就夠了。',
     wrong: ['對不上。我把證物又看了一遍。', '說不通，手上還有東西和這個答案打架。', '我寫下來，看了很久，還是擦掉了。'],
@@ -101,6 +140,7 @@
     toAnswer: '這像是答案，不是要去的地方。先切到「回答問題」再寫。',
     unproven: '說得通，可是手上的證據還不夠。',
     unsure: '我能確定嗎？沒有把握的欄位，可以留空。',
+    held: '證據齊了。我先前寫下的答案，站得住。',
     noQuestion: '眼前沒有要回答的問題，先去查訪吧。',
     silence: '……什麼都沒有。',
   };
@@ -125,17 +165,39 @@
     }
     function settle() {   // 「找到某處」這類問題，查訪到了就算解開
       let q;
-      while ((q = current()) && q.by && s.done.includes(q.by)) { s.done.push(q.id); if (q.then) apply(q.then); }
+      while ((q = current())) {
+        const kept = s.held === q.id && has(q.proof);   // 早就答對，只差證據：補齊就過關，不必再寫一次
+        if (kept) line(SAY.held); else if (!q.by || !s.done.includes(q.by)) return;
+        s.done.push(q.id); if (q.then) apply(q.then);
+      }
     }
+    // 答對了但少證據時，明講該去查哪裡。missing 沒寫就用 unproven
+    const lacking = q => {
+      const id = (q.proof || []).find(id => !has([id]));
+      return !id ? null : q.missing?.[id] ? [q.missing[id]] : q.unproven || [SAY.unproven];
+    };
     const act = fn => (...args) => { fresh = []; fn(...args); return fresh; };
+
+    // 查不到：依玩家寫的內容回話；連續三次都查不到，再提醒可以查什麼
+    function missed(text) {
+      const x = subject(text), key = t => digits(t).replace(/照片/g, '相片').replace(/錘/g, '槌'), docs = s.docs.map(id => story.docs[id]);
+      let kind = KIND.find(([, r]) => r.test(x) || (/^\d/.test(digits(x)) && r.test(digits(x))))?.[0] || 'other';
+      const seen = (x.length > 1 || kind === 'thing') && key([...docs.map(d => d.title + docText(d) + (d.back || '')), ...s.log.filter(e => !e.me && !e.hint && !e.miss).map(e => (e.who || '') + (e.text || ''))].join('｜')).includes(key(x));
+      if (seen && Object.keys(story.cast || {}).includes(x)) kind = 'person';   // 登場過才認得，不然等於先說出有這個人
+      if (x.length > 1 && docs.some(d => key(d.title).includes(key(x)) && kind !== 'person' && kind !== 'place')) kind = 'held';
+      else if (seen && ['person', 'place', 'thing', 'other'].includes(kind)) kind = { person: 'seenPerson', place: 'seenPlace' }[kind] || 'seenThing';
+      push({ miss: true, text: pick(MISS[kind]).replace('%', x) });
+      if ((s.lost = (s.lost || 0) + 1) % 3 === 0) push({ miss: true, text: MISS.remind });
+    }
 
     const visit = text => {
       if (!clean(text)) return;
       push({ me: true, mode: '查訪', text: String(text).trim() });
       const t = findTopic(topics(), text, s.done);
       if (!t && current()?.type === 'date' && parseDate(text)) return line(SAY.toAnswer);   // 不管對錯都這樣回，不洩漏答案
-      if (!t) return line(clean(text).length > 14 ? SAY.long : pick(SAY.unknown));
+      if (!t) return clean(text).length > 14 ? line(SAY.long) : missed(text);
       if (t === 'many') return line(SAY.many);
+      s.lost = 0;
       if (s.done.includes(t.id)) return (t.again || [SAY.again]).forEach(line);
       s.done.push(t.id);
       apply(t);
@@ -148,7 +210,7 @@
       push({ me: true, mode: '回答', text: String(text).trim() });
       if (!q || q.type === 'report') return line(SAY.noQuestion);
       const verdict = judge(q, text);
-      if (verdict === 'right' && !has(q.proof)) return (q.unproven || [SAY.unproven]).forEach(line);
+      if (verdict === 'right' && !has(q.proof)) { s.held = q.id; return lacking(q).forEach(line); }
       if (verdict === 'right') { s.done.push(q.id); apply(q.then); return settle(); }
       const near = (q.near || []).find(n => n.match.some(k => same(text, k) || (q.type === 'date' && sameDate(text, k))));
       if (near) return near.say.forEach(line);
@@ -174,6 +236,7 @@
     const hint = () => {
       const q = current();
       if (!q || !q.hints) return;
+      if (s.held === q.id && !has(q.proof)) return lacking(q).forEach(line);   // 差的是證據，給原本的提示幫不上忙
       const n = Math.min((s.hints[q.id] || 0) + 1, q.hints.length);
       s.hints[q.id] = n;
       push({ hint: n, of: q.hints.length, text: q.hints[n - 1] });
@@ -184,9 +247,14 @@
       push({ echo: true, silent: !doc.echo, text: doc.echo || doc.silence || SAY.silence });
     };
 
-    if (!s.log.length) apply(story.start);
+    // 人物冊：只列出已經登場的人，和已經知道的事
+    const people = list => (list || [])
+      .filter(p => has(p.needs) && (!p.who || s.log.some(e => p.who.includes(e.who))))
+      .map(p => ({ ...p, facts: p.facts.filter(f => typeof f === 'string' || has([f[1]])).map(f => typeof f === 'string' ? f : f[0]) }));
+
+    if (!s.log.length) { if (story.guide) push({ ...story.guide }); apply(story.start); }
     fresh = [];
-    return { state: s, story, current, visit: act(visit), answer: act(answer), hint: act(hint), seal: act(seal), listen: act(listen), hintsUsed: () => Object.values(s.hints).reduce((a, b) => a + b, 0) };
+    return { state: s, story, current, visit: act(visit), answer: act(answer), hint: act(hint), seal: act(seal), listen: act(listen), people, hintsUsed: () => Object.values(s.hints).reduce((a, b) => a + b, 0) };
   }
 
   /* ---------- 劇本檢查：給寫劇本的人用 ---------- */
@@ -222,7 +290,7 @@
       if (q.then) { say(w, q.then.say); give(w, q.then); }
       for (const n of q.near || []) { say(`${w} 接近答案`, n.say); if (!q.by && n.match.some(k => judge(q, k) === 'right')) bad.push(`${w}：near 裡放了正確答案`); }
     }
-    for (const x of [...story.topics, ...story.questions]) for (const n of [...(x.needs || []), ...(x.proof || [])]) if (!ids.has(n)) bad.push(`${x.id}：需要的 ${n} 不存在`);
+    for (const x of [...story.topics, ...story.questions]) for (const n of [...(x.needs || []), ...(x.proof || []), ...Object.keys(x.missing || {})]) if (!ids.has(n)) bad.push(`${x.id}：需要的 ${n} 不存在`);
     // 從開場一路走到底，確認每一步都走得到
     const got = new Set(story.start.give || []); let end = false, moved = true;
     const take = (id, r) => { got.add(id); (r?.give || []).forEach(g => got.add(g)); if (r?.end) end = true; moved = true; };

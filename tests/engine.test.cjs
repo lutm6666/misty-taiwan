@@ -53,6 +53,44 @@ test('還沒有線索就猜，不會推進，也不會洩漏猜對了', () => {
   const a = g.visit('豆漿店').at(-1).text, before = structuredClone(g.state.docs);
   assert.match(a, /手上沒有東西能帶|劃掉|沒有人接話/); assert.deepEqual(g.state.docs, before); assert.equal(g.state.end, false);
 });
+test('查不到時，依寫的內容給對應的回話', () => {
+  const say = t => E.create(story).visit(t).at(-1).text;
+  for (const [t, want] of [
+    ['王先生', /打聽.*「王先生」/], ['我想去找陳大明', /打聽.*「陳大明」/], ['阿珠', /打聽/], ['警察', /不敢驚動/], ['派出所', /不敢驚動/], ['鬼', /憑據/], ['道士', /憑據/],
+    ['火車站', /去「火車站」問了一圈/], ['中山路', /去「中山路」/], ['雨傘', /「雨傘」我找過/], ['石頭', /「石頭」我找過/], ['是誰敲的', /也想弄明白/], ['鑰匙在哪裡', /也想弄明白/], ['敲鐘槌', /又想了一遍/], ['敲鐘錘', /又想了一遍/], ['鐵錘', /我找過/], ['委託人', /我知道的就這些/], ['半夜', /日子和時辰/], ['半夜三點', /日子和時辰|又想了一遍/],
+    ['偷偷跟蹤', /怎麼做/], ['我', /我自己的事/], ['204', /只寫數字/], ['修鐘', /怎麼做/], ['開門', /怎麼做/], ['河邊', /去「河邊」/], ['屋主', /打聽/], ['西裝男子', /打聽/], ['牆壁', /「牆壁」我找過/], ['郵差', /打聽/], ['老李', /打聽/], ['警總', /不敢驚動/], ['戶政事務所', /去「戶政事務所」/], ['樓梯間', /去「樓梯間」/], ['屋頂', /去「屋頂」/], ['腳印', /我找過/], ['血跡', /我找過/], ['信封', /我找過/], ['鑰匙孔', /我找過/], ['死因', /正是我要查的/], ['敲門聲', /我找過/], ['幫我開門', /怎麼做/], ['1958', /只寫數字/], ['嗚啦啦', /「嗚啦啦」？/], ['送修單', /已經在手上/], ['零件簿', /已經在手上/], ['座鐘', /又想了一遍/], ['玻璃面', /又想了一遍/],
+  ]) assert.match(say(t), want, t);
+  for (const t of ['客人', '送修人']) assert.match(text(E.create(story).visit(t)), /水門巷九號/, t);
+  const g = E.create(story); g.visit('雨傘'); g.visit('王先生');
+  assert.match(g.visit('火車站').at(-1).text, /可以查人物、地方或物品/);
+  g.visit('掛鐘'); assert.doesNotMatch(g.visit('雨傘').at(-1).text, /可以查人物/);
+  assert.doesNotMatch(E.create(story).visit('王先生') && text(E.create(story).visit('王先生')), /記著/);   // 自己寫過的字不算線索
+});
+test('猜中還沒開放的查訪，回話和無關的詞同一個樣子', () => {
+  for (const s of Object.values(globalThis.MISTY)) {
+    const shape = t => { const g = E.create(s); return g.visit(t).at(-1).text; };
+    for (const [real, fake] of { practice: [['豆漿店', '水果店'], ['春生', '冬生'], ['阿土', '阿珠']], chapter1: [['阿順', '阿珠'], ['孩子', '老師'], ['失物簿', '相命簿']], chapter2: [['飯鋪', '雜貨鋪'], ['水生', '嗚啦'], ['永昌號', '永發號'], ['裁相刀', '水果刀']] }[s.id]) assert.equal(shape(real).replace(real, ''), shape(fake).replace(fake, ''), real);
+  }
+});
+test('只有回應的查訪不推進進度，時候沒到也不先透露', () => {
+  const hit = (g, t) => { const n = g.state.docs.length, id = g.current().id, out = g.visit(t); assert.equal(g.state.docs.length, n, t); assert.equal(g.current().id, id, t); return !out.some(e => e.miss); };
+  const a = E.create(globalThis.MISTY.chapter1);
+  for (const t of ['周伯', '複寫紙']) assert.ok(hit(a, t), t);
+  for (const t of ['曬衣架', '抽屜', '衣櫃']) assert.ok(!hit(a, t), t);
+  for (const t of ['租冊', '布包', '洗衣店']) a.visit(t);
+  a.answer('204'); a.answer('缺角'); assert.ok(!hit(a, '曬衣架')); assert.match(text(a.visit('衣櫃')), /木珠/);
+  a.visit('窗外'); assert.ok(hit(a, '曬衣架')); a.answer('打結'); a.answer('兩快一慢'); assert.ok(!hit(a, '抽屜'));
+  a.visit('店主'); assert.ok(hit(a, '抽屜'));
+  const b = E.create(globalThis.MISTY.chapter2);
+  for (const t of ['門縫', '門底', '西裝', '穿西裝的男人']) assert.ok(hit(b, t), t);
+  for (const t of ['白痕', '後門', '灶間']) assert.ok(!hit(b, t), t);
+});
+test('練習案一開頭就教查訪，三個例子都查得到', () => {
+  const [first] = E.create(story).state.log;
+  assert.deepEqual(first.guide.map(x => x[0]), ['人物', '地方', '物品']);
+  for (const [, name] of first.guide) assert.ok(E.create(story).visit(name).every(e => !e.miss), name);
+  assert.ok(!E.create(globalThis.MISTY.chapter1).state.log.some(e => e.guide));
+});
 test('查訪時寫了日期，會提醒切換，對錯都回同一句', () => {
   const say = t => E.create(story).visit(t).at(-1).text;
   assert.match(say('10/11'), /回答問題/); assert.equal(say('10/11'), say('10/12'));
@@ -102,6 +140,38 @@ test('第一章能從頭玩到結局，報告要留白才封得起來', () => {
   assert.match(text(g.seal({ [address]: '永安寓204室' })), /今晚/); assert.equal(q(), 'copy');
   assert.match(text(g.seal({ [address]: '基隆' })), /留空/); assert.equal(q(), 'copy');
   g.seal({ [address]: '' }); assert.equal(g.state.end, true); assert.equal(g.state.report[address], '');
+});
+test('答對但少證據：講出該查哪裡，補齊就自動過關', () => {
+  const g = E.create(ch1), q = () => g.current().id;
+  for (const t of ['租冊', '布包', '洗衣店']) g.visit(t);
+  g.answer('204'); g.answer('缺角'); assert.equal(q(), 'rope');
+  g.visit('窗外'); assert.match(text(g.answer('打結')), /門後/); assert.equal(q(), 'rope');
+  assert.match(text(g.hint()), /門後/); assert.equal(g.hintsUsed(), 0);
+  const out = text(g.visit('2樓')); assert.match(out, /木珠/); assert.match(out, /站得住/); assert.equal(q(), 'rhythm');
+  g.answer('兩快一慢'); assert.match(text(g.answer('6/11')), /阿順/); g.visit('阿順');
+  assert.match(text(g.hint()), /店主/); g.visit('店主'); assert.match(text(g.hint()), /領薪簿/); g.visit('領薪簿'); assert.equal(q(), 'copy');
+  const h = E.create(ch1); h.visit('租冊'); h.answer('204'); assert.match(text(h.answer('缺角')), /布包/); h.visit('布包');
+  assert.match(text(h.hint()), /洗衣店/); h.visit('洗衣店'); assert.equal(h.current().id, 'rope');
+});
+test('人物冊：會開口的人都在，編號正確，沒查到的不會先露出來', () => {
+  require('../people.js');
+  const P = globalThis.MISTY_PEOPLE;
+  assert.ok(fs.existsSync(path.join(__dirname, '../img', P.me.face + '.webp')));
+  for (const s of Object.values(globalThis.MISTY)) {
+    const ids = new Set([...Object.keys(s.docs), ...s.topics.map(t => t.id), ...s.questions.map(q => q.id)]), faces = new Set(Object.values(s.cast));
+    for (const face of faces) assert.ok(P[s.id].some(p => p.face === face), `${s.id} 少了 ${face}`);
+    for (const p of P[s.id]) {
+      if (p.face) assert.ok(faces.has(p.face), p.name);
+      for (const w of p.who || []) assert.ok(s.cast[w], w);
+      for (const n of [...(p.needs || []), ...p.facts.filter(Array.isArray).map(f => f[1])]) assert.ok(ids.has(n), `${p.name}：${n}`);
+    }
+  }
+  const g = E.create(ch1), names = () => g.people(P.chapter1).map(p => p.name);
+  assert.ok(!names().includes('阿順') && !names().includes('穿皮鞋的人'));
+  assert.equal(g.people(P.chapter1).find(p => p.name === '許月琴').facts.length, 1);
+  for (const t of ['租冊', '布包', '洗衣店']) g.visit(t);
+  g.answer('204'); g.answer('缺角'); g.visit('門後'); g.visit('窗外'); g.answer('打結'); g.answer('兩快一慢');
+  assert.ok(names().includes('阿順') && names().includes('穿皮鞋的人'));
 });
 test('第一章：敲門節奏的各種說法', () => {
   const q = ch1.questions.find(q => q.id === 'rhythm');
