@@ -109,7 +109,7 @@ function row(e) {
     b.onclick = () => { page = e.doc; tab('desk'); top0(); };
     return b;
   }
-  if (e.guide) {   // 練習案的查訪教學；點例子會填進輸入框，要不要送出由玩家決定
+  if (e.guide) {   // 序的查訪教學；點例子會填進輸入框，要不要送出由玩家決定
     const g = el('div', 'guide'), list = el('div');
     for (const [kind, name] of e.guide) {
       const b = el('button', '', name); b.prepend(el('small', '', kind));
@@ -238,7 +238,7 @@ function known(story, g) {
     return { ...p, info: p.info.length ? p.info : old.info, life: join('life'), likes: join('likes'), dislikes: join('dislikes'), facts: join('facts'), bio };
   });
 }
-const body = p => p.bio || p.page || [...p.life, ...p.likes, ...p.dislikes, ...p.facts];
+const body = p => p.bio || p.page || (p.life.length && p.facts.length ? [...p.life, { cut: true }, ...p.facts] : [...p.life, ...p.facts]);   // 後面是還沒改寫的舊寫法：先接成兩段
 const lines = p => [p.name, ...p.info.map(i => i.label + i.text), ...body(p).filter(f => f.text).map(f => f.text)].map(t => p.name + '｜' + t);
 const readOf = id => new Set(store.get(id + ':read') || []);
 const fresh = (p, read) => lines(p).some(t => !read.has(t));

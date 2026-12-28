@@ -35,7 +35,7 @@ test('人名與房號：容許贅字，但不會把別人當成同一個人', ()
   for (const t of ['204', '２０４', '二〇四', '二零四', '二百零四', '204號房', '二〇四號房']) assert.equal(E.judge(room, t), 'right', t);
   for (const t of ['1204', '2040', '205', '201 202 203 204']) assert.notEqual(E.judge(room, t), 'right', t);
 });
-test('練習案能從頭玩到結局', () => {
+test('序能從頭玩到結局', () => {
   const g = E.create(story);
   assert.deepEqual(g.state.docs, ['ticket', 'parts']);
   g.answer('10/11'); assert.ok(g.state.docs.includes('roster'));
@@ -97,7 +97,7 @@ test('只有回應的查訪不推進進度，時候沒到也不先透露', () =>
   for (const t of ['門縫', '門底', '西裝', '穿西裝的男人']) assert.ok(hit(b, t), t);
   for (const t of ['白痕', '後門', '灶間']) assert.ok(!hit(b, t), t);
 });
-test('練習案一開頭就教查訪，三個例子都查得到', () => {
+test('序一開頭就教查訪，三個例子都查得到', () => {
   const [first] = E.create(story).state.log;
   assert.deepEqual(first.guide.map(x => x[0]), ['人物', '地方', '物品']);
   for (const [, name] of first.guide) assert.ok(E.create(story).visit(name).every(e => !e.miss), name);
@@ -272,7 +272,7 @@ test('字型包含遊戲裡的每一個字（缺字就跑 node tools/fonts.cjs�
   }
 });
 
-test('練習案：沒問過春生就答對，會指回春生，補查後自動過關；舊存檔也走得完', () => {
+test('序：沒問過春生就答對，會指回春生，補查後自動過關；舊存檔也走得完', () => {
   const g = E.create(story); g.answer('10/11');
   assert.match(g.answer('阿土').at(-1).text, /春生/); assert.equal(g.current().id, 'night');
   g.visit('春生'); assert.equal(g.current().id, 'home'); g.visit('豆漿店'); assert.equal(g.state.end, true);
