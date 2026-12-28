@@ -12,7 +12,7 @@ const g = E.create(story), find = name => g.state.docs.find(d => story.docs[d].t
 const cell = c => (typeof c === 'string' ? c : `${c.late}（不同墨色）`);
 const pictures = d => (d.images || [d.image]).filter(Boolean).map(x => `（圖檔）img/${x.image || x}.webp`);
 const show = d => [`【${story.docs[d].title}】`, ...pictures(story.docs[d]), ...story.docs[d].body.map(b => typeof b === 'string' ? b : b.table ? b.table.map(r => r.map(cell).join(' ｜ ')).join('\n') : b.hand ? `（手寫）${b.hand}` : b.stamp || b.seal ? `（印）${b.stamp || b.seal}` : `（照片）${b.photo}`), ...(story.docs[d].echo === undefined ? [] : ['（可以「聽」）'])].join('\n');
-const line = e => e.doc ? `＋取得證物：${story.docs[e.doc].title}` : e.me ? `> ${e.mode} ${e.text}` : e.hint ? `提示 ${e.hint}/${e.of}：${e.text}` : e.who ? `${e.who}「${e.text}」` : e.text;
+const line = e => e.guide ? `【查訪可以查什麼】${e.guide.map(x => x.join('：')).join('、')}。${e.text}` : e.doc ? `＋取得證物：${story.docs[e.doc].title}` : e.me ? `> ${e.mode} ${e.text}` : e.hint ? `提示 ${e.hint}/${e.of}：${e.text}` : e.who ? `${e.who}「${e.text}」` : e.text;
 let out = g.state.log.map(line);
 for (const m of moves) {
   const [verb, ...rest] = m.trim().split(/\s+/), arg = rest.join(' ');
