@@ -50,8 +50,8 @@
 
   // 回傳 right / partial / wrong / format
   function judge(question, text) {
-    if (question.type === 'date') {
-      const got = parseDate(text), want = parseDate(question.accept[0]);
+    if (question.type === 'date') {   // 511 只有在這裡才當成 5/11，免得和房號混在一起
+      const got = parseDate(String(text).normalize('NFKC').trim().replace(/^(\d)(\d{2})$/, '$1/$2')), want = parseDate(question.accept[0]);
       if (!got) return 'format';
       if ((got.m !== null && got.m !== want.m) || (got.d !== null && got.d !== want.d)) return 'wrong';
       if (got.y !== null && want.y !== null && got.y !== want.y) return 'partial';

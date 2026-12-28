@@ -242,12 +242,17 @@ const body = p => p.bio || p.page || (p.life.length && p.facts.length ? [...p.li
 const lines = p => [p.name, ...p.info.map(i => i.label + i.text), ...body(p).filter(f => f.text).map(f => f.text)].map(t => p.name + '｜' + t);
 const readOf = id => new Set(store.get(id + ':read') || []);
 const fresh = (p, read) => lines(p).some(t => !read.has(t));
+// 主角自己那一頁。標了 echo 的段落，要在任何一案真的聽見過殘響才寫得上
+function self() {
+  const heard = [game?.state, ...Object.values(MISTY).map(s => store.get(s.id))].some(s => s?.log.some(e => e.echo && !e.silent)), me = MISTY_PEOPLE.me;
+  const bio = me.bio.filter(f => heard || f[1] !== 'echo').map(f => Array.isArray(f) ? f[0] : f);
+  return { ...MistyEngine.create(MISTY.practice).people([{ ...me, bio }])[0], case: 'me' };
+}
 const lore = (story, g) => g.people(MISTY_LORE[story.id]);
 const inKind = p => kind === 'all' || (kind === 'new' ? latest.has(p.case + p.name) : (p.tab || '行業') === kind);
 function gather() {
   const now = $('#game').hidden ? null : game.story, at = s => s === now ? game : MistyEngine.create(s, store.get(s.id)), played = Object.values(MISTY).filter(s => s === now || store.get(s.id));
-  const me = { info: [], life: [], likes: [], dislikes: [], left: 0, ...MistyEngine.create(MISTY.practice).people([MISTY_PEOPLE.me])[0], case: 'me' };
-  const cast = [me, ...(alone && game ? [game.story] : played).flatMap(s => known(s, at(s)).map(p => ({ ...p, case: s.id })))];
+  const cast = [self(), ...(alone && game ? [game.story] : played).flatMap(s => known(s, at(s)).map(p => ({ ...p, case: s.id })))];
   // 見聞是越積越多的：眼前這一案排前面，查過的案子也都在
   const notes = played.sort((a, b) => (b === now) - (a === now)).flatMap(s => lore(s, at(s)).map(p => ({ ...p, case: s.id })));
   links = new Map([...notes.filter(p => p.tab !== '案情').map(p => [p.name, 'lore']), ...cast.map(p => [p.name, 'who'])]);
@@ -316,12 +321,12 @@ function file(p) {
   roll(p); if (game && !$('#game').hidden) who();
 }
 function who() {   // 有新的人或新的條文，按鈕會亮
-  const read = readOf(game.story.id), some = list => list.some(p => fresh(p, read)), folks = some(known(game.story, game)), things = some(lore(game.story, game));
+  const read = readOf(game.story.id), some = list => list.some(p => fresh(p, read)), mine = readOf('me'), folks = some(known(game.story, game)) || (mine.size > 0 && fresh(self(), mine)), things = some(lore(game.story, game));
   for (const b of [$('#who'), $('#whoTab')]) { b.textContent = folks ? '人物・新' : things ? '見聞・新' : '人物見聞'; b.classList.toggle('new', folks || things); b.dataset.book = !folks && things ? 'lore' : 'who'; }
 }
 // 這一步讓誰的檔案多了條文，就在手記裡提一句，點了直接翻到那一頁
 let before = null;
-const tally = () => ({ who: new Set(known(game.story, game).flatMap(lines)), lore: new Set(lore(game.story, game).flatMap(lines)) });
+const tally = () => ({ who: new Set([self(), ...known(game.story, game)].flatMap(lines)), lore: new Set(lore(game.story, game).flatMap(lines)) });
 function noted() {
   const now = tally(), was = before; before = now;
   if (was) for (const [which, say] of [['who', '人物冊補上一筆：'], ['lore', '見聞冊記下：']]) {
