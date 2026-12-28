@@ -307,3 +307,11 @@ test('提示會跳過玩家已經查過的步驟，次數不多算', () => {
   assert.equal(b.hint()[0].text, '最後一段'); assert.equal(b.hintsUsed(), 2);
   q.hints[0].until = '沒有這個編號'; assert.ok(E.validate(s).some(x => /沒有這個編號/.test(x)));
 });
+
+test('畫面程式沒有同名函式（後面的會默默蓋掉前面的，翻證物的箭頭就這樣壞過）', () => {
+  const root = path.join(__dirname, '..');
+  for (const f of fs.readdirSync(root).filter(f => f.endsWith('.js'))) {
+    const names = [...fs.readFileSync(path.join(root, f), 'utf8').matchAll(/^(?:async )?(?:function|const|let) (\w+)/gm)].map(m => m[1]);
+    assert.deepEqual(names.filter((n, i) => names.indexOf(n) !== i), [], f);
+  }
+});

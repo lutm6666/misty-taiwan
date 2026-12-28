@@ -161,7 +161,7 @@ const isReport = () => game.current()?.type === 'report';
 const pages = () => [...(isReport() ? [REPORT] : []), ...game.state.docs];
 const top0 = () => { $('#desk').scrollTop = $('#bench').scrollTop = 0; };
 function show(id) { if (id !== page) play('paper'); page = id; desk(); top0(); }
-function turn(step) { const p = pages(), next = p[p.indexOf(page) + step]; if (next) show(next); }
+function flip(step) { const p = pages(), next = p[p.indexOf(page) + step]; if (next) show(next); }
 function desk() {
   const list = pages(), sheet = $('#sheet'), bar = $('#index');
   if (!isReport()) form = null; else form ||= report(game.current());   // 換頁時留住已經填的字
@@ -224,7 +224,7 @@ function report(q) {
   return f;
 }
 
-/* ---------- 人物冊、見聞冊：左邊名單，右邊內容；只有查到的才列出來 ---------- */
+/* ---------- 人物冊、見聞冊：名單（電腦在左、手機在上）和一頁內容；只有查到的才列出來 ---------- */
 let folk = [], links = new Map(), alone = true, book = 'who', kind = 'all', latest = new Set();   // folk 眼前列出的條目；alone：人物只看這一案；book：who 人物、lore 見聞；kind：見聞的分類
 const KINDS = [['new', '最新'], ['all', '全部'], ['地方', '地方'], ['怪談', '怪談'], ['行業', '行業'], ['案情', '案情']];
 // 前面章節查到的，接在同一個人的檔案前面
@@ -269,24 +269,28 @@ function album(only, name, which = 'who') {
 }
 // 翻到指定的人或條目；沒指定就挑有新內容的
 function turn(name) {
-  const list = book === 'lore' ? folk.filter(inKind) : folk;
+  const list = shown();
   file(list.find(p => p.name === name) || list.find(p => fresh(p, readOf(p.case))) || list[0]);
-  $('#cast [aria-current=true]')?.scrollIntoView({ block: 'nearest' });
 }
-// 左邊的名單
+// 三案的筆記都叫「案情筆記」，擺在一起時改用案名分
+const shown = () => book === 'lore' ? folk.filter(inKind) : folk;
+const label = p => p.tab === '案情' && kind === '案情' ? MISTY[p.case].title.split('｜')[0] : p.name;
+// 名單
 function roll(now) {
-  const out = [], list = book === 'lore' ? folk.filter(inKind) : folk, groups = new Set(list.filter(p => p.case !== 'me').map(p => p.case)).size > 1; let last = 'me';
+  const out = [], list = shown(), groups = kind !== '案情' && new Set(list.filter(p => p.case !== 'me').map(p => p.case)).size > 1; let last = 'me';
   for (const p of list) {
     if (groups && p.case !== last) out.push(el('h4', '', MISTY[p.case].title.split('｜')[0]));
     last = p.case;
-    const b = el('button', fresh(p, readOf(p.case)) ? 'new' : ''); b.append(...phrase(p.name));
+    const b = el('button', fresh(p, readOf(p.case)) ? 'new' : ''); if (book === 'who') b.append(p.face ? MistyArt.portrait(p.face) : el('i', 'face'));
+    const t = el('span'); t.append(...phrase(label(p))); b.append(t);
     b.setAttribute('aria-current', p === now); b.onclick = () => { play('paper'); file(p); };
     out.push(b);
   }
   for (const b of $('#books').children) b.setAttribute('aria-pressed', b.dataset.book === book);
   $('#people').dataset.book = book; $('#kinds').hidden = book !== 'lore';
   $('#kinds').replaceChildren(...KINDS.map(([k, t]) => { const b = el('button', '', t); b.setAttribute('aria-pressed', k === kind); b.onclick = () => { kind = k; if (k === 'new') newest(); play('paper'); turn(); }; return b; }));
-  const at = $('#cast').scrollTop; $('#cast').replaceChildren(...out); $('#cast').scrollTop = at;
+  const cast = $('#cast'), at = [cast.scrollLeft, cast.scrollTop]; cast.replaceChildren(...out); [cast.scrollLeft, cast.scrollTop] = at;
+  $('#cast [aria-current=true]')?.scrollIntoView({ block: 'nearest', inline: 'center' });
 }
 // 內文：別的人名、條目名可以點過去；marks 是要標出來的詞。同一頁每個詞只標第一次
 function prose(text, p, used) {
@@ -301,23 +305,28 @@ function prose(text, p, used) {
   }
   return n;
 }
-// 右邊的一頁。翻過以後才補上的段落標「新」，看過就不再標
+// 攤開的一頁。翻過以後才補上的段落標「新」，看過就不再標
 function file(p) {
   if (!p) { $('#file').replaceChildren(el('p', 'none', kind === 'new' ? '沒有新的見聞。' : '還沒有記下什麼。')); roll(); return; }
-  const read = readOf(p.case), n = el('article', `person ${book}${p.tab === '案情' ? ' memo' : ''}`), h = el('h3', '', p.name), met = read.has(p.name + '｜' + p.name), isNew = t => met && !read.has(p.name + '｜' + t), used = new Set();   // 頭一次翻開整頁都沒看過，就不必每行都標
+  const read = readOf(p.case), n = el('article', `person ${book}${p.tab === '案情' ? ' memo' : ''}`), h = el('h3', '', label(p) === p.name ? p.name : MISTY[p.case].title), text = el('div', 'text'), met = read.has(p.name + '｜' + p.name), isNew = t => met && !read.has(p.name + '｜' + t), used = new Set();   // 頭一次翻開整頁都沒看過，就不必每行都標
   if (book === 'lore') {
     n.append(h);
-    if (p.img) { const f = el('figure'); f.append(MistyArt.picture(p.img, p.cap || p.name)); if (p.cap) f.append(el('figcaption', '', p.cap)); n.append(f); }
+    if (p.img) { n.classList.add('pic'); const f = el('figure'); f.append(MistyArt.picture(p.img, p.cap || p.name)); if (p.cap) f.append(el('figcaption', '', p.cap)); n.append(f); }
   } else {
     const top = el('div', 'top'), id = el('div'), dl = el('dl');
     for (const i of p.info) { const dd = el('dd', i.text === '未詳' ? 'blank' : isNew(i.label + i.text) ? 'fresh' : ''); dd.append(...i.old.map(t => el('s', '', t)), i.text); dl.append(el('dt', '', i.label), dd); }
     id.append(h, dl); top.append(p.face ? MistyArt.portrait(p.face) : el('span', 'face', '沒有相片'), id); n.append(top);
   }
   for (const f of body(p)) {
-    if (f.cut) { n.append(el('p', 'cut', '＊　＊　＊')); continue; }
-    if (f.h) { n.append(el('h4', '', f.h)); continue; }
-    const t = el('p', isNew(f.text) ? 'fresh' : ''); t.append(prose(f.text, p, used)); n.append(t);
+    if (f.cut) { text.append(el('p', 'cut', '＊　＊　＊')); continue; }
+    if (f.h) { text.append(el('h4', '', f.h)); continue; }
+    const t = el('p', isNew(f.text) ? 'fresh' : ''); t.append(prose(f.text, p, used)); text.append(t);
   }
+  n.append(text);
+  // 頁尾：前一個、後一個
+  const list = shown(), at = list.indexOf(p), foot = el('nav', 'foot');
+  for (const [q, side] of [[list[at - 1], '前'], [list[at + 1], '後']]) { const b = el('button', side === '前' ? 'back' : 'next', q ? label(q) : ''); b.hidden = !q; if (q) { b.setAttribute('aria-label', `${side}一頁：${label(q)}`); b.onclick = () => { play('paper'); file(q); }; } foot.append(b); }
+  if (list.length > 1) n.append(foot);
   $('#file').replaceChildren(n); $('#file').scrollTop = 0;
   store.set(p.case + ':read', [...new Set([...read, ...lines(p)])]);
   roll(p); if (game && !$('#game').hidden) who();
@@ -392,7 +401,7 @@ $('#album').onclick = () => album(false);
 $('#peopleClose').onclick = () => $('#people').close();
 $('#people').onclick = e => { if (e.target === $('#people')) $('#people').close(); };   // 點旁邊也能闔上
 $$('#tabs [data-tab]').forEach(b => b.onclick = () => tab(b.dataset.tab));
-$$('#pager button').forEach((b, i) => b.onclick = () => turn(i ? 1 : -1));
+$$('#pager button').forEach((b, i) => b.onclick = () => flip(i ? 1 : -1));
 narrow.addEventListener('change', () => { if (!$('#game').hidden) desk(); });
 // iPhone 鍵盤彈出時，把畫面縮到鍵盤上方
 const fit = () => { document.documentElement.style.setProperty('--h', visualViewport.height + 'px'); scrollTo(0, 0); };
