@@ -5,6 +5,7 @@ for (const f of fs.readdirSync(dir).filter(f => f.endsWith('.js'))) require(path
 const story = globalThis.MISTY.practice;
 const text = list => list.map(e => e.text || '').join('｜');
 
+const parse = f => typeof f === 'string' ? { text: f } : Array.isArray(f) ? { text: f[0], needs: f[1] } : f;   // 人物檔案、見聞冊的一段
 test('每份劇本都走得到結局，文字也沒有超量', () => {
   for (const s of Object.values(globalThis.MISTY)) assert.deepEqual(E.validate(s), [], s.id);
 });
@@ -78,7 +79,7 @@ test('人物檔案跟著進度增補，查到新住處會留下舊的', () => {
   assert.equal(who('阿土'), undefined);
   g.answer('10/11'); assert.equal(home().text, '未詳'); assert.ok(who('阿土').left > 0); assert.ok(!JSON.stringify(who('阿土')).includes('豆漿店'));
   g.visit('阿土'); assert.match(home().text, /沒人說得上來/);
-  g.visit('春生'); assert.ok(who('春生').facts.some(f => f.key)); g.answer('阿土'); g.visit('豆漿店');
+  g.visit('春生'); assert.match(who('春生').bio.at(-1).text, /字條/); g.answer('阿土'); g.visit('豆漿店');
   assert.equal(home().text, '豆漿店樓上'); assert.equal(home().old.length, 1); assert.equal(who('阿土').left, 0);
 });
 test('只有回應的查訪不推進進度，時候沒到也不先透露', () => {
@@ -172,11 +173,13 @@ test('人物冊：會開口的人都在，編號正確，沒查到的不會先�
     for (const p of P[s.id]) {
       if (p.face) assert.ok(faces.has(p.face), p.name);
       for (const w of p.who || []) assert.ok(s.cast[w], w);
-      const items = [...Object.values(p.info || {}), p.life, p.likes, p.dislikes, p.facts].flatMap(x => x === undefined ? [] : typeof x === 'string' ? [{ text: x }] : x.map(f => typeof f === 'string' ? { text: f } : Array.isArray(f) ? { text: f[0], needs: f[1] } : f));
-      for (const n of [...(p.needs || []), ...items.map(f => f.needs).filter(Boolean)]) assert.ok(ids.has(n), `${p.name}：${n}`);
+      const items = [...Object.values(p.info || {}), p.life, p.likes, p.dislikes, p.facts].flatMap(x => x === undefined ? [] : typeof x === 'string' ? [{ text: x }] : x.map(parse)), bio = (p.bio || []).filter(f => f !== '＊').map(parse);
+      for (const n of [...(p.needs || []), ...[...items, ...bio].flatMap(f => [f.needs, f.until]).filter(Boolean)]) assert.ok(ids.has(n), `${p.name}：${n}`);
       for (const f of items) assert.ok(f.text && f.text.length <= 40, `${p.name}：${f.text}`);
+      for (const f of bio) assert.ok((f.text || f.h) && (f.text || f.h).length <= 90, `${p.name}：${f.text}`);
       if (p.info) assert.deepEqual(Object.keys(p.info), ['年齡', '職業', '住處'], `${p.name} 的基本資料欄位和別人不一樣`);
-      if (p.info) for (const k of ['life', 'likes', 'dislikes', 'facts']) assert.ok(p[k]?.length, `${p.name} 少了 ${k}`);
+      if (p.bio) { assert.ok(bio.length >= 3, `${p.name} 的小傳太短`); for (const k of ['life', 'likes', 'dislikes', 'facts']) assert.equal(p[k], undefined, `${p.name} 新舊寫法混用`); }
+      else if (p.info) for (const k of ['life', 'likes', 'dislikes', 'facts']) assert.ok(p[k]?.length, `${p.name} 少了 ${k}`);
       if (p.from) assert.ok(P[p.from].some(o => o.name === p.name), `${p.name} 在 ${p.from} 找不到`);
     }
   }
@@ -192,16 +195,26 @@ test('見聞冊：編號正確，查到才出現，名稱不重複', () => {
   for (const s of Object.values(globalThis.MISTY)) {
     const ids = new Set([...Object.keys(s.docs), ...s.topics.map(t => t.id), ...s.questions.map(q => q.id)]);
     for (const e of L[s.id]) {
-      assert.ok(e.name && e.kind && e.text.length, e.name); assert.ok(!seen.has(e.name), `${e.name} 重複`); seen.add(e.name);
-      const items = e.text.map(f => typeof f === 'string' ? { text: f } : Array.isArray(f) ? { text: f[0], needs: f[1] } : f);
-      for (const n of [...(e.needs || []), ...items.map(f => f.needs).filter(Boolean)]) assert.ok(ids.has(n), `${e.name}：${n}`);
-      for (const f of items) assert.ok(f.text && f.text.length <= 40, `${e.name}：${f.text}`);
+      assert.ok(e.name && (e.kind || ['地方', '怪談', '行業', '案情'].includes(e.tab)) && e.text.length, e.name);
+      assert.ok(e.tab === '案情' || !seen.has(e.name), `${e.name} 重複`); seen.add(e.name);
+      if (e.img) assert.ok(fs.existsSync(path.join(__dirname, '../img', e.img + '.webp')), e.img);
+      const items = e.text.filter(f => f !== '＊').map(parse);
+      for (const n of [...(e.needs || []), ...items.flatMap(f => [f.needs, f.until]).filter(Boolean)]) assert.ok(ids.has(n), `${e.name}：${n}`);
+      for (const f of items) assert.ok((f.text || f.h) && (f.text || f.h).length <= (e.tab ? 70 : 40), `${e.name}：${f.text}`);
     }
   }
   const g = E.create(story), names = () => g.people(L.practice).map(e => e.name);
-  assert.deepEqual(names(), ['代書']);
-  g.visit('掛鐘'); g.answer('10/11'); g.visit('春生'); assert.deepEqual(names(), ['代書', '值夜', '掛鐘', '豆漿店']);
-  assert.equal(g.people(L.practice)[0].role, '行業');
+  assert.deepEqual(names(), ['案情筆記', '代書']);
+  g.visit('掛鐘'); g.answer('10/11'); g.visit('春生'); assert.deepEqual(names(), ['案情筆記', '代書', '值夜', '掛鐘', '豆漿店']);
+  g.visit('鐘錶行'); g.visit('魏太太'); assert.ok(['鐘錶行', '水門巷', '回魂'].every(n => names().includes(n)));
+});
+test('案情筆記：弄懂的疑問會劃掉，還沒查到的不會先寫出來', () => {
+  const g = E.create(story), note = () => g.people(globalThis.MISTY_LORE.practice).find(p => p.name === '案情筆記').page, has = t => note().some(f => f.text?.includes(t));
+  assert.deepEqual(note().filter(f => f.h).map(f => f.h), ['已經確定', '還沒弄懂']); assert.ok(has('半夜敲三下') && !has('阿土') && !has('春生'));
+  g.answer('10/11'); assert.ok(!has('半夜敲三下') && has('是誰動了那座鐘')); g.visit('春生'); assert.ok(!has('阿土'));
+  g.answer('阿土'); assert.ok(has('守店的是阿土') && has('他住哪裡')); g.visit('豆漿店');
+  assert.ok(!has('他住哪裡') && !has('是誰動了') && has('那三下，是從哪裡來的'));
+  assert.ok(note().every((f, i, a) => !f.h || a[i + 1]?.text), '小標題底下不能是空的');
 });
 test('第一章：敲門節奏的各種說法', () => {
   const q = ch1.questions.find(q => q.id === 'rhythm');

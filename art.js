@@ -22,5 +22,6 @@ const MistyArt = (() => {
   const LABEL = { key: '銅製上鍊鑰匙', thimble: '銀頂針' };
   const object = name => image(name, LABEL[name], 'thing');
   const portrait = file => image(file, '', 'face');   // 名字就寫在旁邊，不必重複唸
-  return { plum, crackedSeal, object, portrait };
+  const picture = (file, alt) => image(file, alt, 'plate');
+  return { plum, crackedSeal, object, portrait, picture };
 })();
