@@ -184,7 +184,7 @@ header h2 small{color:#c3a873;margin-left:.9em;font-size:.86em}
 .person mark{color:#8d2a17;background:none}
 .person .link{display:inline;min-height:0;padding:0;font:inherit;letter-spacing:inherit;line-height:inherit;color:#1f5a56;background:none;border:0;box-shadow:inset 0 -1px rgba(31,90,86,.5)}
 .person .fresh::after{content:"新";margin-left:.5em;padding:0 .3em;font:.74rem/1.5 var(--serif);color:#f8e5c8;background:#98331f}
-.person figure{margin:0 0 1.1rem;text-align:center}.plate{display:block;margin:auto;max-width:100%;max-height:17rem;border:6px solid #f4ecd5;box-shadow:0 3px 12px rgba(50,25,0,.5)}.person figcaption{margin-top:.45rem;font-size:.88rem;color:#7a5a2e}
+.person figure{margin:0 0 1.1rem;text-align:center}.plate{display:block;margin:auto;max-width:100%;max-height:min(17rem,32vh);border:6px solid #f4ecd5;box-shadow:0 3px 12px rgba(50,25,0,.5)}.person figcaption{margin-top:.45rem;font-size:.88rem;color:#7a5a2e}
 #log .filed{display:block;width:100%;margin:1rem 0 0;padding:0;min-height:44px;text-align:left;line-height:1.6;font-size:.94rem;color:#7a5a2e;border-top:1px dashed rgba(122,90,46,.6)}
 #log .filed small{margin-left:.7em;color:var(--red)}
 #log .face{cursor:pointer}

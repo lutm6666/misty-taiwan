@@ -39,8 +39,10 @@ test('練習案能從頭玩到結局', () => {
   const g = E.create(story);
   assert.deepEqual(g.state.docs, ['ticket', 'parts']);
   g.answer('10/11'); assert.ok(g.state.docs.includes('roster'));
-  assert.match(text(g.answer('春生')), /本人怎麼說/);
+  assert.match(text(g.answer('春生')), /實際守店的人/);
+  assert.doesNotMatch([1, 2, 3].map(() => text(g.hint())).join(), /字條/, '還沒問過春生，不會先提到字條');
   g.visit('去找春生'); assert.ok(g.state.docs.includes('slip'));
+  assert.doesNotMatch(text(g.answer('春生')), /還沒/, '問過以後，不會再說沒問過');
   g.answer('阿土'); assert.equal(g.current().id, 'home');
   g.visit('豆漿店'); assert.equal(g.state.end, true); assert.equal(g.current(), null);
 });
@@ -205,8 +207,9 @@ test('見聞冊：編號正確，查到才出現，名稱不重複', () => {
   }
   const g = E.create(story), names = () => g.people(L.practice).map(e => e.name);
   assert.deepEqual(names(), ['案情筆記', '代書']);
-  g.visit('掛鐘'); g.answer('10/11'); g.visit('春生'); assert.deepEqual(names(), ['案情筆記', '代書', '值夜', '掛鐘', '豆漿店']);
+  g.visit('掛鐘'); g.answer('10/11'); g.visit('春生'); assert.deepEqual(names(), ['案情筆記', '代書', '值夜', '掛鐘']);
   g.visit('鐘錶行'); g.visit('魏太太'); assert.ok(['鐘錶行', '水門巷', '回魂'].every(n => names().includes(n)));
+  g.answer('阿土'); assert.ok(!names().includes('豆漿店'), '第三題還沒解開，見聞冊不能先說出店名'); g.visit('豆漿店'); assert.ok(names().includes('豆漿店'));
 });
 test('案情筆記：弄懂的疑問會劃掉，還沒查到的不會先寫出來', () => {
   const g = E.create(story), note = () => g.people(globalThis.MISTY_LORE.practice).find(p => p.name === '案情筆記').page, has = t => note().some(f => f.text?.includes(t));
