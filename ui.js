@@ -232,13 +232,12 @@ function known(story, g) {
   return g.people(MISTY_PEOPLE[story.id]).map(p => {
     const past = p.from && MISTY[p.from], saved = past && store.get(p.from), old = past && known(past, MistyEngine.create(past, saved)).find(o => o.name === p.name);
     if (!old) return p;
-    if (!saved) { old.facts = []; if (old.bio) { const cut = old.bio.findIndex(f => f.cut); if (cut > 0) old.bio.length = cut; } }   // 前一章沒玩過，就只帶基本資料，不帶那時查到的事
-    const join = k => [...old[k], ...p[k].filter(f => !old[k].some(o => o.text === f.text))];
-    const bio = p.bio && old.bio ? [...old.bio, { cut: true }, ...p.bio.filter(f => f.text && !old.bio.some(o => o.text === f.text))] : p.bio;
-    return { ...p, info: p.info.length ? p.info : old.info, life: join('life'), likes: join('likes'), dislikes: join('dislikes'), facts: join('facts'), bio };
+    if (!saved) { const cut = old.bio.findIndex(f => f.cut); if (cut > 0) old.bio.length = cut; }   // 前一章沒玩過，就只帶基本資料，不帶那時查到的事
+    const more = p.bio.filter(f => f.text && !old.bio.some(o => o.text === f.text));
+    return { ...p, info: p.info.length ? p.info : old.info, bio: more.length ? [...old.bio, { cut: true }, ...more] : old.bio };
   });
 }
-const body = p => p.bio || p.page || (p.life.length && p.facts.length ? [...p.life, { cut: true }, ...p.facts] : [...p.life, ...p.facts]);   // 後面是還沒改寫的舊寫法：先接成兩段
+const body = p => p.bio || p.page;
 const lines = p => [p.name, ...p.info.map(i => i.label + i.text), ...body(p).filter(f => f.text).map(f => f.text)].map(t => p.name + '｜' + t);
 const readOf = id => new Set(store.get(id + ':read') || []);
 const fresh = (p, read) => lines(p).some(t => !read.has(t));
@@ -249,7 +248,7 @@ function self() {
   return { ...MistyEngine.create(MISTY.practice).people([{ ...me, bio }])[0], case: 'me' };
 }
 const lore = (story, g) => g.people(MISTY_LORE[story.id]);
-const inKind = p => kind === 'all' || (kind === 'new' ? latest.has(p.case + p.name) : (p.tab || '行業') === kind);
+const inKind = p => kind === 'all' || (kind === 'new' ? latest.has(p.case + p.name) : p.tab === kind);
 function gather() {
   const now = $('#game').hidden ? null : game.story, at = s => s === now ? game : MistyEngine.create(s, store.get(s.id)), played = Object.values(MISTY).filter(s => s === now || store.get(s.id));
   const cast = [self(), ...(alone && game ? [game.story] : played).flatMap(s => known(s, at(s)).map(p => ({ ...p, case: s.id })))];
@@ -258,6 +257,9 @@ function gather() {
   links = new Map([...notes.filter(p => p.tab !== '案情').map(p => [p.name, 'lore']), ...cast.map(p => [p.name, 'who'])]);
   folk = book === 'lore' ? notes : cast;
 }
+// 名稱太長要折行時，折在詞和詞中間
+const cut = window.Intl && Intl.Segmenter && new Intl.Segmenter('zh-Hant', { granularity: 'word' });
+const phrase = t => cut ? [...cut.segment(t)].flatMap((w, i) => i ? [el('wbr'), w.segment] : [w.segment]) : [t];
 const newest = () => { latest = new Set(folk.filter(p => fresh(p, readOf(p.case))).map(p => p.case + p.name)); };
 function album(only, name, which = 'who') {
   alone = only; book = which; gather();
@@ -277,7 +279,7 @@ function roll(now) {
   for (const p of list) {
     if (groups && p.case !== last) out.push(el('h4', '', MISTY[p.case].title.split('｜')[0]));
     last = p.case;
-    const b = el('button', fresh(p, readOf(p.case)) ? 'new' : '', p.name);
+    const b = el('button', fresh(p, readOf(p.case)) ? 'new' : ''); b.append(...phrase(p.name));
     b.setAttribute('aria-current', p === now); b.onclick = () => { play('paper'); file(p); };
     out.push(b);
   }

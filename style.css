@@ -290,7 +290,7 @@ header .new{color:#ffd98f;border-color:#ffd98f}
  #people .bar{gap:.5rem;padding-left:.7rem;padding-right:.7rem}#people #books button{padding:0 .6em;letter-spacing:.1em;font-size:1.04rem}#people .bar>button{padding:0 .8em}
  #kinds:not([hidden]){gap:.25rem;padding:.45rem .5rem 0}#kinds button{flex:1;letter-spacing:0;font-size:.92rem}
  #files{grid-template-columns:5.7rem minmax(0,1fr);gap:.45rem;padding:.5rem .5rem max(.5rem,env(safe-area-inset-bottom))}
- #cast{padding-right:.25rem}#cast button{padding:.3rem .2rem .3rem .5rem;font-size:.98rem;letter-spacing:0}#cast button::before{width:.25rem}
+ #cast{padding-right:.25rem}#cast button{padding:.3rem .2rem .3rem .5rem;font-size:.98rem;letter-spacing:0;word-break:keep-all;overflow-wrap:anywhere;text-wrap:balance}#cast .new::after{right:-.25rem;top:-.3rem;width:1rem;font-size:.62rem;line-height:1rem}#cast button::before{width:.25rem}
  #file{padding:0}
  .person{padding:1rem .9rem 1.6rem}.person .top{display:block;margin-bottom:.9rem}.person .face{display:block;width:8.8rem;height:10rem;margin:0 auto .6rem;border-width:4px}.person span.face{display:grid}
  .person h3{font-size:1.65rem;letter-spacing:.08em;margin-bottom:.4rem}.person.lore h3{font-size:1.4rem}.person dl{font-size:1rem}.person p{font-size:1.02rem;line-height:1.85}
