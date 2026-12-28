@@ -257,6 +257,9 @@ function gather() {
   links = new Map([...notes.filter(p => p.tab !== '案情').map(p => [p.name, 'lore']), ...cast.map(p => [p.name, 'who'])]);
   folk = book === 'lore' ? notes : cast;
 }
+// 名稱太長要折行時，折在詞和詞中間
+const cut = window.Intl && Intl.Segmenter && new Intl.Segmenter('zh-Hant', { granularity: 'word' });
+const phrase = t => cut ? [...cut.segment(t)].flatMap((w, i) => i ? [el('wbr'), w.segment] : [w.segment]) : [t];
 const newest = () => { latest = new Set(folk.filter(p => fresh(p, readOf(p.case))).map(p => p.case + p.name)); };
 function album(only, name, which = 'who') {
   alone = only; book = which; gather();
@@ -276,7 +279,7 @@ function roll(now) {
   for (const p of list) {
     if (groups && p.case !== last) out.push(el('h4', '', MISTY[p.case].title.split('｜')[0]));
     last = p.case;
-    const b = el('button', fresh(p, readOf(p.case)) ? 'new' : '', p.name);
+    const b = el('button', fresh(p, readOf(p.case)) ? 'new' : ''); b.append(...phrase(p.name));
     b.setAttribute('aria-current', p === now); b.onclick = () => { play('paper'); file(p); };
     out.push(b);
   }
