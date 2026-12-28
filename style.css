@@ -153,16 +153,38 @@ header h2 small{color:#c3a873;margin-left:.9em;font-size:.86em}
 #people .bar{flex:none;display:flex;align-items:center;gap:1rem;padding:.6rem 1.1rem;border-bottom:1px solid rgba(199,154,78,.45);background:rgba(0,0,0,.25)}
 #people .bar h2{flex:1;margin:0;font-size:1.25rem;font-weight:400;letter-spacing:.18em;color:#f1dfb6}
 #people .bar button,#album{color:#f0cf8a;border:1px solid rgba(214,172,96,.7);padding:0 1.1em;background:rgba(18,12,7,.78)}
-#cast{flex:1;min-height:0;overflow:hidden auto;overscroll-behavior:contain;display:grid;grid-template-columns:repeat(auto-fill,minmax(min(26rem,100%),1fr));gap:1rem;align-content:start;padding:1.1rem 1.1rem max(1.4rem,env(safe-area-inset-bottom))}
-#cast h4{grid-column:1/-1;margin:.6rem 0 0;font-size:1rem;font-weight:400;color:#d9b978;letter-spacing:.08em;border-bottom:1px solid rgba(199,154,78,.35)}
-.person{display:flex;gap:1.1rem;padding:1rem 1.1rem;color:var(--ink);background:var(--grain),var(--paper);box-shadow:0 4px 12px rgba(0,0,0,.55)}
-.person>div{flex:1;min-width:0}
-.person .face{flex:none;width:6.2rem;height:7.4rem;object-fit:cover;object-position:50% 20%;border:4px solid #f2e9d0;box-shadow:0 2px 8px rgba(50,25,0,.55);transform:rotate(-1.6deg)}
+#files{flex:1;min-height:0;display:grid;grid-template-columns:15rem minmax(0,1fr)}
+#cast,#file{min-height:0;overflow:hidden auto;overscroll-behavior:contain;padding:.9rem .9rem max(1.2rem,env(safe-area-inset-bottom))}
+#cast{display:flex;flex-direction:column;gap:.45rem;border-right:1px solid rgba(199,154,78,.35)}
+#cast h4{margin:.5rem 0 0;font-size:.86rem;line-height:1.7;font-weight:400;color:#d9b978}
+#cast button{position:relative;flex:none;display:flex;align-items:center;gap:.8rem;padding:.35rem .5rem;text-align:left;line-height:1.35;color:#e4d3ab;border:1px solid rgba(199,154,78,.28);background:rgba(0,0,0,.22)}
+#cast button[aria-current=true]{color:var(--ink);background:var(--grain),var(--paper);border-color:#d9b978}
+#cast .face{flex:none;width:2.9rem;height:3.4rem;object-fit:cover;object-position:50% 20%;border:2px solid #efe5ca}
+#cast i.face{display:grid;place-items:center;font-style:normal;color:#80693f;background:#cbb88c}
+#cast small{display:block;font-size:.78rem;opacity:.75}
+#cast .new::after{content:"新";position:absolute;right:.4rem;top:.35rem;font-size:.76rem;line-height:1.35rem;width:1.35rem;text-align:center;color:#f8e5c8;background:#98331f}
+.person{padding:1.2rem 1.4rem 1.3rem;color:var(--ink);background:var(--grain),var(--paper);box-shadow:0 4px 12px rgba(0,0,0,.55);line-height:1.7}
+.person .top{display:flex;gap:1.3rem}.person .top>div{flex:1;min-width:0}
+.person .face{flex:none;width:7.4rem;height:9rem;object-fit:cover;object-position:50% 20%;border:4px solid #f2e9d0;box-shadow:0 2px 8px rgba(50,25,0,.55);transform:rotate(-1.6deg)}
 .person span.face{display:grid;place-items:center;color:#80693f;background:var(--grain),#cbb88c;font-size:.85rem}
-.person h3{margin:0 0 .3rem;font-size:1.22rem;font-weight:400;line-height:1.6;border-bottom:1px solid rgba(90,55,20,.4)}
-.person h3 small{margin-left:.7em;font-size:.82rem;color:var(--red)}
-.person p{position:relative;margin:.15rem 0;padding-left:1em;font-size:.98rem;line-height:1.65;text-wrap:balance;text-wrap:pretty}
-.person p::before{content:"・";position:absolute;left:0}
+.person h3{margin:0 0 .4rem;font-size:1.4rem;font-weight:400;line-height:1.5;border-bottom:3px double rgba(90,55,20,.5)}
+.person h3 small{margin-left:.7em;font-size:.86rem;color:var(--red)}
+.person dl{margin:0;display:grid;grid-template-columns:auto 1fr}
+.person dt,.person dd{margin:0;padding:.12rem 0;border-bottom:1px solid rgba(120,60,35,.25)}
+.person dt{padding-right:1em;color:#7a5a2e}
+.person dd{font-family:var(--hand);color:var(--pen)}.person dd.blank{color:#9a8558}
+.person s{display:block;color:#8d7a55;text-decoration-color:var(--red)}
+.person section{display:grid;grid-template-columns:3rem 1fr;margin-top:.7rem}
+.person section h4{grid-row:1/99;margin:0;font-size:1rem;font-weight:400;color:var(--red)}
+.person .found{display:block;margin-top:1rem;padding-top:.5rem;border-top:1px solid rgba(152,51,31,.5)}
+.person p{margin:0;text-wrap:balance;text-wrap:pretty}
+.person .found p{position:relative;padding-left:1.1em}.person .found p::before{content:"・";position:absolute;left:0}
+.person .key{color:#8d2a17}.person .found .key::before{content:"◎"}
+.person .fresh::after{content:"新";margin-left:.5em;padding:0 .3em;font:.74rem/1.5 var(--serif);color:#f8e5c8;background:#98331f}
+.person .left{margin-top:1rem;font-size:.9rem;color:#8a7347}
+#peopleBack{display:none}
+#log .filed{display:block;width:100%;margin:1rem 0 0;padding:0;min-height:44px;text-align:left;line-height:1.6;font-size:.94rem;color:#7a5a2e;border-top:1px dashed rgba(122,90,46,.6)}
+#log .filed small{margin-left:.7em;color:var(--red)}
 #log .face{cursor:pointer}
 #album{position:relative;z-index:1;letter-spacing:.2em;padding:0 1.6em}
 header .new{color:#ffd98f;border-color:#ffd98f}
@@ -263,7 +285,8 @@ header .new{color:#ffd98f;border-color:#ffd98f}
  #album{position:absolute;top:max(.8rem,env(safe-area-inset-top));right:.9rem;padding:0 .9em;letter-spacing:.08em}
  #who{display:none}
  #people{width:100%;height:100%;margin:0;border:0}#people .bar{padding-top:max(.6rem,env(safe-area-inset-top))}
- #cast{gap:.7rem;padding:.8rem .8rem max(1.2rem,env(safe-area-inset-bottom))}.person{gap:.8rem;padding:.8rem}.person .face{width:4.9rem;height:5.9rem;border-width:3px}
+ #files{grid-template-columns:1fr}#cast{border:0}#cast button{min-height:4.4rem}#people:not(.reading) #file,#people.reading #cast{display:none}#people.reading #peopleBack{display:block;padding:0 .8em}#people.reading .bar h2{text-align:center}
+ .person{padding:1rem 1rem 1.2rem}.person .top{gap:1rem}.person .face{width:6rem;height:7.3rem;border-width:3px}
  #tabs{grid-area:tabs;display:flex;gap:.4rem;padding:.5rem .8rem 0}
  #tabs button{flex:1;color:#dcc89c;background:linear-gradient(#5d4224,#3a2815);letter-spacing:.1em;clip-path:polygon(0 100%,.6rem 0,calc(100% - .6rem) 0,100% 100%)}
  #tabs button[aria-pressed=true]{color:var(--ink);background:var(--page)}

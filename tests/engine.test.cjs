@@ -72,6 +72,15 @@ test('猜中還沒開放的查訪，回話和無關的詞同一個樣子', () =>
     for (const [real, fake] of { practice: [['豆漿店', '水果店'], ['春生', '冬生'], ['阿土', '阿珠']], chapter1: [['阿順', '阿珠'], ['孩子', '老師'], ['失物簿', '相命簿']], chapter2: [['飯鋪', '雜貨鋪'], ['水生', '嗚啦'], ['永昌號', '永發號'], ['裁相刀', '水果刀']] }[s.id]) assert.equal(shape(real).replace(real, ''), shape(fake).replace(fake, ''), real);
   }
 });
+test('人物檔案跟著進度增補，查到新住處會留下舊的', () => {
+  require('../people.js');
+  const P = globalThis.MISTY_PEOPLE, g = E.create(story), who = n => g.people(P.practice).find(p => p.name === n), home = () => who('阿土').info.find(i => i.label === '住處');
+  assert.equal(who('阿土'), undefined);
+  g.answer('10/11'); assert.equal(home().text, '未詳'); assert.ok(who('阿土').left > 0); assert.ok(!JSON.stringify(who('阿土')).includes('豆漿店'));
+  g.visit('阿土'); assert.match(home().text, /沒人說得上來/);
+  g.visit('春生'); assert.ok(who('春生').facts.some(f => f.key)); g.answer('阿土'); g.visit('豆漿店');
+  assert.equal(home().text, '豆漿店樓上'); assert.equal(home().old.length, 1); assert.equal(who('阿土').left, 0);
+});
 test('只有回應的查訪不推進進度，時候沒到也不先透露', () => {
   const hit = (g, t) => { const n = g.state.docs.length, id = g.current().id, out = g.visit(t); assert.equal(g.state.docs.length, n, t); assert.equal(g.current().id, id, t); return !out.some(e => e.miss); };
   const a = E.create(globalThis.MISTY.chapter1);
@@ -163,7 +172,11 @@ test('人物冊：會開口的人都在，編號正確，沒查到的不會先�
     for (const p of P[s.id]) {
       if (p.face) assert.ok(faces.has(p.face), p.name);
       for (const w of p.who || []) assert.ok(s.cast[w], w);
-      for (const n of [...(p.needs || []), ...p.facts.filter(Array.isArray).map(f => f[1])]) assert.ok(ids.has(n), `${p.name}：${n}`);
+      const items = [...Object.values(p.info || {}), p.life, p.likes, p.dislikes, p.facts].flatMap(x => x === undefined ? [] : typeof x === 'string' ? [{ text: x }] : x.map(f => typeof f === 'string' ? { text: f } : Array.isArray(f) ? { text: f[0], needs: f[1] } : f));
+      for (const n of [...(p.needs || []), ...items.map(f => f.needs).filter(Boolean)]) assert.ok(ids.has(n), `${p.name}：${n}`);
+      for (const f of items) assert.ok(f.text && f.text.length <= 40, `${p.name}：${f.text}`);
+      if (p.info) for (const k of ['life', 'likes', 'dislikes', 'facts']) assert.ok(p[k]?.length, `${p.name} 少了 ${k}`);
+      if (p.from) assert.ok(P[p.from].some(o => o.name === p.name), `${p.name} 在 ${p.from} 找不到`);
     }
   }
   const g = E.create(ch1), names = () => g.people(P.chapter1).map(p => p.name);
