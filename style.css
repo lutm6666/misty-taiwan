@@ -246,6 +246,15 @@ header h2 small{color:#c3a873;margin-left:.9em;font-size:.86em}
  #question{font-size:1rem;line-height:1.5;gap:.6rem}
  #mode,#entry{flex:1 0 100%}
 }
+/* 手機窄：字縮一級、簿子的邊收窄，表格一格才放得進一行 */
+@media (max-width:560px){html{font-size:16px}
+ header{gap:.35rem}header button{padding:0 .4em}header h2{font-size:.92rem;padding:0 .5rem;letter-spacing:0}
+ .paper{padding:.9rem .9rem 1.3rem}.ledger{padding-left:2rem}.ledger::before{left:.75rem}
+ .paper td{padding:.05rem .4rem}.ledger td{font-size:1.06rem}.paper .hand,.paper .late{font-size:1.06rem}
+ .paper p{text-wrap:balance;text-wrap:pretty}
+ #question,[data-ask=visit] #question{font-size:.95rem;gap:.45rem}
+ #question button{padding:0 .6em;font-size:.88rem}
+}
 @media (max-height:640px){#cover{grid-template-rows:minmax(12rem,1fr) auto;padding-top:1rem;gap:1.2rem}h1{font-size:2.15rem}.name p{margin-top:0;line-height:1.7}}
 @media (max-height:560px){header button,#tabs button,#mode button{min-height:34px}#entry input{min-height:42px}#ask{padding:.3rem .8rem .5rem}#cover{grid-template:1fr/auto minmax(0,24rem);place-content:center;align-items:center;gap:2.5rem;padding-top:1rem;padding-bottom:1rem}#cover::after{height:24vh}.town{height:76vh}h1{font-size:min(2.6rem,13vh)}.name p{margin-top:0}.glass{display:none}}
 @media (min-width:861px) and (min-height:561px){#cover{--sill:calc(6.6rem + 9vh);grid-template-rows:minmax(12rem,1fr) auto}#cases{grid-template-columns:repeat(3,1fr);gap:1rem 1.4rem;width:min(62rem,100%)}h1{font-size:clamp(2.6rem,calc((100vh - var(--sill) - 5rem)/5.9),6.4rem)}.name p{margin-top:1.6rem}}
