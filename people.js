@@ -94,7 +94,7 @@ globalThis.MISTY_PEOPLE = {
       info: { 年齡: '十四歲', 職業: '替洗衣店送衣', 住處: '未詳' },
       life: ['送衣送了一年多，巷子裡的狗都認得他。'],
       likes: ['打彈珠，口袋裡總是叮噹響。'], dislikes: ['剃頭。能拖一天是一天。'],
-      facts: ['昨晚和今晚都是他拉的繩。', ['從鞋底抽出退租紙給我看。', 'boy'], { text: '紙背的三角是河邊那一路。七不是門牌。', needs: 'seal', key: true }],
+      facts: ['昨晚和今晚都是他拉的繩。', ['從鞋底抽出退租紙給我看。', 'refund'], { text: '紙背的三角是河邊那一路。七不是門牌。', needs: 'seal', key: true }],
     },
     {
       name: '穿皮鞋的人', role: '身分不明', needs: ['rhythm'],

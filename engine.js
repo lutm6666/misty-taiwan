@@ -238,9 +238,12 @@
       const q = current();
       if (!q || !q.hints) return;
       if (s.held === q.id && !has(q.proof)) return lacking(q).forEach(line);   // 差的是證據，給原本的提示幫不上忙
-      const n = Math.min((s.hints[q.id] || 0) + 1, q.hints.length);
+      const used = s.hints[q.id] || 0, last = q.hints.length;
+      let n = Math.min(used + 1, last);
+      while (n < last && q.hints[n - 1].until && has([q.hints[n - 1].until])) n++;   // 這一步玩家已經做過，不必再提
+      const skip = ((s.skipped ||= {})[q.id] = (s.skipped[q.id] || 0) + Math.max(0, n - used - 1));
       s.hints[q.id] = n;
-      push({ hint: n, of: q.hints.length, text: q.hints[n - 1] });
+      push({ hint: n - skip, of: last - skip, text: q.hints[n - 1].text || q.hints[n - 1] });
     };
     const listen = id => {
       const doc = story.docs[id];
@@ -260,7 +263,7 @@
 
     if (!s.log.length) { if (story.guide) push({ ...story.guide }); apply(story.start); }
     fresh = [];
-    return { state: s, story, current, visit: act(visit), answer: act(answer), hint: act(hint), seal: act(seal), listen: act(listen), people, hintsUsed: () => Object.values(s.hints).reduce((a, b) => a + b, 0) };
+    return { state: s, story, current, visit: act(visit), answer: act(answer), hint: act(hint), seal: act(seal), listen: act(listen), people, hintsUsed: () => Object.values(s.hints).reduce((a, b) => a + b, 0) - Object.values(s.skipped || {}).reduce((a, b) => a + b, 0) };
   }
 
   /* ---------- 劇本檢查：給寫劇本的人用 ---------- */
@@ -296,7 +299,7 @@
       if (q.then) { say(w, q.then.say); give(w, q.then); }
       for (const n of q.near || []) { say(`${w} 接近答案`, n.say); if (!q.by && n.match.some(k => judge(q, k) === 'right')) bad.push(`${w}：near 裡放了正確答案`); }
     }
-    for (const x of [...story.topics, ...story.questions]) for (const n of [...(x.needs || []), ...(x.proof || []), ...Object.keys(x.missing || {})]) if (!ids.has(n)) bad.push(`${x.id}：需要的 ${n} 不存在`);
+    for (const x of [...story.topics, ...story.questions]) for (const n of [...(x.needs || []), ...(x.proof || []), ...Object.keys(x.missing || {}), ...(x.hints || []).map(h => h.until).filter(Boolean)]) if (!ids.has(n)) bad.push(`${x.id}：需要的 ${n} 不存在`);
     // 從開場一路走到底，確認每一步都走得到
     const got = new Set(story.start.give || []); let end = false, moved = true;
     const take = (id, r) => { got.add(id); (r?.give || []).forEach(g => got.add(g)); if (r?.end) end = true; moved = true; };
