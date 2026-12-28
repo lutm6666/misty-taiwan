@@ -157,7 +157,9 @@ header h2 small{color:#c3a873;margin-left:.9em;font-size:.86em}
 #people .bar>button{padding:0 1.3em}
 #kinds:not([hidden]){flex:none;display:flex;gap:.4rem;padding:.55rem 1rem 0}
 #kinds button{flex:0 1 6.4rem;min-height:40px;padding:0 .3em;letter-spacing:.12em}
-#kinds button[aria-pressed=true],.tools button[aria-pressed=true],#mode button[aria-pressed=true]{color:var(--ink);text-shadow:none;border-image:url(img/ui/label.webp?v=bb330fda) 22 36 fill/7px 11px stretch}
+/* 選中的牌子：擦亮的黃銅，不和輸入欄的紙卡混在一起 */
+#kinds button[aria-pressed=true],.tools button[aria-pressed=true],#mode button[aria-pressed=true]{position:relative;isolation:isolate;color:#2a1605;font-weight:600;text-shadow:0 1px 0 rgba(255,240,200,.5)}
+#kinds button[aria-pressed=true]::before,.tools button[aria-pressed=true]::before,#mode button[aria-pressed=true]::before{content:"";position:absolute;z-index:-1;inset:2px;background:linear-gradient(#f3cf82,#c8923c 55%,#a87228);box-shadow:inset 0 1px 0 rgba(255,245,210,.8),0 0 12px rgba(255,196,96,.55)}
 #files{flex:1;min-height:0;display:grid;grid-template-columns:13.5rem minmax(0,1fr);gap:1rem;padding:.9rem 1rem 1rem}
 #cast,#file{min-height:0;overflow:hidden auto;overscroll-behavior:contain;scrollbar-color:#a67c3b transparent;scrollbar-width:thin}
 #cast{display:flex;flex-direction:column;gap:.4rem;padding:.1rem .5rem .6rem .1rem}
@@ -253,16 +255,20 @@ header .new{color:#ffe2a4;filter:brightness(1.35)}
 #question::before{content:"問";flex:none;width:2.4rem;line-height:2.4rem;font-size:1.1rem;text-align:center;color:#f8e5c8;background:linear-gradient(#ad3d26,#7d2716);box-shadow:inset 0 0 0 2px #7d2716,inset 0 0 0 3px rgba(255,230,200,.6);transform:rotate(-3deg)}
 #question span{flex:1;min-width:0;padding:.4rem .9rem;font-size:1.16rem;font-weight:600;line-height:1.5;color:#2b160a;text-shadow:none;background:var(--leaf);box-shadow:0 3px 6px rgba(0,0,0,.6),inset .28rem 0 0 #98331f;text-wrap:pretty}
 [data-ask=visit] #question::before{content:"待解";font-size:.95rem;width:2.7rem}
-[data-ask=visit] #entry button::before{background:linear-gradient(#94692c,#5e3f17)}
+[data-ask=visit] #entry button::before{background:linear-gradient(#dcae5a,#a87228);opacity:.92}[data-ask=visit] #entry button{color:#2a1605;font-weight:600;text-shadow:0 1px 0 rgba(255,240,200,.45)}
 #question button{flex:none;font-size:.92rem;padding:0 1.1em}
 #mode{display:flex;flex:none;gap:.25rem}
 #mode button{flex:1;padding:0 1.05rem;color:#d8b97e;border:1px solid transparent;border-image:var(--plate);letter-spacing:.08em;white-space:nowrap}
+#mode button:not([aria-pressed=true]){color:#a08a63;filter:brightness(.72)}
+/* 回答問題是朱紅，和「寫下」同色；查訪是銅黃，和「去查」同色 */
+#mode [data-mode=answer][aria-pressed=true]{color:#fff0da;text-shadow:0 -1px 1px #2a0a04}
+#mode [data-mode=answer][aria-pressed=true]::before{background:linear-gradient(#cf4a2e,#a8321c 55%,#84230f);box-shadow:inset 0 1px 0 rgba(255,210,180,.6),0 0 12px rgba(230,90,50,.5)}
 #entry{display:flex;flex:1;min-width:0;gap:.6rem}
 #entry input{flex:1;min-width:0;border:1px solid transparent;border-radius:0;background:none;border-image:url(img/ui/label.webp?v=bb330fda) 22 36 fill/8px 14px stretch;color:var(--pen);font:1.25rem var(--hand);padding:.45rem 1.4rem;min-height:52px}
 #entry input::placeholder{color:#806c42}
 #entry button{position:relative;isolation:isolate;flex:none;color:#ffeed6;padding:0 1.4rem;letter-spacing:.12em;border:1px solid transparent;border-image:var(--panel);border-image-width:12px;text-shadow:0 -1px 1px #2a0a04;transition:transform .1s}
 /* 印鈕：同一塊木頭，染上朱漆或銅黃 */
-#entry button::before{content:"";position:absolute;z-index:-1;inset:4px;background:linear-gradient(#a8321c,#7d1f10);opacity:.8;box-shadow:inset 0 1px 0 rgba(255,200,170,.35),inset 0 0 10px rgba(40,5,0,.6)}
+#entry button::before{content:"";position:absolute;z-index:-1;inset:4px;background:linear-gradient(#bf3e24,#8e2612);opacity:.92;box-shadow:inset 0 1px 0 rgba(255,200,170,.35),inset 0 0 10px rgba(40,5,0,.6)}
 #entry button:active{transform:translateY(2px) scale(.97)}
 #game.thud #log,#game.thud #desk{animation:thud .16s}
 #game.thud #shade{animation:dim .5s}
@@ -313,7 +319,7 @@ header .new{color:#ffe2a4;filter:brightness(1.35)}
  .paper{padding:1rem 1.1rem 1.4rem}.ledger{padding-left:2.7rem}.ledger::before{left:1rem}
  #ask{margin:0;padding:.75rem .9rem .85rem;gap:.5rem;border-radius:0;box-shadow:0 -4px 12px rgba(0,0,0,.5)}
  #question{font-size:1rem;line-height:1.5;gap:.6rem}
- #mode,#entry{flex:1 0 100%}
+ #mode,#entry{flex:1 0 100%}#mode{margin-bottom:.2rem}#mode button[aria-pressed=true]::after{content:"";position:absolute;left:50%;top:calc(100% - 1px);width:1.3rem;height:.6rem;transform:translateX(-50%);background:#b07c30;clip-path:polygon(0 0,100% 0,50% 100%)}#mode [data-mode=answer][aria-pressed=true]::after{background:#93290f}
 }
 /* 直拿：冊子的名單在上、內容在下（橫放高度不夠，維持左右） */
 @media (max-width:860px) and (orientation:portrait){
