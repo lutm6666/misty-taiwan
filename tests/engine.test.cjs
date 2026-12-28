@@ -187,6 +187,22 @@ test('人物冊：會開口的人都在，編號正確，沒查到的不會先�
   g.answer('204'); g.answer('缺角'); g.visit('門後'); g.visit('窗外'); g.answer('打結'); g.answer('兩快一慢');
   assert.ok(names().includes('阿順') && names().includes('穿皮鞋的人'));
 });
+test('見聞冊：編號正確，查到才出現，名稱不重複', () => {
+  require('../lore.js'); const L = globalThis.MISTY_LORE, seen = new Set();
+  for (const s of Object.values(globalThis.MISTY)) {
+    const ids = new Set([...Object.keys(s.docs), ...s.topics.map(t => t.id), ...s.questions.map(q => q.id)]);
+    for (const e of L[s.id]) {
+      assert.ok(e.name && e.kind && e.text.length, e.name); assert.ok(!seen.has(e.name), `${e.name} 重複`); seen.add(e.name);
+      const items = e.text.map(f => typeof f === 'string' ? { text: f } : Array.isArray(f) ? { text: f[0], needs: f[1] } : f);
+      for (const n of [...(e.needs || []), ...items.map(f => f.needs).filter(Boolean)]) assert.ok(ids.has(n), `${e.name}：${n}`);
+      for (const f of items) assert.ok(f.text && f.text.length <= 40, `${e.name}：${f.text}`);
+    }
+  }
+  const g = E.create(story), names = () => g.people(L.practice).map(e => e.name);
+  assert.deepEqual(names(), ['代書']);
+  g.visit('掛鐘'); g.answer('10/11'); g.visit('春生'); assert.deepEqual(names(), ['代書', '值夜', '掛鐘', '豆漿店']);
+  assert.equal(g.people(L.practice)[0].role, '行業');
+});
 test('第一章：敲門節奏的各種說法', () => {
   const q = ch1.questions.find(q => q.id === 'rhythm');
   for (const t of ['兩快一慢', '二快一慢', '2快1慢', '兩短一長', '快快慢', '2+1', '兩下，停一下，再一下', '先拉兩下，隔一會，再拉一下', '叩叩…叩', '叩、叩。叩', '叩叩 叩', '叩叩停叩', '先敲了兩下，停了一下，又敲了一下', '兩下，等三秒，一下', '連拉兩下停一口氣再拉一下', '兩下一下', '21', '2 1', '二、一']) assert.equal(E.judge(q, t), 'right', t);

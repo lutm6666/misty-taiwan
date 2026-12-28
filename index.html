@@ -5,8 +5,8 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,interactive-widget=resizes-content">
 <meta name="theme-color" content="#0d0f12">
 <title>霧中的臺灣</title>
-<link rel="stylesheet" href="fonts/fonts.css?v=74dd0952">
-<link rel="stylesheet" href="style.css?v=60d97be6">
+<link rel="stylesheet" href="fonts/fonts.css?v=2449ed2a">
+<link rel="stylesheet" href="style.css?v=846f1640">
 </head>
 <body>
 <main id="cover">
@@ -14,12 +14,12 @@
   <div class="glass" aria-hidden="true">代寫書信　契紙謄抄</div>
   <div class="name"><h1>霧中的臺灣</h1><p>有些事，不敢報警，<br>也不敢去問道士。<br>於是他們來找你。</p></div>
   <div id="cases"></div>
-  <button id="album">人物冊</button>
+  <button id="album">人物見聞</button>
 </main>
 
 <div id="game" data-tab="talk" hidden>
-  <header><img class="view" src="img/street.webp?v=30b2f03d" alt=""><i class="drops" aria-hidden="true"></i><button id="leave">收卷</button><h2 id="title"></h2><button id="who">人物</button><button id="sound"></button><button id="restart">重來</button></header>
-  <nav id="tabs"><button data-tab="talk">手記</button><button data-tab="desk" id="deskTab">證物</button><button id="whoTab">人物</button></nav>
+  <header><img class="view" src="img/street.webp?v=30b2f03d" alt=""><i class="drops" aria-hidden="true"></i><button id="leave">收卷</button><h2 id="title"></h2><button id="who">人物見聞</button><button id="sound"></button><button id="restart">重來</button></header>
+  <nav id="tabs"><button data-tab="talk">手記</button><button data-tab="desk" id="deskTab">證物</button><button id="whoTab">人物見聞</button></nav>
   <img id="lamp" src="img/lamp.webp?v=a2c6c332" alt="">
   <div id="bench">
   <section id="desk" aria-label="書桌">
@@ -43,20 +43,21 @@
   <div id="shade" aria-hidden="true"></div>
 </div>
 
-<dialog id="people" aria-labelledby="peopleTitle">
-  <div class="bar"><button id="peopleBack">‹ 選人</button><h2 id="peopleTitle">人物冊</h2><button id="peopleClose">闔上</button></div>
-  <div id="files"><nav id="cast" aria-label="人物"></nav><section id="file" aria-live="polite"></section></div>
+<dialog id="people" tabindex="-1" aria-label="人物冊與見聞冊">
+  <div class="bar"><button id="peopleBack">‹ 返回</button><nav id="books"><button data-book="who">人物冊</button><button data-book="lore">見聞冊</button></nav><button id="peopleClose">闔上</button></div>
+  <div id="files"><nav id="cast" aria-label="目錄"></nav><section id="file" aria-live="polite"></section></div>
 </dialog>
 
 <script>const V = {"foley.js":"322c5e21","rain.js":"f595cbdc","img/acheng.webp":"c79b27cc","img/ashun.webp":"43ed3e5a","img/atu.webp":"04ed5e60","img/chunsheng.webp":"2143280e","img/clerk.webp":"b7232fcb","img/clip.webp":"1e012382","img/cup.webp":"19135adc","img/fen.webp":"3fd3937c","img/ink.webp":"9151b150","img/key.webp":"79fb4440","img/lamp.webp":"a2c6c332","img/landlord.webp":"8d8589d6","img/lin0.webp":"105824e9","img/lin1.webp":"01c229be","img/luo.webp":"b5325995","img/pad.webp":"a6a516cd","img/pen.webp":"d9fe3a1e","img/qiulan.webp":"583a2568","img/street.webp":"30b2f03d","img/studio0.webp":"afb72791","img/studio1.webp":"75f93c02","img/studio2.webp":"64272554","img/thimble.webp":"d3d2c913","img/wei.webp":"916a2b27","img/wu1.webp":"0cf72ff5","img/yansheng.webp":"30de00db","img/zhou.webp":"308478a3"}, asset = f => V[f] ? `${f}?v=${V[f]}` : f;</script>
-<script src="engine.js?v=9c5fa0c9"></script>
+<script src="engine.js?v=85e7ff0a"></script>
 <script src="story/practice.js?v=2aec8fe7"></script>
 <script src="story/chapter1.js?v=23ea1d0a"></script>
 <script src="story/chapter2.js?v=77d4196e"></script>
-<script src="people.js?v=299db360"></script>
+<script src="people.js?v=e7338a42"></script>
+<script src="lore.js?v=c0712dd1"></script>
 <script src="art.js?v=49574d96"></script>
 <script src="photo.js?v=879be800"></script>
 <script src="sound.js?v=c740bd12"></script>
-<script src="ui.js?v=2041ae94"></script>
+<script src="ui.js?v=5d81fec4"></script>
 </body>
 </html>
