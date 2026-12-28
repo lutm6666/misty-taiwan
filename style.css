@@ -151,7 +151,7 @@ header h2 small{color:#c3a873;margin-left:.9em;font-size:.86em}
 #people[open]{display:flex;flex-direction:column}
 #people::backdrop{background:rgba(4,3,2,.74)}
 #people .bar{flex:none;display:flex;align-items:center;gap:1rem;padding:.6rem 1.1rem;border-bottom:1px solid rgba(199,154,78,.45);background:rgba(0,0,0,.25)}
-#people .bar h2{flex:1;margin:0;font-size:1.25rem;font-weight:400;letter-spacing:.18em;color:#f1dfb6}
+#books{flex:1;display:flex;gap:.4rem}#people #books button{padding:0 .9em;letter-spacing:.12em;color:#cbb685;border-color:transparent;background:none}#people #books button[aria-pressed=true]{color:#f6e3b8;border-bottom:3px solid #c79a4e}
 #people .bar button,#album{color:#f0cf8a;border:1px solid rgba(214,172,96,.7);padding:0 1.1em;background:rgba(18,12,7,.78)}
 #files{flex:1;min-height:0;display:grid;grid-template-columns:15rem minmax(0,1fr)}
 #cast,#file{min-height:0;overflow:hidden auto;overscroll-behavior:contain;padding:.9rem .9rem max(1.2rem,env(safe-area-inset-bottom))}
@@ -163,6 +163,9 @@ header h2 small{color:#c3a873;margin-left:.9em;font-size:.86em}
 #cast i.face{display:grid;place-items:center;font-style:normal;color:#80693f;background:#cbb88c}
 #cast small{display:block;font-size:.78rem;opacity:.75}
 #cast .new::after{content:"新";position:absolute;right:.4rem;top:.35rem;font-size:.76rem;line-height:1.35rem;width:1.35rem;text-align:center;color:#f8e5c8;background:#98331f}
+#cast .seal{flex:none;display:grid;place-items:center;width:2.3rem;height:2.3rem;font-style:normal;font-size:1.15rem;color:#f3dcc0;background:#8b2d1b;box-shadow:inset 0 0 0 2px #8b2d1b,inset 0 0 0 3px rgba(243,220,192,.6)}
+#cast p{margin:.4rem;line-height:1.8;color:#cbb685}
+.person.lore section{display:block}.lore p+p{margin-top:.35rem}#people:focus{outline:0}
 .person{padding:1.2rem 1.4rem 1.3rem;color:var(--ink);background:var(--grain),var(--paper);box-shadow:0 4px 12px rgba(0,0,0,.55);line-height:1.7}
 .person .top{display:flex;gap:1.3rem}.person .top>div{flex:1;min-width:0}
 .person .face{flex:none;width:7.4rem;height:9rem;object-fit:cover;object-position:50% 20%;border:4px solid #f2e9d0;box-shadow:0 2px 8px rgba(50,25,0,.55);transform:rotate(-1.6deg)}
@@ -285,7 +288,7 @@ header .new{color:#ffd98f;border-color:#ffd98f}
  #album{position:absolute;top:max(.8rem,env(safe-area-inset-top));right:.9rem;padding:0 .9em;letter-spacing:.08em}
  #who{display:none}
  #people{width:100%;height:100%;margin:0;border:0}#people .bar{padding-top:max(.6rem,env(safe-area-inset-top))}
- #files{grid-template-columns:1fr}#cast{border:0}#cast button{min-height:4.4rem}#people:not(.reading) #file,#people.reading #cast{display:none}#people.reading #peopleBack{display:block;padding:0 .8em}#people.reading .bar h2{text-align:center}
+ #files{grid-template-columns:1fr}#cast{border:0}#cast button{min-height:4.4rem}#people:not(.reading) #file,#people.reading #cast{display:none}#people.reading #peopleBack{display:block;padding:0 .8em}#people.reading #books{justify-content:center;gap:0}#people .bar{gap:.5rem;padding-left:.7rem;padding-right:.7rem}#people #books button{padding:0 .55em;letter-spacing:.04em}#people .bar>button{padding:0 .7em}
  .person{padding:1rem 1rem 1.2rem}.person .top{gap:1rem}.person .face{width:6rem;height:7.3rem;border-width:3px}
  #tabs{grid-area:tabs;display:flex;gap:.4rem;padding:.5rem .8rem 0}
  #tabs button{flex:1;color:#dcc89c;background:linear-gradient(#5d4224,#3a2815);letter-spacing:.1em;clip-path:polygon(0 100%,.6rem 0,calc(100% - .6rem) 0,100% 100%)}
