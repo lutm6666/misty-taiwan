@@ -377,3 +377,9 @@ test('每一案結案都有整理：動機講明白，月琴的下落每章都�
   const said = ch2.questions.find(q => q.id === 'client').then.say.map(l => l.text || l).join('');
   for (const w of [/水生.*買林家的房子/, /先害人被抓.*低價買走房子/, /打聽替爹送飯的人/, /許月琴/]) assert.match(said, w);
 });
+test('第三章：住戶為什麼躲、誰逼的、跟月琴的關係，都在必經台詞裡講到', () => {
+  const s = globalThis.MISTY.chapter3, said = id => s.questions.find(q => q.id === id).then.say.map(l => l.text || l).join('');
+  assert.match(s.start.say[0], /井巷十二號.*底片/);
+  assert.match(said('trick'), /外甥.*林太太.*先別賣/); assert.match(said('tree'), /不肯賣屋.*砸窗.*把屋子買下來/);
+  assert.match(said('missingDay'), /照著取送簿.*月琴/);
+});

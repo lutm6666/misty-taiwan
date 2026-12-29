@@ -177,6 +177,7 @@ globalThis.MISTY_LORE = {
   chapter3: [
     { name: '案情筆記', tab: '案情', text: [
       { h: '已經確定' },
+      '留條子的人要林家的底片，約在井巷十二號收盒。水生也在找他。',
       '井巷十二號門外掛著鎖。鄰居說，早就沒人住了。',
       '入夜以後，牆那頭還有人淘米、洗菜，喊人吃飯。',
       ['送飯的人叫阿泉，是長春照相館老闆帶大的外甥。', 'trick'],
@@ -184,15 +185,20 @@ globalThis.MISTY_LORE = {
       ['這只提盒，今晚排在第三站。', 'stop'],
       ['晚飯送進了榕巷六號。', 'address'],
       ['榕巷六號和井巷十二號，通著同一座天井。', 'tree'],
+      ['郭家、蔡家和陳伯不肯把屋子賣給和泰行，當晚窗子就讓人砸了。', 'tree'],
+      ['吳家的屋主怕惹上便衣，把三姊妹趕了出來。', 'tree'],
       ['替和泰行到郭家、蔡家壓價的，都是賴德發。', 'broker'],
       ['三家都一樣，衣裳送回去的隔天，就有人上門談價。', 'missingDay'],
+      ['春雨的取送簿上，連誰獨居都記了。月琴帶走的，就是河邊這一路的簿子。', 'missingDay'],
       { h: '還沒弄懂' },
       { text: '這個阿泉，真是在照相館長大的嗎？', until: 'trick' },
       { text: '空盒在井巷收，飯又是送去哪裡？', needs: 'trick', until: 'address' },
       { text: '空盒怎麼到了井巷，底下還乾乾淨淨？', needs: 'address', until: 'tree' },
       { text: '是誰挨家壓價？', needs: 'tree', until: 'broker' },
       { text: '買方怎麼曉得該挑哪一天上門？', needs: 'broker', until: 'missingDay' },
+      { text: '取送簿是誰拿給和泰行看的？', needs: 'missingDay' },
       { text: '陳伯走了以後，是誰替他寫信回家？', needs: 'missingDay' },
+      '月琴現在在哪裡？',
       '那天在牆外，是誰喊了我的名字？',
     ] },
     { name: '認盒子', tab: '行業', needs: ['trick'], img: 'tiffin', cap: '飯鋪櫃上的提盒和棉線', text: [
