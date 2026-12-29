@@ -32,7 +32,7 @@
 
   // 日期：1958/10/11、民國47年10月11日、47.10.11、十月十一日、1011 都看得懂。
   function parseDate(text) {
-    const s = base(text).replace(new RegExp(NUM, 'g'), chineseNumber).replace(/\s+/g, '');
+    const s = base(text).replace(new RegExp(NUM, 'g'), chineseNumber).replace(/\s+/g, '').replace(/初(10|[1-9])(?!\d)日?/g, '$1日');   // 「初六」就是六日
     let m, y, mo, d;
     if ((m = /(?:(民國|西元)?(\d{2,4})年)?(\d{1,2})月(?:(\d{1,2})[日號]?)?/.exec(s))) [, , y, mo, d] = m;
     else if ((m = /(?:民國)?(\d{2,4})[/.\-](\d{1,2})[/.\-](\d{1,2})/.exec(s))) [, y, mo, d] = m;

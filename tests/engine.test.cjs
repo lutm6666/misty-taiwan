@@ -332,3 +332,11 @@ test('街圖和描圖紙：對得到彼此，座標在圖內，也有文字可�
     else inside(m.size || 600, [...d.trace.pts, ...(d.trace.stops || []).map(x => x.at)], where);
   }
 });
+
+test('日期寫成「初六」也看得懂', () => {
+  const q = { type: 'date', accept: ['7月6日'] };
+  for (const t of ['七月初六', '7月初六', '七月 初六', '七月初六日', '民國四十七年七月初六']) assert.equal(E.judge(q, t), 'right', t);
+  assert.equal(E.judge(q, '初六'), 'partial'); assert.equal(E.judge(q, '七月初七'), 'wrong'); assert.equal(E.judge(q, '初七'), 'wrong');
+  assert.equal(E.judge(q, '七月初'), 'partial'); assert.equal(E.judge(q, '初六十'), 'format');
+  assert.equal(E.judge({ type: 'date', accept: ['7月10日'] }, '七月初十'), 'right');
+});
