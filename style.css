@@ -294,13 +294,13 @@ header .new{color:#ffe2a4;filter:brightness(1.35)}
 #list s{align-self:center;text-decoration:line-through 1.5px rgba(140,52,33,.62)}
 #list .just{color:#4a3826;animation:fade .5s .8s both}#list .just s{animation:strike .7s .15s both}
 @keyframes strike{from{text-decoration-color:transparent}}@keyframes fade{to{color:#7a664f}}
-#list .next{animation:in .5s .8s both}#list .after{border:0}#list .just~.after{animation:in .4s 1.2s both}
+#list .after{border:0}#list .just~.after{animation:in .4s 1.2s both}
 #list .q{display:grid;grid-template-columns:auto 1fr;column-gap:.75rem;width:100%;padding:.8rem 0;text-align:left;font-size:1.14rem;font-weight:600;line-height:1.65}#list .q span{align-self:center}
 #list .q small{grid-column:2;font-size:.95rem;font-weight:400;color:#8d291a}
 #list .write{padding:0 0 .7rem}.write button:not([aria-label]){flex:none;padding:0 1.05em;color:#fff0da;letter-spacing:.1em;border:1px solid transparent;border-image:var(--plate);text-shadow:0 -1px 0 #120a05}
 #list .write input{min-height:50px;padding:.4rem 1.1rem}
 #list .reply{margin:0;padding:0 0 .8rem;color:#4b3825}#list .reply b{display:block;font:1.15rem/1.6 var(--hand);color:var(--pen)}
-#list .after button{width:100%;margin:.5rem 0;color:#fff0da;letter-spacing:.08em;border:1px solid transparent;border-image:var(--plate)}
+#list .after button,#log .onward{width:100%;margin:.5rem 0;color:#fff0da;letter-spacing:.08em;border:1px solid transparent;border-image:var(--plate)}
 #list .none{padding:.9rem 0}
 #log .asked b{display:inline-block;margin-right:.7em;padding:0 .4em;font-size:.86rem;line-height:1.45rem;color:#fbe9cf;background:linear-gradient(#ad3d26,#7d2716);letter-spacing:.1em}#log .asked{font-size:1.04rem;font-weight:600;color:#3a2410}#log .asked small{font-weight:400;white-space:nowrap}
 #game.thud #log,#game.thud #desk{animation:thud .16s}

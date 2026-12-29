@@ -24,17 +24,15 @@ const MistyPhoto = (() => {
 
   /* ---------- 桌上 ---------- */
   function sheet(doc, others) {
-    const s = { doc, at: 0, back: false }, box = make('div', 'album'), print = make('button', 'print'), bar = make('div', 'tools'), text = make('details');
+    const s = { doc, at: 0, back: false }, box = make('div', 'album'), print = make('button', 'print'), bar = make('div', 'tools');
     print.type = 'button';
     const draw = () => {
       const f = face(s); f.onload = () => print.classList.toggle('tall', f.naturalHeight > f.naturalWidth); print.replaceChildren(f); print.setAttribute('aria-label', s.back ? `背面寫著：${doc.back}` : `放大看：${doc.title}`);
       bar.replaceChildren(button('拿近看', () => open(s, others(), draw)), ...controls(s, draw));
     };
     print.onclick = () => open(s, others(), draw);
-    text.append(make('summary', '', '看不清楚，讀文字'));
-    for (const b of doc.body) if (typeof b === 'string' || b.photo) text.append(make('p', '', b.photo || b));
     const notes = doc.body.filter(b => b.hand && !(doc.back && b.hand.includes(doc.back))).map(b => make('p', 'hand', b.hand));
-    draw(); box.append(print, bar, ...notes, text);
+    draw(); box.append(print, bar, ...notes);
     return box;
   }
 
