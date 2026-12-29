@@ -383,3 +383,9 @@ test('第三章：住戶為什麼躲、誰逼的、跟月琴的關係，都在�
   assert.match(said('trick'), /外甥.*林太太.*先別賣/); assert.match(said('tree'), /不肯賣屋.*砸窗.*把屋子買下來/);
   assert.match(said('missingDay'), /照著取送簿.*月琴/);
 });
+test('吳家為什麼也收到假相片：第二章先留疑問，第三章的必經台詞解開', () => {
+  const s = globalThis.MISTY.chapter3, wu = ch2.topics.find(t => t.id === 'other').say.join('');
+  assert.match(wu, /屋主.*搬走.*租的/); assert.ok(ch2.recap.open.some(t => /吳家.*租/.test(t)));
+  assert.match(s.questions.find(q => q.id === 'tree').then.say.map(l => l.text || l).join(''), /沒有屋子可賣.*嚇屋主趕人/);
+  assert.ok(s.recap.known.some(([q, a]) => /吳家.*租/.test(q) && /空屋/.test(a)));
+});
