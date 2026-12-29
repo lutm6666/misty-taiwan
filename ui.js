@@ -426,7 +426,7 @@ function jot() {
     if (on) li.append(sheet(q));
     if (reply && !reply.right) { const r = el('p', 'reply'); r.setAttribute('role', 'status'); r.append(el('b', '', reply.said), reply.text); li.append(r); }
     rows.push(li);
-  } else if (!game.state.end && !more) rows.push(el('li', 'none', '還沒有要回答的題。照手記查下去，線索齊了，題目自己會出來。'));
+  } else if (!game.state.end && !more) rows.push(el('li', 'none', '還沒有新的問題'));
   list.replaceChildren(...rows);
   list.scrollTop = list.scrollHeight;
 }

@@ -46,7 +46,7 @@ function table(type) {
 for (const type of ['text', 'report']) test('線索查齊、手記讀到底，題目才自己出來：' + type, () => {
   const t = table(type), hidden = why => { assert.doesNotMatch(t.shown(), /下一題的題目/, why); assert.equal(t.get('#todo').new, false, why); };
   t.run("draw([{ text: '後續' }])"); t.log.scrollTop = 800; t.pass(20000); hidden('線索還沒查齊');
-  t.get('#todo').onclick(); assert.match(t.get('#list').textContent, /還沒有要回答的題/); hidden('點待解也不先露'); t.run('fold()');
+  t.get('#todo').onclick(); assert.match(t.get('#list').textContent, /還沒有新的問題/); hidden('點待解也不先露'); t.run('fold()');
   t.get('#hint').onclick(); hidden('思考只給方向');
   t.log.scrollTop = 0; t.run("game.state.docs.push('紙條'); draw([{ text: '長'.repeat(50) }])"); t.pass(20000); hidden('手記還沒捲到底'); t.log.scrollTop = 760; t.pass(5000); hidden('最後一段還露不完');
   t.clock.dialog = {}; t.log.scrollTop = 800; t.pass(5000); hidden('正在翻別的頁面');
