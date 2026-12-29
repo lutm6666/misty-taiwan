@@ -27,7 +27,7 @@ const MistyPhoto = (() => {
     const s = { doc, at: 0, back: false }, box = make('div', 'album'), print = make('button', 'print'), bar = make('div', 'tools'), text = make('details');
     print.type = 'button';
     const draw = () => {
-      print.replaceChildren(face(s)); print.setAttribute('aria-label', s.back ? `背面寫著：${doc.back}` : `放大看：${doc.title}`);
+      const f = face(s); f.onload = () => print.classList.toggle('tall', f.naturalHeight > f.naturalWidth); print.replaceChildren(f); print.setAttribute('aria-label', s.back ? `背面寫著：${doc.back}` : `放大看：${doc.title}`);
       bar.replaceChildren(button('拿近看', () => open(s, others(), draw)), ...controls(s, draw));
     };
     print.onclick = () => open(s, others(), draw);
