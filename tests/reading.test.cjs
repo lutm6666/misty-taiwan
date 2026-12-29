@@ -19,13 +19,14 @@ class Node {
 }
 
 function table(type) {
-  const nodes = new Map(), log = Object.assign(new Node(), { clientHeight: 100, scrollHeight: 900, scrollTop: 0 }), saved = {}, jobs = [], clock = { now: 1000 };
+  const nodes = new Map(), log = Object.assign(new Node(), { clientHeight: 100, scrollTop: 0, getBoundingClientRect: () => ({ bottom: 100 }) }), saved = {}, jobs = [], clock = { now: 1000 };
   const get = k => {
     if (k === 'dialog[open]') return clock.dialog ?? null;
     if (k === '#log') return log;
     if (!nodes.has(k)) nodes.set(k, new Node());
     return nodes.get(k);
   };
+  log.append(Object.assign(new Node(), { getBoundingClientRect: () => ({ bottom: 900 - log.scrollTop }) }));   // 手記最後一段，捲到 800 才整段露出來
   const ctx = vm.createContext({
     setTimeout: (fn, ms) => jobs.push({ fn, at: clock.now + ms }), clearTimeout: id => { if (jobs[id - 1]) jobs[id - 1].fn = null; }, Date: { now: () => clock.now },
     window: {}, MistyPhoto: { close() {} }, MISTY: {}, asset: x => x,
@@ -47,7 +48,7 @@ for (const type of ['text', 'report']) test('線索查齊、手記讀到底，�
   t.run("draw([{ text: '後續' }])"); t.log.scrollTop = 800; t.pass(20000); hidden('線索還沒查齊');
   t.get('#todo').onclick(); assert.match(t.get('#list').textContent, /還沒有要回答的題/); hidden('點待解也不先露'); t.run('fold()');
   t.get('#hint').onclick(); hidden('思考只給方向');
-  t.log.scrollTop = 0; t.run("game.state.docs.push('紙條'); draw([{ text: '長'.repeat(50) }])"); t.pass(20000); hidden('手記還沒捲到底');
+  t.log.scrollTop = 0; t.run("game.state.docs.push('紙條'); draw([{ text: '長'.repeat(50) }])"); t.pass(20000); hidden('手記還沒捲到底'); t.log.scrollTop = 760; t.pass(5000); hidden('最後一段還露不完');
   t.clock.dialog = {}; t.log.scrollTop = 800; t.pass(5000); hidden('正在翻別的頁面');
   t.clock.dialog = null; t.pass(700);
   assert.match(t.log.textContent, /下一題的題目/); assert.equal(t.get('#todo').new, true); assert.equal(t.saved['misty2:s:asked'], '"b"');
@@ -69,4 +70,10 @@ test('答對後便條劃掉舊題，自己闔上，才把後續寫進手記', ()
   form.kids[0].value = '對'; form.onsubmit({ preventDefault() {} });
   assert.equal(t.get('#note').open, true); assert.equal(t.run('drawn'), 0); t.pass(1000); assert.equal(t.get('#note').open, true);
   t.pass(1200); assert.equal(t.get('#note').open, false); assert.equal(t.run('drawn'), 1); t.pass(5000); assert.equal(t.run('drawn'), 1);
+});
+for (const how of ['#hint', 'unfold']) test('便條正要收的時候點別處，也是先看後續：' + how, () => {
+  const t = table('text');
+  t.run(`more = true; held = [{ text: '後續' }]; game.state.docs.push('紙條'); let drawn = []; draw = l => drawn.push(...l); game.hint = () => { throw Error('先給了提示'); };`);
+  if (how === '#hint') t.get('#hint').onclick(); else t.run('unfold(true)');
+  assert.equal(t.run('drawn.length'), 1); assert.doesNotMatch(t.shown(), /下一題的題目/); assert.equal(t.run('given'), 'a');
 });

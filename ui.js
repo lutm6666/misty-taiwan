@@ -396,11 +396,12 @@ function expect(list, wait) {
   beat = setTimeout(watch, 300);
 }
 function watch() {
-  const log = $('#log');
-  if (Date.now() < due || !log.clientHeight || log.scrollHeight - log.scrollTop - log.clientHeight > 60 || $('dialog[open]')) { beat = setTimeout(watch, 300); return; }
+  const log = $('#log'), end = log.lastElementChild;   // 最後一段要整段露出來，才算讀到底
+  if (Date.now() < due || !log.clientHeight || end?.getBoundingClientRect().bottom > log.getBoundingClientRect().bottom + 2 || $('dialog[open]')) { beat = setTimeout(watch, 300); return; }
   play('paper'); give(); log.scrollTo({ top: log.scrollHeight, behavior: 'smooth' });
 }
 function unfold(write) {
+  if (more) return fold();   // 剛答對、便條正要收：先看後續
   if (reading() && ripe()) give();   // 玩家自己來看題，就不必再等
   const note = $('#note'), q = reading() ? null : game.current();
   if (write && isReport()) return toReport();
@@ -475,6 +476,7 @@ $('#entry').onsubmit = e => {
 function typing(e) { if (e.key === 'Enter' && (e.isComposing || e.keyCode === 229)) e.preventDefault(); }
 $('#text').onkeydown = typing;
 $('#hint').onclick = () => {
+  if (more) return fold();
   if (reading() && ripe()) give();
   if (isReport()) return toReport();
   fold();
