@@ -303,14 +303,14 @@
       if (q.then) { say(w, q.then.say); give(w, q.then); }
       for (const n of q.near || []) { say(`${w} 接近答案`, n.say); if (!q.by && n.match.some(k => judge(q, k) === 'right')) bad.push(`${w}：near 裡放了正確答案`); }
     }
-    for (const x of [...story.topics, ...story.questions]) for (const n of [...(x.needs || []), ...(x.proof || []), ...Object.keys(x.missing || {}), ...(x.hints || []).map(h => h.until).filter(Boolean)]) if (!ids.has(n)) bad.push(`${x.id}：需要的 ${n} 不存在`);
+    for (const x of [...story.topics, ...story.questions]) for (const n of [...(x.needs || []), ...(x.proof || []), ...(x.when || []), ...Object.keys(x.missing || {}), ...(x.hints || []).map(h => h.until).filter(Boolean)]) if (!ids.has(n)) bad.push(`${x.id}：需要的 ${n} 不存在`);
     // 從開場一路走到底，確認每一步都走得到
     const got = new Set(story.start.give || []); let end = false, moved = true;
     const take = (id, r) => { got.add(id); (r?.give || []).forEach(g => got.add(g)); if (r?.end) end = true; moved = true; };
     while (moved) {
       moved = false;
       for (const x of [...story.topics, ...story.questions]) {
-        if (got.has(x.id) || ![...(x.needs || []), ...(x.proof || [])].every(n => got.has(n)) || (x.by && !got.has(x.by))) continue;
+        if (got.has(x.id) || ![...(x.needs || []), ...(x.proof || []), ...(x.when || [])].every(n => got.has(n)) || (x.by && !got.has(x.by))) continue;
         take(x.id, x.keys ? x : x.then);
       }
     }

@@ -15,38 +15,58 @@ class Node {
   remove() { this.up.kids = this.up.kids.filter(k => k !== this); }
   get lastElementChild() { return this.kids.at(-1); }
   setAttribute(k, v) { this.attrs[k] = v; }
-  querySelector() { return null; } focus() {} scrollIntoView() {} show() { this.open = true; } showModal() { this.open = true; } close() { this.open = false; }
+  querySelector() { return null; } focus() {} scrollTo() {} scrollIntoView() {} show() { this.open = true; } showModal() { this.open = true; } close() { this.open = false; }
 }
 
-for (const type of ['text', 'report']) test('後續看完、按了「看完了」才出下一題：' + type, () => {
-  const nodes = new Map(), log = new Node(), saved = {};
+function table(type) {
+  const nodes = new Map(), log = Object.assign(new Node(), { clientHeight: 100, scrollHeight: 900, scrollTop: 0 }), saved = {}, jobs = [], clock = { now: 1000 };
   const get = k => {
-    if (k === '#log .onward') return log.kids.find(n => n.className === 'onward') ?? null;
-    if (k === '#log .me') return new Node();
+    if (k === 'dialog[open]') return clock.dialog ?? null;
     if (k === '#log') return log;
     if (!nodes.has(k)) nodes.set(k, new Node());
     return nodes.get(k);
   };
   const ctx = vm.createContext({
-    clearTimeout, setTimeout, window: {}, MistyPhoto: { close() {} }, MISTY: {}, asset: x => x,
+    setTimeout: (fn, ms) => jobs.push({ fn, at: clock.now + ms }), clearTimeout: id => { if (jobs[id - 1]) jobs[id - 1].fn = null; }, Date: { now: () => clock.now },
+    window: {}, MistyPhoto: { close() {} }, MISTY: {}, asset: x => x,
     localStorage: { getItem: k => saved[k] ?? null, setItem(k, v) { saved[k] = v; }, removeItem(k) { delete saved[k]; } },
     matchMedia: () => ({ matches: true, addEventListener() {} }),
     document: { body: new Node(), querySelector: get, querySelectorAll: () => [], createElement: () => new Node(), addEventListener() {} }
   });
   vm.runInContext(src, ctx, { filename: 'ui.js' });
-  vm.runInContext(`play = desk = () => {};
-    game = { story: { id: 's', questions: [{ id: 'a', ask: '第一題' }, { id: 'b', ask: '下一題的題目', type: '${type}' }] },
-             state: { docs: [], done: ['a'], end: false }, current() { return this.story.questions[1]; },
-             hint() { throw Error('還沒出題就給了提示'); } };
-    given = 'a'; ask(0);`, ctx);
-  const shown = () => [log, get('#list'), get('#todo'), get('#hint')].map(n => n.textContent + JSON.stringify(n.attrs)).join();
-  assert.ok(get('#log .onward')); assert.equal(get('#todo').new, false);
-  get('#hint').onclick();                     // 思考：不給提示，請玩家先看完
-  assert.match(get('#list').textContent, /手記還沒看完/); assert.doesNotMatch(shown(), /下一題的題目/); assert.equal(get('#hint').textContent, '思考');
-  vm.runInContext('fold()', ctx);
-  vm.runInContext("draw = () => ask(); game.visit = () => []; $('#text').value = '隨便問問'; $('#entry').onsubmit({ preventDefault() {} });", ctx);   // 沒按就先去查訪：題目照樣不露
-  assert.doesNotMatch(shown(), /下一題的題目/); assert.ok(get('#log .onward'));
-  get('#log .onward').onclick();              // 看完了
-  assert.equal(get('#log .onward'), null); assert.match(log.textContent, /下一題的題目/); assert.equal(get('#todo').new, true);
-  assert.equal(get('#hint').textContent, type === 'report' ? '謄清本' : '思考'); assert.equal(saved['misty2:s:asked'], '"b"');
+  vm.runInContext(`play = desk = tab = () => {};
+    game = { story: { id: 's', questions: [{ id: 'a', ask: '第一題' }, { id: 'b', ask: '下一題的題目', type: '${type}', proof: ['紙條'] }] },
+             state: { docs: [], done: ['a'], end: false }, current() { return this.story.questions[1]; }, hint: () => [] };
+    draw = list => { ask(); expect(list, 0); };
+    given = 'a';`, ctx);
+  const pass = ms => { for (const end = clock.now + ms; clock.now < end; clock.now += 100) for (const j of jobs) if (j.fn && j.at <= clock.now) { const f = j.fn; j.fn = null; f(); } };
+  return { log, get, saved, clock, pass, run: x => vm.runInContext(x, ctx), shown: () => [log, get('#list'), get('#todo'), get('#hint')].map(n => n.textContent + JSON.stringify(n.attrs)).join() };
+}
+for (const type of ['text', 'report']) test('線索查齊、手記讀到底，題目才自己出來：' + type, () => {
+  const t = table(type), hidden = why => { assert.doesNotMatch(t.shown(), /下一題的題目/, why); assert.equal(t.get('#todo').new, false, why); };
+  t.run("draw([{ text: '後續' }])"); t.log.scrollTop = 800; t.pass(20000); hidden('線索還沒查齊');
+  t.get('#todo').onclick(); assert.match(t.get('#list').textContent, /還沒有要回答的題/); hidden('點待解也不先露'); t.run('fold()');
+  t.get('#hint').onclick(); hidden('思考只給方向');
+  t.log.scrollTop = 0; t.run("game.state.docs.push('紙條'); draw([{ text: '長'.repeat(50) }])"); t.pass(20000); hidden('手記還沒捲到底');
+  t.clock.dialog = {}; t.log.scrollTop = 800; t.pass(5000); hidden('正在翻別的頁面');
+  t.clock.dialog = null; t.pass(700);
+  assert.match(t.log.textContent, /下一題的題目/); assert.equal(t.get('#todo').new, true); assert.equal(t.saved['misty2:s:asked'], '"b"');
+  assert.equal(t.get('#hint').textContent, type === 'report' ? '謄清本' : '思考');
+});
+test('一眼就看得完的後續也留時間讀，長的留久一點', () => {
+  const wait = n => { const t = table('text'); t.log.scrollTop = 800; t.run(`game.state.docs.push('紙條'); draw([{ text: '字'.repeat(${n}) }])`); let ms = 0; while (!/下一題/.test(t.log.textContent) && ms < 30000) { t.pass(100); ms += 100; } return ms; };
+  assert.ok(wait(5) >= 1200); assert.ok(wait(60) >= 4800); assert.ok(wait(500) <= 9500);
+});
+test('線索齊了，玩家自己點「待解」就不必等', () => {
+  const t = table('text'); t.run("game.state.docs.push('紙條'); draw([{ text: '字'.repeat(90) }])"); t.get('#todo').onclick();
+  assert.match(t.get('#list').textContent, /下一題的題目/);
+});
+test('答對後便條劃掉舊題，自己闔上，才把後續寫進手記', () => {
+  const t = table('text');
+  t.run(`given = 'b'; game.state.docs.push('紙條'); let drawn = 0; draw = () => { drawn++; };
+    game.answer = () => { game.state.done.push('b'); game.current = () => null; return [{ me: true, text: '對' }, { text: '後續' }]; }; unfold(true);`);
+  const find = (n, tag) => n.onsubmit ? n : n.kids?.map(k => k instanceof Node ? find(k, tag) : null).find(Boolean), form = find(t.get('#list'));
+  form.kids[0].value = '對'; form.onsubmit({ preventDefault() {} });
+  assert.equal(t.get('#note').open, true); assert.equal(t.run('drawn'), 0); t.pass(1000); assert.equal(t.get('#note').open, true);
+  t.pass(1200); assert.equal(t.get('#note').open, false); assert.equal(t.run('drawn'), 1); t.pass(5000); assert.equal(t.run('drawn'), 1);
 });
