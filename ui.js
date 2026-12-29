@@ -350,7 +350,7 @@ function noted() {
 }
 
 /* ---------- 待解便條：解過的劃掉，眼前這一題排在最下面，點了就能寫答案 ---------- */
-let asked = null, writing = null, looked = null, reply = null, struck = new Set(), held = [];   // asked 手記提過的題；writing 正在寫的題；looked 翻開看過的題；struck 已經劃掉的；held 闔上便條才寫進手記的內容
+let asked = null, writing = null, looked = null, reply = null, struck = new Set(), held = [], more = false;   // asked 手記提過的題；writing 正在寫的題；looked 翻開看過的題；struck 已經劃掉的；held 闔上便條才寫進手記的內容；more 這次翻開後答對過，手記有後續可看
 // 照解開的順序排；靠查訪解開的題認 by（一查到就結案時，引擎不會另記題號）
 const solved = () => { const at = q => { const i = game.state.done.indexOf(q.id); return i < 0 && q.by ? game.state.done.indexOf(q.by) : i; }; return game.story.questions.filter(q => at(q) >= 0).sort((a, b) => at(a) - at(b)).map(q => q.id); };
 function ask() {
@@ -390,7 +390,7 @@ function jot() {
     if (reply && !reply.right) { const r = el('p', 'reply'); r.setAttribute('role', 'status'); r.append(el('b', '', reply.said), reply.text); li.append(r); }
     rows.push(li);
   } else if (!game.state.end) rows.push(el('li', 'none', '眼下沒有要解的題，先去查訪。'));
-  if (reply?.right && held.length) { const li = el('li', 'after'), b = el('button', '', game.state.end ? '回手記，看結局 ›' : '回手記，看後續 ›'); b.onclick = fold; li.append(b); rows.push(li); }
+  if (more) { const li = el('li', 'after'), b = el('button', '', game.state.end ? '回手記，看結局 ›' : '回手記，看後續 ›'); b.onclick = fold; li.append(b); rows.push(li); }
   list.replaceChildren(...rows);
   list.scrollTop = list.scrollHeight;
 }
@@ -408,7 +408,7 @@ function sheet(q) {
     if (isReport() && !form) page = REPORT;
     if (!right && game.state.done.length > done) return fold();   // 寫的是別的去處，查到了新東西：直接回手記看
     reply = { right, said: v, text: out.filter(e => e.text && !e.me).map(e => e.who ? `「${e.text}」` : e.text).join('') };
-    if (right) { writing = null; looked = game.current()?.id ?? null; play('stamp', .35); }
+    if (right) { more = true; writing = null; looked = game.current()?.id ?? null; play('stamp', .35); }
     jot(); (right ? $('#list .after button') : $('#answer'))?.focus();
     ask0();
   };
@@ -417,11 +417,11 @@ function sheet(q) {
 const ask0 = () => $('#todo').classList.remove('new');
 // 闔上便條，再把剛才的作答和後續寫進手記；這樣敲門聲和新段落才不會在便條底下悄悄過去
 function fold() {
-  const out = held; held = []; reply = null; writing = null;
+  const out = held; held = []; more = false; reply = null; writing = null;
   if ($('#note').open) $('#note').close();
   if (out.length) { tab('talk'); draw(out); }
 }
-function drop() { held = []; if ($('#note').open) $('#note').close(); looked = null; }   // 離開這一案：手記存檔裡都有，不必再寫
+function drop() { held = []; more = false; if ($('#note').open) $('#note').close(); looked = null; }   // 離開這一案：手記存檔裡都有，不必再寫
 
 /* ---------- 查訪 ---------- */
 function tab(t) {

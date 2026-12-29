@@ -280,7 +280,7 @@ header .new{color:#ffe2a4;filter:brightness(1.35)}
 #list s{align-self:center;text-decoration:line-through 1.5px rgba(140,52,33,.62)}
 #list .just{color:#4a3826;animation:fade .5s .8s both}#list .just s{animation:strike .7s .15s both}
 @keyframes strike{from{text-decoration-color:transparent}}@keyframes fade{to{color:#7a664f}}
-#list .next{animation:in .5s .8s both}#list .after{border:0;animation:in .4s 1.2s both}
+#list .next{animation:in .5s .8s both}#list .after{border:0}#list .just~.after{animation:in .4s 1.2s both}
 #list .q{display:grid;grid-template-columns:auto 1fr;column-gap:.75rem;width:100%;padding:.8rem 0;text-align:left;font-size:1.14rem;font-weight:600;line-height:1.65}#list .q span{align-self:center}
 #list .q small{grid-column:2;font-size:.95rem;font-weight:400;color:#8d291a}
 #list .write{padding:0 0 .7rem}.write button:not([aria-label]){flex:none;padding:0 1.05em;color:#fff0da;letter-spacing:.1em;border:1px solid transparent;border-image:var(--plate);text-shadow:0 -1px 0 #120a05}
