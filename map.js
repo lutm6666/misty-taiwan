@@ -35,7 +35,7 @@ globalThis.MistyMap = (() => {
     out.append(g);
     const plate = (n, w, h, [x, y]) => out.append(svg('rect', { x: x - w / 2, y: y - h / 2, width: w, height: h, rx: 3, fill: '#ead9b2', opacity: .9 }), n);   // 門牌墊一塊素底，字才不會和斜線打架
     for (const l of m.lanes) if (l.name) { const [a, b] = l.pts; out.append(label(l.name, l.at || [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2], { down: l.turn ?? Math.abs(b[1] - a[1]) > Math.abs(b[0] - a[0]) })); }
-    for (const d of m.doors || []) if (d.no) { const [dx, dy] = DOOR[d.side], at = [d.at[0] + dx * 28, d.at[1] + dy * 24]; plate(label(d.no, at, { size: 24, fill: '#7d2716' }), 14 + 24 * d.no.length, 28, at); }
+    for (const d of m.doors || []) if (d.no) { const [dx, dy] = DOOR[d.side], at = [d.at[0] + dx * 40, d.at[1] + dy * 36]; plate(label(d.no, at, { size: 24, fill: '#7d2716' }), 14 + 24 * d.no.length, 28, at); }
     for (const k of m.marks || []) plate(label(k.text, k.at, { size: 24 }), 12 + 24 * k.text.length, 32, k.at);
     return out;
   }
