@@ -329,6 +329,13 @@ test('相片只跟劇本指定的那幾張對照，而且兩邊互相找得到',
   }
   assert.equal(globalThis.MISTY.chapter2.docs.doors.with, undefined);   // 試相三張自己換著看就好
 });
+test('後續叫人去看的東西，照著字面寫也查得到', () => {
+  const at = (id, steps, words, got) => { for (const w of words) { const g = E.create(globalThis.MISTY[id]); for (const s of steps) s[0] === '=' ? g.answer(s.slice(1)) : g.visit(s); g.visit(w); assert.ok(g.state.done.includes(got), `${id}：${w}`); } };
+  const one = ['布包', '=204', '洗衣店', '=撕口對得上'];
+  at('chapter1', one, ['蓑衣底下', '蓑衣'], 'door'); at('chapter1', one, ['窗外'], 'window');
+  at('chapter1', [...one, '窗外', '門後', '=打了三個結的那條', '=叩叩、停一下、叩'], ['店主', '她的章', '布包裡的針線袋'], 'owner');
+  at('chapter2', ['照相館', '=318那袋', '=臉盆', '吳家', '=月牙，左邊分岔', '裁相刀', '=不是鬼，是貼上去的'], ['背後的號碼', '相片背後的號碼', '票號', '取相簿'], 'book');
+});
 test('街圖和描圖紙：對得到彼此，座標在圖內，也有文字可以讀', () => {
   const inside = (size, pts, where) => pts.forEach(p => assert.ok(p.length === 2 && p.every(v => v >= 0 && v <= size), `${where}：${p}`));
   for (const s of Object.values(globalThis.MISTY)) for (const [id, d] of Object.entries(s.docs)) {
