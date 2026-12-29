@@ -134,6 +134,14 @@ function row(e) {
   p.append(e.who ? `「${e.text}」` : e.text.replace(/先切到「回答問題」(再寫)?/, '翻開「待解」便條寫上去'));
   return p;
 }
+// 結案整理：這一案弄清楚的事一問一答，還沒弄懂的另外列
+function recap({ known, open }) {
+  const n = el('section', 'recap'), list = el('dl'), left = el('ul');
+  for (const [q, a] of known) list.append(el('dt', '', q), el('dd', '', a));
+  left.append(...open.map(t => el('li', '', t)));
+  n.append(el('h3', '', '這一案，弄清楚的事'), list, el('h3', '', '還沒弄懂'), left);
+  return n;
+}
 function draw(list, animate = true) {
   const log = $('#log'), rows = list.map(row), at = i => Math.min(i * .4, 2.4);
   rows.forEach((n, i) => { if (animate) n.style.animationDelay = at(i) + 's'; else n.style.animation = 'none'; });
@@ -147,7 +155,7 @@ function draw(list, animate = true) {
   if (game.state.end && !log.querySelector('.end')) {
     const n = game.hintsUsed(), end = el('div', 'end');
     end.append(el('b', '', '結案'), n ? `這一案，我停下來想了 ${n} 次。` : '這一案，一路想到底。');
-    log.append(end);
+    log.append(end, recap(game.story.recap));
     if (animate) play('stamp', 1.95);
   }
   desk(); ask(); who();

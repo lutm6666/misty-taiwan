@@ -254,6 +254,11 @@ header .new{color:#ffe2a4;filter:brightness(1.35)}
 #log .knock{display:block;width:100%;height:6rem;font-size:2rem;letter-spacing:.22em}
 #log .echo{margin:0 -1.4rem 0 -2.2rem;padding:2rem 1.5rem;color:#c7d8da;background:radial-gradient(90% 80%,#12181b,#0a0c0d);font-family:var(--hand);font-size:1.45rem;text-align:center;letter-spacing:.1em;animation:haunt 3.4s both}
 #log .end{padding-top:2rem;text-align:center;font-family:var(--hand)}
+/* 結案整理：夾在手記最後的一張卡片 */
+#log .recap{margin:2.4rem 0 1rem;padding:1.5rem 1.7rem 1.4rem;line-height:1.75;border:1px solid transparent;border-image:url(img/ui/card.webp?v=8e8df080) 120 fill/3rem stretch;filter:drop-shadow(0 4px 5px rgba(60,30,0,.4))}
+#log .recap h3{margin:0 0 .5rem;font-size:1.12rem;letter-spacing:.1em;color:var(--red);border-bottom:3px double rgba(140,80,40,.55)}#log .recap *+h3{margin-top:1.3rem}
+#log .recap dl{margin:0}#log .recap dt{font-weight:600;color:#3a2410;margin-top:.7rem}#log .recap dd{margin:.1rem 0 0;color:#4a3826}
+#log .recap ul{margin:0;padding:0 0 0 1.2em}#log .recap li{margin:.25rem 0;color:#4a3826}#log .recap li::marker{content:"？ ";color:var(--red)}
 #log .end b{display:block;width:fit-content;margin:0 auto 2rem;font:2.1rem/4rem var(--serif);letter-spacing:.3em;padding:0 .2em 0 .5em;border:4px double;transform:rotate(-7deg);animation:slam .45s 1.9s cubic-bezier(.2,1.6,.4,1) both}
 
 /* 查訪：鑲銅邊的木匣，只有一格輸入欄 */
