@@ -357,7 +357,7 @@ let asked = null, writing = null, looked = null, reply = null, struck = new Set(
 const solved = () => { const at = q => { const i = game.state.done.indexOf(q.id); return i < 0 && q.by ? game.state.done.indexOf(q.by) : i; }; return game.story.questions.filter(q => at(q) >= 0).sort((a, b) => at(a) - at(b)).map(q => q.id); };
 function ask() {
   const q = game.current(), b = $('#todo');
-  $('#ask').hidden = game.state.end;
+  $('#ask').hidden = $('#hint').hidden = game.state.end;
   $('#hint').textContent = isReport() ? '謄清本' : '思考';
   b.textContent = q ? '待解' : '已解'; b.classList.toggle('new', Boolean(q) && looked !== q.id);
   b.setAttribute('aria-label', q ? `待解便條：${q.ask}` : '待解便條');

@@ -315,10 +315,11 @@ test('畫面程式沒有同名函式（後面的會默默蓋掉前面的，翻�
     assert.deepEqual(names.filter((n, i) => names.indexOf(n) !== i), [], f);
   }
 });
-test('底部只有輸入欄和思考；作答在待解便條，文字裡不再提舊按鈕', () => {
+test('底部只有輸入欄；待解和思考釘在右側，作答在待解便條，文字裡不再提舊按鈕', () => {
   const read = f => fs.readFileSync(path.join(__dirname, '..', f), 'utf8'), html = read('index.html');
   const bar = /<section id="ask">([\s\S]*?)<\/section>/.exec(html)[1];
-  assert.deepEqual([...bar.matchAll(/<(?:input|button)[^>]*?(?:id="(\w+)"|aria-label="([^"]+)")/g)].map(m => m[1] || m[2]), ['text', '去查', 'hint']);
+  assert.deepEqual([...bar.matchAll(/<(?:input|button)[^>]*?(?:id="(\w+)"|aria-label="([^"]+)")/g)].map(m => m[1] || m[2]), ['text', '去查']);
+  assert.match(html, /<div id="tags"><button id="todo"[^>]*>待解<\/button><button id="hint">思考<\/button><\/div>/);
   assert.match(bar, /placeholder="想查什麼？"/); assert.match(html, /id="todo"/); assert.match(html, /<dialog id="note"/);
   for (const f of ['engine.js', ...fs.readdirSync(dir).map(f => 'story/' + f)]) assert.doesNotMatch(read(f), /切到「/, f);
 });
