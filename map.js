@@ -75,13 +75,14 @@ globalThis.MistyMap = (() => {
       const place = () => { film.style.transform = `translate(${at.x / size * 100}%,${at.y / size * 100}%) rotate(${at.turn * 90}deg)`; };
       const settle = () => { if (((at.turn % 4) + 4) % 4 === 0 && Math.hypot(at.x, at.y) < NEAR) at.x = at.y = 0; place(); };
       let hold = null;   // 正在拖的那根手指；第二根手指碰到不算
-      const drag = e => { const k = size / base.offsetWidth, far = size * .8, keep = v => Math.min(far, Math.max(-far, v)); at.x = keep(hold.x + (e.clientX - hold.px) * k); at.y = keep(hold.y + (e.clientY - hold.py) * k); place(); };
+      const far = size * .8, keep = v => Math.min(far, Math.max(-far, v));   // 再怎麼拖、怎麼按方向鍵，都留一角在畫面裡
+      const drag = e => { if (!base.offsetWidth) return; const k = size / base.offsetWidth; at.x = keep(hold.x + (e.clientX - hold.px) * k); at.y = keep(hold.y + (e.clientY - hold.py) * k); place(); };
       const drop = e => { if (hold?.id !== e.pointerId) return; if (e.type === 'pointerup') drag(e); hold = null; film.classList.remove('held'); settle(); };
       film.onpointerdown = e => { if (hold) return; hold = { id: e.pointerId, px: e.clientX, py: e.clientY, x: at.x, y: at.y }; film.classList.add('held'); try { film.setPointerCapture(e.pointerId); } catch { /* 舊瀏覽器沒有也能拖 */ } };
       film.onpointermove = e => { if (hold?.id === e.pointerId) drag(e); };
-      film.onpointerup = film.onpointercancel = drop;
+      film.onpointerup = film.onpointercancel = film.onlostpointercapture = drop;
       film.tabIndex = 0; film.setAttribute('role', 'group'); film.setAttribute('aria-label', '描圖紙，用方向鍵移動');
-      film.onkeydown = e => { const d = { ArrowLeft: [-12, 0], ArrowRight: [12, 0], ArrowUp: [0, -12], ArrowDown: [0, 12] }[e.key]; if (!d) return; e.preventDefault(); at.x += d[0]; at.y += d[1]; settle(); };
+      film.onkeydown = e => { const d = { ArrowLeft: [-12, 0], ArrowRight: [12, 0], ArrowUp: [0, -12], ArrowDown: [0, 12] }[e.key]; if (!d) return; e.preventDefault(); at.x = keep(at.x + d[0]); at.y = keep(at.y + d[1]); settle(); };
       const lift = button('拿開描圖紙', () => { film.hidden = !film.hidden; lift.textContent = film.hidden ? '放回描圖紙' : '拿開描圖紙'; });
       place(); base.append(film);
       bar.append(button('轉個方向', () => { at.turn += 1; settle(); }), lift);
