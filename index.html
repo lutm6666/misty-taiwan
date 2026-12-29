@@ -5,8 +5,8 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,interactive-widget=resizes-content">
 <meta name="theme-color" content="#0d0f12">
 <title>霧中的臺灣</title>
-<link rel="stylesheet" href="fonts/fonts.css?v=68d00680">
-<link rel="stylesheet" href="style.css?v=746271fe">
+<link rel="stylesheet" href="fonts/fonts.css?v=ae5bc527">
+<link rel="stylesheet" href="style.css?v=29a135ae">
 </head>
 <body>
 <main id="cover">
@@ -27,19 +27,22 @@
     <div id="sheet"></div>
   </section>
   <div id="tray">
-    <p id="pager"><button aria-label="上一件">‹</button><span></span><button aria-label="下一件">›</button></p>
-    <div id="memo"><label for="notes">便條</label><textarea id="notes" placeholder="人名、日期、疑點……"></textarea></div>
+    <p id="pager"><button aria-label="上一件"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5 8 12l7 7"/></svg></button><span></span><button aria-label="下一件"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 5 7 7-7 7"/></svg></button></p>
     <div id="props" aria-hidden="true">
       <span class="cup"><svg class="steam" viewBox="0 0 60 40" fill="none" stroke="#e9e2d0" stroke-width="3" stroke-linecap="round"><path d="M22 38C14 26 30 20 22 4"/><path d="M40 36C32 24 48 16 40 0"/></svg><img src="img/cup.webp?v=19135adc" alt=""></span><img class="ink" src="img/ink.webp?v=9151b150" alt=""><img class="pad" src="img/pad.webp?v=a6a516cd" alt=""><img class="pen" src="img/pen.webp?v=d9fe3a1e" alt="">
     </div>
   </div>
   </div>
   <section id="log" aria-live="polite" aria-label="手記"></section>
+  <button id="todo" aria-haspopup="dialog">待解</button>
   <section id="ask">
-    <p id="question"><span></span><button id="hint">思考</button></p>
-    <div id="mode"><button data-mode="visit">查訪</button><button data-mode="answer">回答問題</button></div>
-    <form id="entry" autocomplete="off"><input id="text" aria-label="輸入" enterkeyhint="send" maxlength="40" autocapitalize="off" spellcheck="false"><button>寫下</button></form>
+    <form id="entry" class="write" autocomplete="off"><input id="text" aria-label="想查什麼？" placeholder="想查什麼？" enterkeyhint="send" maxlength="40" autocapitalize="off" spellcheck="false"><button aria-label="去查"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h15M13 5.5 19.5 12 13 18.5"/></svg></button></form>
+    <button id="hint">思考</button>
   </section>
+  <dialog id="note" tabindex="-1" aria-labelledby="noteName">
+    <h3><span id="noteName">待解便條</span><button id="noteClose">闔上</button></h3>
+    <ol id="list"></ol>
+  </dialog>
   <div id="shade" aria-hidden="true"></div>
 </div>
 
@@ -49,16 +52,16 @@
   <div id="files"><nav id="cast" aria-label="目錄"></nav><section id="file" aria-live="polite"></section></div>
 </dialog>
 
-<script>const V = {"foley.js":"322c5e21","rain.js":"f595cbdc","img/acheng.webp":"c79b27cc","img/ashun.webp":"43ed3e5a","img/atu.webp":"04ed5e60","img/chunsheng.webp":"2143280e","img/clerk.webp":"b7232fcb","img/clip.webp":"1e012382","img/cup.webp":"19135adc","img/fen.webp":"3fd3937c","img/ink.webp":"9151b150","img/key.webp":"79fb4440","img/lamp.webp":"a2c6c332","img/landlord.webp":"8d8589d6","img/lane.webp":"80aaaa03","img/lin0.webp":"105824e9","img/lin1.webp":"01c229be","img/luo.webp":"b5325995","img/pad.webp":"a6a516cd","img/pen.webp":"d9fe3a1e","img/qiulan.webp":"583a2568","img/shop.webp":"4589c526","img/soy.webp":"57d3cf83","img/street.webp":"30b2f03d","img/studio0.webp":"afb72791","img/studio1.webp":"75f93c02","img/studio2.webp":"64272554","img/thimble.webp":"d3d2c913","img/wei.webp":"916a2b27","img/wu1.webp":"0cf72ff5","img/yansheng.webp":"30de00db","img/zhou.webp":"308478a3"}, asset = f => V[f] ? `${f}?v=${V[f]}` : f;</script>
-<script src="engine.js?v=1d2ed518"></script>
-<script src="story/practice.js?v=9b020a1c"></script>
+<script>const V = {"foley.js":"322c5e21","rain.js":"f595cbdc","img/acheng.webp":"c79b27cc","img/ashun.webp":"43ed3e5a","img/atu.webp":"04ed5e60","img/chunsheng.webp":"2143280e","img/clerk.webp":"b7232fcb","img/clip.webp":"1e012382","img/clocks.webp":"820d3cb3","img/cup.webp":"19135adc","img/fen.webp":"3fd3937c","img/guest.webp":"89c516b5","img/ink.webp":"9151b150","img/ironing.webp":"1e0e8ce2","img/key.webp":"79fb4440","img/knock.webp":"f8a67f4b","img/lamp.webp":"a2c6c332","img/landlord.webp":"8d8589d6","img/lane.webp":"80aaaa03","img/laundry.webp":"68591e2e","img/lin0.webp":"105824e9","img/lin1.webp":"01c229be","img/lodging.webp":"44e53242","img/luo.webp":"b5325995","img/nightwatch.webp":"3947d181","img/outing.webp":"cef7fed8","img/pad.webp":"a6a516cd","img/pen.webp":"d9fe3a1e","img/qiulan.webp":"583a2568","img/receipt.webp":"184d6bd1","img/rentbook.webp":"805a8e70","img/return.webp":"d99bde17","img/scribe.webp":"454b2dea","img/sealprint.webp":"f0802b9a","img/shop.webp":"4589c526","img/soy.webp":"57d3cf83","img/street.webp":"30b2f03d","img/studio.webp":"5adbcbf7","img/studio0.webp":"afb72791","img/studio1.webp":"75f93c02","img/studio2.webp":"64272554","img/thimble.webp":"d3d2c913","img/three.webp":"1f6ad5cc","img/wei.webp":"916a2b27","img/wu1.webp":"0cf72ff5","img/wuhouse.webp":"8361383e","img/yansheng.webp":"30de00db","img/yongan.webp":"02c5d1f3","img/zhou.webp":"308478a3"}, asset = f => V[f] ? `${f}?v=${V[f]}` : f;</script>
+<script src="engine.js?v=d0305655"></script>
+<script src="story/practice.js?v=da337952"></script>
 <script src="story/chapter1.js?v=e8a1a65c"></script>
 <script src="story/chapter2.js?v=393bf308"></script>
 <script src="people.js?v=5de9e890"></script>
-<script src="lore.js?v=daf2e9a0"></script>
+<script src="lore.js?v=bf5bdafd"></script>
 <script src="art.js?v=84832841"></script>
 <script src="photo.js?v=879be800"></script>
 <script src="sound.js?v=c740bd12"></script>
-<script src="ui.js?v=798703f7"></script>
+<script src="ui.js?v=44c6d263"></script>
 </body>
 </html>

@@ -7,7 +7,7 @@
 /* 手指只能上下捲；例外是手機的證物頁籤（左右）和拿近看的相片（自由拖） */
 *{box-sizing:border-box;touch-action:pan-y}
 [hidden]{display:none!important}
-html{scrollbar-color:#6b4e2b transparent}#log,#desk,#bench,#memo textarea{scrollbar-width:thin}
+html{scrollbar-color:#6b4e2b transparent}#log,#desk,#bench{scrollbar-width:thin}
 html,body{margin:0;height:100%;overflow:hidden;overscroll-behavior:none;background:#0d0f12;color:var(--text)}
 html{font-size:18px}
 body{font:1rem/2rem var(--serif)}
@@ -52,14 +52,14 @@ header .view{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;o
 .drops{position:absolute;inset:-240px -20%;opacity:.5;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='240' stroke='%23c9d6da' stroke-width='1' stroke-linecap='round'%3E%3Cpath d='M20 10l-3 26M70 60l-4 34M118 20l-3 22M146 120l-4 30M40 150l-3 24M96 190l-4 32' opacity='.6'/%3E%3C/svg%3E");animation:fall .9s linear infinite}
 header button{position:relative;font-size:.92rem;padding:0 1.05em;min-height:40px;white-space:nowrap}
 /* 銅牌：所有小按鈕同一種 */
-header button,#question button,#pager,#people .bar>button,#kinds button,.tools button,.object>button{color:#ecca8a;background:none;border:1px solid transparent;border-image:var(--plate);text-shadow:0 -1px 0 #120a05,0 1px 1px rgba(255,220,160,.2)}
-header button:active,#question button:active,#kinds button:active{filter:brightness(1.3)}
+header button,#hint,#pager,#people .bar>button,#kinds button,.tools button,.object>button{color:#ecca8a;background:none;border:1px solid transparent;border-image:var(--plate);text-shadow:0 -1px 0 #120a05,0 1px 1px rgba(255,220,160,.2)}
+header button:active,#hint:active,#kinds button:active{filter:brightness(1.3)}
 header h2{position:relative;font-size:1.12rem;line-height:2.3rem;margin:0 auto;font-weight:400;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:#f1dfb6;letter-spacing:.1em;padding:.1rem 1.9rem;border:1px solid transparent;border-image:var(--panel);filter:drop-shadow(0 4px 5px rgba(0,0,0,.6))}
 header h2 small{color:#c3a873;margin-left:.9em;font-size:.86em}
 #lamp{position:absolute;z-index:6;pointer-events:none;top:env(safe-area-inset-top);left:calc(17% - 6rem);width:12rem;height:calc(var(--top) + 1rem);object-fit:cover;object-position:50% 100%;filter:drop-shadow(0 6px 10px rgba(255,205,120,.35))}
 #tabs{display:none}
 
-#bench{grid-area:bench;min-height:0;display:flex;flex-direction:column;gap:2.7rem;padding:1.1rem .5rem .9rem 1.3rem}
+#bench{grid-area:bench;min-height:0;display:flex;flex-direction:column;gap:.7rem;padding:1.1rem .5rem .9rem 1.3rem}
 /* 墨綠皮桌墊，四角包銅 */
 #desk{position:relative;flex:1;min-height:0;overflow:hidden auto;overscroll-behavior:contain;padding:.3rem 1rem 0;border:.75rem solid transparent;border-image:url(img/ui/mat.webp?v=59667353) 66 fill/2rem stretch;border-radius:8px;box-shadow:0 8px 16px rgba(0,0,0,.65)}
 #desk,#bench{scroll-padding-bottom:2rem}
@@ -77,20 +77,16 @@ header h2 small{color:#c3a873;margin-left:.9em;font-size:.86em}
 .folder::after{content:"卷宗";position:absolute;right:4rem;bottom:1.4rem;color:var(--red);border:3px double;padding:0 .5em;font-size:1.3rem;transform:rotate(-8deg);opacity:.75}
 .folder b{display:block;font-weight:400;font-size:1.4rem;line-height:2.4rem;border-bottom:1px solid rgba(90,55,20,.5)}
 .folder p{margin:.7rem 0 0;font-family:var(--hand);font-size:1.1rem}
-#pager{position:absolute;top:-2.45rem;left:50%;transform:translateX(-50%);z-index:3;margin:0;display:flex;align-items:center;gap:.3rem;padding:0 .4rem;line-height:1;filter:drop-shadow(0 3px 3px rgba(0,0,0,.6))}
-#pager button{width:54px;min-height:34px;font-size:1.5rem;line-height:1}
+#pager{flex:none;z-index:3;margin:0;display:flex;align-items:center;gap:.3rem;padding:0 .4rem;line-height:1;filter:drop-shadow(0 3px 3px rgba(0,0,0,.6))}
+#pager button{width:62px;min-height:38px;padding:0;display:grid;place-items:center;color:#ffdf9c}#pager svg{width:1.5rem;height:1.5rem;fill:none;stroke:currentColor;stroke-width:3;stroke-linecap:round;stroke-linejoin:round}
 
-#tray{position:relative;flex:none;display:flex;gap:1.2rem;height:clamp(6.6rem,20vh,10.5rem)}
+#tray{position:relative;flex:none;display:flex;align-items:center;justify-content:center;gap:2.4rem;height:clamp(5.2rem,13vh,7.4rem)}
 #props{flex:none;align-self:center;height:min(100%,7.4rem);display:flex;align-items:center;gap:.9rem;padding:0 .3rem}
 /* 桌子是正上方往下看，道具也是；燈在左上，影子落右下 */
 #props img{display:block;height:100%;filter:drop-shadow(3px 5px 4px rgba(0,0,0,.65))}
 #props .cup{position:relative;height:88%}#props .ink{height:50%;align-self:flex-start;margin-top:.5rem}#props .pad{height:42%;align-self:flex-end;margin-bottom:.4rem}#props .pen{height:50%}
 .steam{position:absolute;z-index:1;left:20%;top:8%;width:44%;filter:blur(1.5px)}
 .steam path{animation:steam 5s ease-in-out infinite;opacity:0}.steam path+path{animation-delay:1.8s}
-#memo{flex:1;min-width:0;display:flex;flex-direction:column;padding:.35rem 1rem .5rem;color:var(--ink);background:linear-gradient(rgba(255,220,180,.18),transparent .2rem,rgba(40,5,0,.4) .45rem,transparent 0),linear-gradient(#8d3423 .45rem,transparent 0),var(--leaf),#f6e9c0;background-blend-mode:normal,normal,multiply;box-shadow:0 7px 14px rgba(0,0,0,.5),2px 3px 0 #b39c62,4px 6px 0 #cdb87e;transform:rotate(-.6deg);padding-top:.7rem}
-#memo label{font-size:.85rem;line-height:1.5rem;color:#5d4520}
-#memo textarea{flex:1;display:block;width:100%;min-height:0;resize:none;border:0;font:1.1rem/1.8rem var(--hand);color:var(--pen);background:repeating-linear-gradient(transparent 0 calc(1.8rem - 1px),rgba(60,40,10,.25) 0 1.8rem) local;padding:0 .2rem}
-#memo textarea::placeholder{color:#6d5526}
 
 .paper{position:relative;color:var(--ink);min-height:15rem;padding:1.3rem 1.5rem 1.7rem;background:var(--leaf),var(--paper);box-shadow:inset 0 0 2.6rem rgba(120,75,25,.3);animation:lay .28s ease-out both}
 .paper h3{margin:0 0 .7rem;font-size:1.22rem;font-weight:400;letter-spacing:.08em;border-bottom:3px double rgba(90,55,20,.55);padding-bottom:.2rem}
@@ -157,20 +153,30 @@ header h2 small{color:#c3a873;margin-left:.9em;font-size:.86em}
 #people .bar>button{padding:0 1.3em}
 #kinds:not([hidden]){flex:none;display:flex;gap:.4rem;padding:.55rem 1rem 0}
 #kinds button{flex:0 1 6.4rem;min-height:40px;padding:0 .3em;letter-spacing:.12em}
-#kinds button[aria-pressed=true],.tools button[aria-pressed=true],#mode button[aria-pressed=true]{color:var(--ink);text-shadow:none;border-image:url(img/ui/label.webp?v=bb330fda) 22 36 fill/7px 11px stretch}
-#files{flex:1;min-height:0;display:grid;grid-template-columns:12.5rem minmax(0,1fr);gap:1rem;padding:.9rem 1rem 1rem}
+/* 選中的牌子：擦亮的黃銅，不和輸入欄的紙卡混在一起 */
+#kinds button[aria-pressed=true],.tools button[aria-pressed=true]{position:relative;isolation:isolate;color:#2a1605;font-weight:600;text-shadow:0 1px 0 rgba(255,240,200,.5)}
+#kinds button[aria-pressed=true]::before,.tools button[aria-pressed=true]::before{content:"";position:absolute;z-index:-1;inset:2px;background:linear-gradient(#f3cf82,#c8923c 55%,#a87228);box-shadow:inset 0 1px 0 rgba(255,245,210,.8),0 0 12px rgba(255,196,96,.55)}
+#files{flex:1;min-height:0;display:grid;grid-template-columns:13.5rem minmax(0,1fr);gap:1rem;padding:.9rem 1rem 1rem}
 #cast,#file{min-height:0;overflow:hidden auto;overscroll-behavior:contain;scrollbar-color:#a67c3b transparent;scrollbar-width:thin}
 #cast{display:flex;flex-direction:column;gap:.4rem;padding:.1rem .5rem .6rem .1rem}
 #cast h4{margin:.5rem 0 0;font-size:.86rem;line-height:1.7;font-weight:400;letter-spacing:.1em;color:#d9b978}
 #cast button{position:relative;flex:none;min-height:46px;padding:.3rem .7rem .3rem 1.1rem;text-align:center;line-height:1.35;font-size:1.04rem;letter-spacing:.08em;color:#1f1207;border:0;background:linear-gradient(rgba(60,35,10,.16),rgba(60,35,10,.16)),var(--kraft);box-shadow:0 3px 5px rgba(0,0,0,.55),inset 0 1px 0 rgba(255,235,190,.35)}
+#people[data-book=who] #cast button{display:flex;align-items:center;gap:.8rem;padding:.3rem .7rem;text-align:left}#cast .face{flex:none;width:2.9rem;height:3.3rem;object-fit:cover;object-position:50% 20%;border:2px solid #f0e4c6;background:rgba(70,45,20,.35);box-shadow:0 1px 3px rgba(40,20,0,.6)}
 #cast button::before{content:"";position:absolute;inset:0 auto 0 0;width:.4rem;background:rgba(70,45,20,.5)}
 #cast button[aria-current=true]{color:var(--ink);background:var(--leaf);box-shadow:0 0 0 2px #b98a3c,0 3px 9px #000}#cast button[aria-current=true]::before{background:#98331f}
 #cast .new::after{content:"新";position:absolute;right:-.2rem;top:-.2rem;font-size:.74rem;line-height:1.3rem;width:1.3rem;letter-spacing:0;text-align:center;color:#f8e5c8;background:#98331f}
-#file{color:var(--ink);background:var(--leaf);border:.5rem solid transparent;border-image:url(img/ui/card.webp?v=8e8df080) 10/.55rem stretch;box-shadow:inset 0 0 60px rgba(120,80,30,.2),0 5px 12px rgba(0,0,0,.6);padding:0 max(1.2rem,env(safe-area-inset-right)) 0 0}
-#file .none{margin:0;padding:30% 1rem 0;text-align:center;color:#8a7347}
-.person{padding:1.6rem .8rem 2rem 2rem}
-.person .top{display:flex;gap:1.8rem;align-items:flex-end;margin-bottom:1.3rem}.person .top>div{flex:1;min-width:0}
-.person .face{flex:none;width:11rem;height:13rem;object-fit:cover;object-position:50% 20%;border:6px solid #f4ecd5;box-shadow:0 3px 12px rgba(50,25,0,.55)}
+/* 整頁是一張印花箋，花邊跟著紙走；頁尾貼底，短的也不會空半張 */
+#file .none{margin:0;padding:30% 1rem 0;text-align:center;color:#c9b287}
+.person{display:grid;grid-template:auto 1fr auto/14rem minmax(0,1fr);column-gap:2.4rem;min-height:100%;padding:2.2rem 2.6rem 1.3rem;color:var(--ink);border:1px solid transparent;border-image:url(img/ui/card.webp?v=8e8df080) 120 fill/4rem stretch}
+.person .top{grid-row:1/3}
+.person .top>div{margin-top:1rem}
+.person .text{grid-area:1/2/3/3}.person .foot{grid-column:1/-1}
+.person.lore{grid-template-columns:minmax(0,1fr)}.person.lore>*{grid-area:auto/1}
+.person.lore.pic{grid-template:auto 1fr auto/minmax(0,1.05fr) minmax(0,1fr)}.lore.pic h3,.lore.pic .foot{grid-column:1/-1}.lore.pic figure{grid-area:2/1}.lore.pic .text{grid-area:2/2}
+.foot{display:flex;justify-content:space-between;gap:1rem;margin-top:1.2rem;border-top:1px solid rgba(152,51,31,.35)}
+.foot button{padding:.2rem .3rem;font-size:1rem;letter-spacing:.06em;color:#7d2716}.foot .next{margin-left:auto}
+.foot .back::before{content:"‹";margin-right:.5em}.foot .next::after{content:"›";margin-left:.5em}
+.person .face{display:block;width:100%;height:15rem;object-fit:cover;object-position:50% 20%;border:6px solid #f4ecd5;box-shadow:0 3px 12px rgba(50,25,0,.55)}
 .person span.face{display:grid;place-items:center;color:#6d5529;background:var(--kraft);font-size:.95rem}
 .person h3{margin:0 0 .7rem;font-size:2.1rem;font-weight:400;line-height:1.3;letter-spacing:.14em}
 .person.lore h3{font-size:1.7rem;text-align:center;padding-bottom:.4rem;border-bottom:3px double rgba(90,55,20,.5);margin-bottom:1.1rem}
@@ -179,15 +185,17 @@ header h2 small{color:#c3a873;margin-left:.9em;font-size:.86em}
 .person dt{padding-right:1.4em;letter-spacing:.1em;color:var(--red)}
 .person dd.blank{color:#9a8558}
 .person s{display:block;color:#8d7a55;text-decoration-color:var(--red)}
-.person p{margin:0 0 .75rem;font-size:1.1rem;line-height:1.9;text-wrap:pretty}
+.person p{margin:0 0 .75rem;font-size:1.12rem;line-height:1.95}
 .person h4{margin:1.1rem 0 .2rem;font-size:1.06rem;font-weight:400;letter-spacing:.1em;color:var(--red)}.person h4::before{content:"";display:inline-block;width:.62em;height:.62em;margin-right:.55em;background:var(--red)}
-.person.memo p{margin-bottom:.15rem}
+#cast i.face{display:grid;place-items:center;font-style:normal;font-size:1.3rem;color:rgba(255,236,200,.75)}#cast i.face::after{content:"？"}
+.person.memo h4:first-child{margin-top:0}
+.person.memo p{position:relative;margin-bottom:.3rem;padding-left:1.1em}.person.memo p::before{content:"";position:absolute;left:.25em;top:.88em;width:.32em;height:.32em;border-radius:50%;background:rgba(90,55,20,.6)}
 .person .cut{margin:.5rem 0;text-align:center;letter-spacing:.5em;color:#8a7347}
 .person mark{color:#8d2a17;background:none}
 .person .link{display:inline;min-height:0;padding:0;font:inherit;letter-spacing:inherit;line-height:inherit;color:#1f5a56;background:none;border:0;box-shadow:inset 0 -1px rgba(31,90,86,.5)}
 .person .fresh::after{content:"新";margin-left:.5em;padding:0 .3em;font:.74rem/1.5 var(--serif);color:#f8e5c8;background:#98331f}
-.person figure{margin:0 0 1.1rem;text-align:center}.plate{display:block;margin:auto;max-width:100%;max-height:min(17rem,32vh);border:6px solid #f4ecd5;box-shadow:0 3px 12px rgba(50,25,0,.5)}.person figcaption{margin-top:.45rem;font-size:.88rem;color:#7a5a2e}
-#log .filed{display:block;width:100%;margin:1rem 0 0;padding:0;min-height:44px;text-align:left;line-height:1.6;font-size:.94rem;color:#5f431c;border-top:1px dashed rgba(122,90,46,.6)}
+.person figure{margin:0 0 1.1rem;text-align:center}.lore.pic .plate{width:100%}.plate{display:block;margin:auto;max-width:100%;max-height:min(17rem,32vh);border:6px solid #f4ecd5;box-shadow:0 3px 12px rgba(50,25,0,.5)}.person figcaption{margin-top:.45rem;font-size:.88rem;color:#7a5a2e}
+#log .filed{display:block;width:100%;margin:1rem 0 0;padding:calc(.5rem - 1px) 0 .5rem;min-height:3rem;text-align:left;line-height:2rem;font-size:.94rem;color:#5f431c;border-top:1px dashed rgba(122,90,46,.6)}
 #log .filed small{margin-left:.7em;color:var(--red)}
 #log .face{cursor:pointer}
 #album{position:relative;z-index:1;letter-spacing:.2em;min-height:52px;padding:0 1.4em 0 2.3em;color:var(--ink);background:var(--leaf) padding-box;background-clip:padding-box;border:.3rem solid transparent;border-left-width:.9rem;border-image:url(img/ui/book.webp?v=a8317a90) 14 12 14 40/.42rem .36rem .42rem 1.2rem stretch;filter:drop-shadow(0 6px 6px rgba(0,0,0,.65))}
@@ -208,7 +216,7 @@ header .new{color:#ffe2a4;filter:brightness(1.35)}
 #report button{color:var(--red);border:2px solid;font-size:1.15rem}
 
 /* ---- 手記：線裝簿，外頭是藍布封皮 ---- */
-#log{grid-area:talk;overflow:hidden auto;overscroll-behavior:contain;margin:1.1rem 1.3rem .5rem .8rem;padding:1.4rem 1.4rem 2rem 2.2rem;color:var(--ink);border:.75rem solid transparent;border-width:.75rem .6rem .75rem 2rem;border-image:url(img/ui/book.webp?v=a8317a90) 14 12 14 40/.8rem .7rem .8rem 2.3rem stretch;
+#log{grid-area:talk;overflow:hidden auto;overscroll-behavior:contain;margin:1.1rem 2.5rem .5rem .8rem;padding:1.4rem 1.4rem 2rem 2.2rem;color:var(--ink);border:.75rem solid transparent;border-width:.75rem .6rem .75rem 2rem;border-image:url(img/ui/book.webp?v=a8317a90) 14 12 14 40/.8rem .7rem .8rem 2.3rem stretch;
  background:linear-gradient(90deg,transparent 1.4rem,rgba(152,51,31,.4) 1.4rem calc(1.4rem + 1px),transparent 0) local,repeating-linear-gradient(transparent 0 calc(2rem - 1px),var(--rule) 0 2rem) local,linear-gradient(90deg,rgba(60,32,8,.42),transparent 1.4rem),var(--leaf);background-clip:padding-box;
  border-radius:8px;box-shadow:0 9px 18px rgba(0,0,0,.65);scrollbar-color:#8a6c3d transparent}
 #log>*{margin:0;animation:in .5s both}
@@ -237,24 +245,46 @@ header .new{color:#ffe2a4;filter:brightness(1.35)}
 #log .end{padding-top:2rem;text-align:center;font-family:var(--hand)}
 #log .end b{display:block;width:fit-content;margin:0 auto 2rem;font:2.1rem/4rem var(--serif);letter-spacing:.3em;padding:0 .2em 0 .5em;border:4px double;transform:rotate(-7deg);animation:slam .45s 1.9s cubic-bezier(.2,1.6,.4,1) both}
 
-/* 提問：鑲銅邊的木匣 */
-#ask{grid-area:ask;margin:.5rem 1.3rem .9rem .8rem;padding:.7rem 1rem .9rem;position:relative;z-index:5;display:flex;flex-wrap:wrap;gap:.6rem;border:1px solid transparent;border-image:var(--panel);border-radius:6px;box-shadow:0 8px 16px rgba(0,0,0,.65)}
-#question{flex:1 0 100%;margin:0;display:flex;gap:.8rem;align-items:center;font-size:1.08rem;line-height:1.6;color:#f8e9c6}
-#question::before{content:"問";flex:none;width:2.1rem;line-height:2.1rem;text-align:center;color:#f8e5c8;background:linear-gradient(#ad3d26,#7d2716);box-shadow:inset 0 0 0 2px #7d2716,inset 0 0 0 3px rgba(255,230,200,.6);transform:rotate(-3deg)}
-#question span{flex:1}
-[data-ask=visit] #question{font-size:.95rem;color:#b7a37a}
-[data-ask=visit] #question::before{content:"待解";width:auto;padding:0 .5em;font-size:.82rem;line-height:1.6rem;color:#c9b287;background:none;box-shadow:none;border:1px solid rgba(201,178,135,.5);transform:none}
-[data-ask=visit] #entry button::before{background:linear-gradient(#94692c,#5e3f17)}
-#question button{flex:none;font-size:.92rem;padding:0 1.1em}
-#mode{display:flex;flex:none;gap:.25rem}
-#mode button{flex:1;padding:0 1.05rem;color:#d8b97e;border:1px solid transparent;border-image:var(--plate);letter-spacing:.08em;white-space:nowrap}
-#entry{display:flex;flex:1;min-width:0;gap:.6rem}
-#entry input{flex:1;min-width:0;border:1px solid transparent;border-radius:0;background:none;border-image:url(img/ui/label.webp?v=bb330fda) 22 36 fill/8px 14px stretch;color:var(--pen);font:1.25rem var(--hand);padding:.45rem 1.4rem;min-height:52px}
-#entry input::placeholder{color:#806c42}
-#entry button{position:relative;isolation:isolate;flex:none;color:#ffeed6;padding:0 1.4rem;letter-spacing:.12em;border:1px solid transparent;border-image:var(--panel);border-image-width:12px;text-shadow:0 -1px 1px #2a0a04;transition:transform .1s}
-/* 印鈕：同一塊木頭，染上朱漆或銅黃 */
-#entry button::before{content:"";position:absolute;z-index:-1;inset:4px;background:linear-gradient(#a8321c,#7d1f10);opacity:.8;box-shadow:inset 0 1px 0 rgba(255,200,170,.35),inset 0 0 10px rgba(40,5,0,.6)}
-#entry button:active{transform:translateY(2px) scale(.97)}
+/* 查訪：鑲銅邊的木匣，只有一格輸入欄和「思考」 */
+#ask{grid-area:ask;margin:.5rem 1.3rem .9rem .8rem;padding:.8rem 1rem .9rem;position:relative;z-index:5;display:flex;align-items:center;gap:.7rem;border:1px solid transparent;border-image:var(--panel);border-radius:6px;box-shadow:0 8px 16px rgba(0,0,0,.65)}
+#hint{flex:none;min-height:50px;padding:0 1.3em;letter-spacing:.08em}
+.write{position:relative;display:flex;flex:1;min-width:0;gap:.5rem}
+.write input{flex:1;min-width:0;border:1px solid transparent;border-radius:0;background:none;border-image:url(img/ui/label.webp?v=bb330fda) 22 36 fill/8px 14px stretch;color:var(--pen);font:1.25rem var(--hand);padding:.45rem 1.4rem;min-height:52px}
+.write input::placeholder{color:#806c42;opacity:1}
+/* 送出的箭頭收在格子裡，寫了字才出現 */
+#entry input{padding-right:3.6rem}
+#entry button{position:absolute;right:12px;top:0;bottom:0;width:46px;padding:0;display:grid;place-items:center}
+#entry button svg{width:2rem;height:2rem;padding:.42rem;border-radius:50%;fill:none;stroke:#fff0da;stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round;background:radial-gradient(circle at 40% 30%,#c4452b,#8b2511);box-shadow:0 2px 4px rgba(50,20,0,.5),inset 0 0 0 1.5px rgba(255,215,180,.35)}
+#entry button:active svg{transform:scale(.92)}
+#entry input:placeholder-shown+button{display:none}
+
+/* 待解便條：釘在手記旁的紙籤，翻開是一疊夾好的紙 */
+#todo{grid-area:talk;place-self:start end;z-index:4;margin:2.6rem .35rem 0 0;width:2.75rem;height:7.4rem;padding:1.5rem .35rem 0 0;writing-mode:vertical-rl;text-align:center;letter-spacing:.3em;font-size:1.12rem;font-weight:600;line-height:1;color:#8c2413;background:url(img/ui/tab.webp?v=86647f68) 50%/100% 100%;filter:drop-shadow(-2px 4px 3px rgba(20,8,0,.6));transform-origin:50% 8%;transition:transform .15s;display:flex;align-items:center;justify-content:center}
+#todo.new{animation:sway 1.1s .6s 2 both}#todo.new::after{content:"新";position:absolute;left:-.5rem;bottom:-.3rem;writing-mode:horizontal-tb;letter-spacing:0;width:1.5rem;font-size:.82rem;line-height:1.5rem;border-radius:50%;color:#fbe9cf;background:radial-gradient(circle at 40% 30%,#c4452b,#8b2511);box-shadow:0 2px 4px rgba(40,10,0,.6)}
+@keyframes sway{0%,100%{transform:none}25%{transform:rotate(5deg)}60%{transform:rotate(-4deg)}}
+@media (hover:hover){#todo:hover{transform:translateX(-3px)}}
+#note{--w:min(27rem,94vw);position:fixed;inset:0 1.2rem 0 auto;margin:auto 0;width:var(--w);max-width:none;height:fit-content;max-height:calc(var(--h,100dvh) - 1rem);padding:0;color:#302318;background:none;border:solid transparent;border-width:calc(var(--w)*.166) calc(var(--w)*.075) calc(var(--w)*.09) calc(var(--w)*.145);border-image:url(img/ui/note.webp?v=afd8b830) 103 47 100 90 fill/calc(var(--w)*.166) calc(var(--w)*.0758) calc(var(--w)*.161) calc(var(--w)*.145) stretch;filter:drop-shadow(0 12px 16px rgba(0,0,0,.65));flex-direction:column;z-index:20;outline:none;overflow:visible}
+#note[open]{display:flex;animation:unfold .22s both}
+@keyframes unfold{from{opacity:0;transform:translateY(-10px) rotate(-1.2deg)}}
+#note::backdrop{background:rgba(8,4,2,.68)}
+#note h3{flex:none;display:flex;align-items:center;justify-content:space-between;margin:0;font-size:1.3rem;font-weight:400;letter-spacing:.16em;border-bottom:3px double #986749}
+#noteClose{color:#7c2a17;padding:0 .4rem;letter-spacing:.1em;font-size:1rem}
+#list{flex:1;min-height:0;overflow:hidden auto;overscroll-behavior:contain;margin:0;padding:0;list-style:none;scrollbar-width:thin}
+#list li{position:relative;line-height:1.65;border-bottom:1px solid rgba(165,126,85,.7)}#list li:last-child{border:0}
+#list i{flex:none;align-self:flex-start;writing-mode:vertical-rl;font-style:normal;font-size:.86rem;line-height:1.35rem;letter-spacing:.12em;padding:.25rem 0;margin:.15rem 0;color:#fbe9cf;background:linear-gradient(#ad3d26,#7d2716);transform:rotate(-3deg)}
+#list .done{display:flex;gap:.75rem;padding:.5rem 0;color:#7a664f;font-size:1rem}#list .done i{color:#7d6750;background:none;box-shadow:inset 0 0 0 1px #a78c68;transform:none}
+#list s{align-self:center;text-decoration:line-through 1.5px rgba(140,52,33,.62)}
+#list .just{color:#4a3826;animation:fade .5s .8s both}#list .just s{animation:strike .7s .15s both}
+@keyframes strike{from{text-decoration-color:transparent}}@keyframes fade{to{color:#7a664f}}
+#list .next{animation:in .5s .8s both}#list .after{border:0}#list .just~.after{animation:in .4s 1.2s both}
+#list .q{display:grid;grid-template-columns:auto 1fr;column-gap:.75rem;width:100%;padding:.8rem 0;text-align:left;font-size:1.14rem;font-weight:600;line-height:1.65}#list .q span{align-self:center}
+#list .q small{grid-column:2;font-size:.95rem;font-weight:400;color:#8d291a}
+#list .write{padding:0 0 .7rem}.write button:not([aria-label]){flex:none;padding:0 1.05em;color:#fff0da;letter-spacing:.1em;border:1px solid transparent;border-image:var(--plate);text-shadow:0 -1px 0 #120a05}
+#list .write input{min-height:50px;padding:.4rem 1.1rem}
+#list .reply{margin:0;padding:0 0 .8rem;color:#4b3825}#list .reply b{display:block;font:1.15rem/1.6 var(--hand);color:var(--pen)}
+#list .after button{width:100%;margin:.5rem 0;color:#fff0da;letter-spacing:.08em;border:1px solid transparent;border-image:var(--plate)}
+#list .none{padding:.9rem 0}
+#log .asked b{display:inline-block;margin-right:.7em;padding:0 .4em;font-size:.86rem;line-height:1.45rem;color:#fbe9cf;background:linear-gradient(#ad3d26,#7d2716);letter-spacing:.1em}#log .asked{font-size:1.04rem;font-weight:600;color:#3a2410}#log .asked small{font-weight:400;white-space:nowrap}
 #game.thud #log,#game.thud #desk{animation:thud .16s}
 #game.thud #shade{animation:dim .5s}
 
@@ -278,13 +308,12 @@ header .new{color:#ffe2a4;filter:brightness(1.35)}
  header button{padding:0 .5em;font-size:.85rem}
  header h2{font-size:.95rem;padding:.05rem 1.3rem;letter-spacing:.04em;border-image-width:.9rem}
  #bench,#log{grid-area:main}
- #bench{display:block;overflow:hidden auto;overscroll-behavior:contain;padding:.6rem .7rem 1.2rem}
+ #bench{display:block;overflow:hidden auto;overscroll-behavior:contain;padding:.6rem 2.35rem 1.2rem .4rem}
  #desk{overflow:visible;padding:.2rem .3rem 0}
- #tray{height:auto;flex-direction:column;align-items:center;margin-top:4rem}#pager{top:-3.4rem}#pager button{min-height:42px}
- #memo{width:100%;flex:none}#memo textarea{height:7.2rem;flex:none}
+ #tray{height:auto;flex-direction:column;gap:1rem;margin-top:.9rem}#pager button{width:74px;min-height:46px}#pager span{white-space:nowrap}
  #props{height:5.2rem}
- #log{margin:0;border:0;border-radius:0;box-shadow:none;padding:1rem 1.1rem 2rem 1.9rem;background:linear-gradient(90deg,transparent 1.2rem,rgba(152,51,31,.4) 1.2rem calc(1.2rem + 1px),transparent 0) local,repeating-linear-gradient(transparent 0 calc(2rem - 1px),var(--rule) 0 2rem) 0 1rem local,linear-gradient(90deg,rgba(60,32,8,.4),transparent 1rem),var(--leaf)}
- #log .echo{margin:0 -1.1rem 0 -1.9rem}
+ #log{margin:0;border:0;border-radius:0;box-shadow:none;padding:1rem 2.7rem 2rem 1.9rem;background:linear-gradient(90deg,transparent 1.2rem,rgba(152,51,31,.4) 1.2rem calc(1.2rem + 1px),transparent 0) local,repeating-linear-gradient(transparent 0 calc(2rem - 1px),var(--rule) 0 2rem) 0 1rem local,linear-gradient(90deg,rgba(60,32,8,.4),transparent 1rem),var(--leaf)}
+ #log .echo{margin:0 -2.7rem 0 -1.9rem}
  #log .say{padding-left:4rem}
  #log .knock{font-size:1.6rem;letter-spacing:.08em}
  #album{position:absolute;top:max(.8rem,env(safe-area-inset-top));right:.9rem;padding:0 .8em 0 1em;letter-spacing:.08em}
@@ -293,11 +322,6 @@ header .new{color:#ffe2a4;filter:brightness(1.35)}
  #people{width:100%;height:100%;margin:0;border:0;border-image:none}#people .bar{padding-top:max(.6rem,env(safe-area-inset-top))}
  #people .bar{gap:.5rem;padding-left:.7rem;padding-right:.7rem}#people #books button{padding:0 .6em;letter-spacing:.1em;font-size:1.04rem}#people .bar>button{padding:0 .8em}
  #kinds:not([hidden]){gap:.25rem;padding:.45rem .5rem 0}#kinds button{flex:1;letter-spacing:0;font-size:.92rem}
- #files{grid-template-columns:5.7rem minmax(0,1fr);gap:.45rem;padding:.5rem .5rem max(.5rem,env(safe-area-inset-bottom))}
- #cast{padding-right:.25rem}#cast button{padding:.3rem .2rem .3rem .5rem;font-size:.98rem;letter-spacing:0;word-break:keep-all;overflow-wrap:anywhere;text-wrap:balance}#cast .new::after{right:-.25rem;top:-.3rem;width:1rem;font-size:.62rem;line-height:1rem}#cast button::before{width:.25rem}
- #file{padding:0}
- .person{padding:1rem .9rem 1.6rem}.person .top{display:block;margin-bottom:.9rem}.person .face{display:block;width:8.8rem;height:10rem;margin:0 auto .6rem;border-width:4px}.person span.face{display:grid}
- .person h3{font-size:1.65rem;letter-spacing:.08em;margin-bottom:.4rem}.person.lore h3{font-size:1.4rem}.person dl{font-size:1rem}.person p{font-size:1.02rem;line-height:1.85}
  #tabs{grid-area:tabs;display:flex;gap:.4rem;padding:.5rem .8rem 0}
  #tabs button{flex:1;color:#1a0d04;background:linear-gradient(rgba(60,35,10,.22),rgba(60,35,10,.12)),var(--kraft);letter-spacing:.1em;clip-path:polygon(0 100%,.6rem 0,calc(100% - .6rem) 0,100% 100%)}
  #tabs button[aria-pressed=true]{color:var(--ink);background:var(--leaf)}
@@ -305,25 +329,42 @@ header .new{color:#ffe2a4;filter:brightness(1.35)}
  #game[data-tab=talk] #bench,#game[data-tab=desk] #log{display:none}
  #index,#index *{touch-action:pan-x pan-y}
  #index{flex-wrap:nowrap;overflow-x:auto;overscroll-behavior-x:contain;scrollbar-width:none;padding:.2rem 2rem 0 .2rem;mask-image:linear-gradient(90deg,#000 calc(100% - 2.2rem),transparent)}
- #sheet:not(:empty)::before{inset:2.05rem 0 1.7rem}
+ #sheet:not(:empty)::before{inset:2.05rem .15rem 1.7rem;transform:rotate(1deg)}
  .paper{padding:1rem 1.1rem 1.4rem}.ledger{padding-left:2.7rem}.ledger::before{left:1rem}
- #ask{margin:0;padding:.75rem .9rem .85rem;gap:.5rem;border-radius:0;box-shadow:0 -4px 12px rgba(0,0,0,.5)}
- #question{font-size:1rem;line-height:1.5;gap:.6rem}
- #mode,#entry{flex:1 0 100%}
+ #ask{margin:0;padding:.7rem .9rem .8rem;gap:.5rem;border-radius:0;box-shadow:0 -4px 12px rgba(0,0,0,.5)}
+ #todo{grid-area:main;margin:1rem -.2rem 0 0;width:2.45rem;height:6.6rem;font-size:1.02rem}#todo.new::after{left:.1rem;bottom:-.7rem}
+ #note{inset:0;margin:max(.6rem,env(safe-area-inset-top)) auto auto}
 }
+/* 直拿：冊子的名單在上、內容在下（橫放高度不夠，維持左右） */
+@media (max-width:860px) and (orientation:portrait){
+ #files{display:flex;flex-direction:column;gap:.5rem;padding:.5rem .5rem max(.5rem,env(safe-area-inset-bottom))}
+ #file{flex:1}
+ /* 名單改成上方一條，左右滑；內文就能用滿整個寬度 */
+ #cast,#cast *{touch-action:pan-x pan-y}
+ #cast{flex:none;flex-direction:row;align-items:stretch;overflow:auto hidden;overscroll-behavior-x:contain;scrollbar-width:none;gap:.4rem;padding:.3rem 1.8rem .35rem .1rem;mask-image:linear-gradient(90deg,#000 calc(100% - 1.8rem),transparent)}
+ #cast h4{flex:none;margin:0 .1rem 0 .3rem;writing-mode:vertical-rl;text-align:center;line-height:1.3;font-size:.84rem;letter-spacing:.06em}
+ #cast button{display:grid;place-items:center;min-width:4.4rem;min-height:44px;padding:.3rem 1.05rem;font-size:.98rem;letter-spacing:.02em;white-space:nowrap}#cast button::before{inset:auto 0 0;width:auto;height:.2rem}
+ #people[data-book=who] #cast button{display:grid;justify-items:center;gap:.2rem;min-width:4.7rem;padding:.35rem .45rem .4rem;font-size:.86rem;line-height:1.3;text-align:center}
+ #cast .new::after{right:-.15rem;top:-.25rem;width:1.05rem;font-size:.64rem;line-height:1.05rem}
+ .person,.person.lore,.person.lore.pic{display:flex;flex-direction:column;padding:1.5rem 1.35rem .7rem;border-image-width:3.2rem}
+ .person .text{flex:1}
+ .person .top{display:grid;grid-template-columns:7.4rem minmax(0,1fr);gap:1.1rem;align-items:center;margin-bottom:1rem}.person .top>div{margin:0}.person .face{height:9rem;border-width:4px}
+ .person h3{font-size:1.6rem;letter-spacing:.08em;margin-bottom:.4rem}.person.lore h3{font-size:1.4rem}.person dl{font-size:1rem}.person p{font-size:1.08rem;line-height:1.95}
+}
+@media (max-width:860px) and (orientation:landscape){#cast .new::after{right:-.25rem;top:-.35rem;width:.95rem;font-size:.6rem;line-height:.95rem}#files{grid-template-columns:10rem minmax(0,1fr);gap:.7rem}#cast button{letter-spacing:.02em}#people[data-book=who] #cast button{gap:.5rem;padding:.2rem .5rem .2rem .7rem}#cast .face{width:2.1rem;height:2.4rem}.person{grid-template-columns:8.4rem minmax(0,1fr);column-gap:1.3rem;padding:1.2rem 1.5rem .8rem;border-image-width:3rem}.person .face{height:8.6rem;border-width:4px}.person h3,.person.lore h3{font-size:1.35rem;margin-bottom:.5rem}.person dl{font-size:.92rem}.person dt{padding-right:.7em}.person p{font-size:1.02rem;line-height:1.8}}
 /* 手機窄：字縮一級、簿子的邊收窄，表格一格才放得進一行 */
 @media (max-width:560px){html{font-size:16px}
  header{gap:.35rem}header button{padding:0 .4em}header h2{font-size:.88rem;padding:.05rem 1rem;letter-spacing:0;border-image-width:.8rem}
- .paper{padding:.9rem .9rem 1.3rem}.ledger{padding-left:2rem}.ledger::before{left:.75rem}
+ .paper{padding:.9rem .9rem 1.3rem}#report{padding:2rem 1.7rem 1.6rem}#report dt,#report dd{padding:.35rem .3rem}.ledger{padding-left:2rem}.ledger::before{left:.75rem}
  .paper td{padding:.05rem .4rem}.ledger td{font-size:1.06rem}.paper .hand,.paper .late{font-size:1.06rem}
  .paper p{text-wrap:balance;text-wrap:pretty}
- #question,[data-ask=visit] #question{font-size:.95rem;gap:.45rem}
- #question button{padding:0 .75em;font-size:.88rem}[data-ask=visit] #question::before{padding:0 .3em}
+ #hint{padding:0 1em}
 }
 @media (max-height:640px){#cover{grid-template-rows:minmax(12rem,1fr) auto;padding-top:1rem;gap:1.2rem}h1{font-size:2.15rem}.name p{margin-top:0;line-height:1.7}}
-@media (max-height:560px){header button,#tabs button,#mode button{min-height:34px}#entry input{min-height:42px}#ask{padding:.3rem .8rem .5rem}#cover{grid-template:1fr/auto minmax(0,24rem);place-content:center;align-items:center;gap:2.5rem;padding-top:1rem;padding-bottom:1rem}#cover::after{height:24vh}.town{height:76vh}h1{font-size:min(2.6rem,13vh)}.name{margin-top:1.6rem}.name p{margin-top:0}.glass{display:none}#album{position:absolute;top:.5rem;right:auto;left:.9rem;min-height:44px}}
+@media (max-height:560px){#people .bar{padding-top:.2rem;padding-bottom:.2rem}#files{padding-top:.4rem}header button,#tabs button{min-height:34px}#entry input,#hint{min-height:42px}#ask{padding:.3rem .8rem .5rem}#cover{grid-template:1fr/auto minmax(0,24rem);place-content:center;align-items:center;gap:2.5rem;padding-top:1rem;padding-bottom:1rem}#cover::after{height:24vh}.town{height:76vh}h1{font-size:min(2.6rem,13vh)}.name{margin-top:1.6rem}.name p{margin-top:0}.glass{display:none}#album{position:absolute;top:.5rem;right:auto;left:.9rem;min-height:44px}}
 @media (min-width:861px) and (min-height:561px){#cover{--sill:calc(6.6rem + 9vh);grid-template-rows:minmax(12rem,1fr) auto}#cases{grid-template-columns:repeat(3,1fr);gap:1rem 1.4rem;width:min(62rem,100%)}h1{font-size:clamp(2.6rem,calc((100vh - var(--sill) - 5rem)/5.9),6.4rem)}.name p{margin-top:1.6rem}}
+@media (min-width:861px) and (max-height:760px){.person{padding:1.7rem 2.4rem 1rem}.person .face{height:12.4rem}.person .top>div{margin-top:.6rem}.person h3{margin-bottom:.3rem;font-size:1.8rem}.person dl{line-height:1.45}#people[data-book=who] #cast button{padding:.2rem .7rem}#cast .face{width:2.5rem;height:2.8rem}}
 /* 電腦畫面矮：物件放左邊、說明放右邊，字才不會被推到頁碼底下 */
-@media (min-width:861px) and (max-height:760px){#tray{height:6.1rem}#desk{padding-top:.6rem}#sheet{padding-top:1.6rem}#sheet:not(:empty)::before{top:1.9rem}#sheet:not(:empty)::after{top:calc(1.6rem - 36px)}.album .print{margin-top:0}#index{max-width:none;gap:.2rem}#index button{font-size:.84rem;padding:.15rem .6rem;min-height:30px}.object{min-height:0;text-align:left;display:flow-root}.object .thing{float:left;width:44%;height:auto;max-height:min(12rem,25vh);margin:.3rem 1.3rem .3rem 0}.object>button{margin:.7rem 0 0;display:inline-block}
+@media (min-width:861px) and (max-height:760px){#tray{height:4.9rem}#desk{padding-top:.6rem}#sheet{padding-top:1.6rem}#sheet:not(:empty)::before{top:1.9rem}#sheet:not(:empty)::after{top:calc(1.6rem - 36px)}.album .print{margin-top:0}#index{max-width:none;gap:.2rem}#index button{font-size:.84rem;padding:.15rem .6rem;min-height:30px}.object{min-height:0;text-align:left;display:flow-root}.object .thing{float:left;width:44%;height:auto;max-height:min(12rem,25vh);margin:.3rem 1.3rem .3rem 0}.object>button{margin:.7rem 0 0;display:inline-block}
  .album{display:grid;grid-template:auto auto 1fr/auto minmax(8.5rem,1fr);column-gap:1.6rem;justify-items:start;text-align:left}.album .print{grid-row:1/9;margin:.5rem 0 .4rem .3rem}.album .print img{max-height:25vh}.album .verso{width:37vh}.album .tools{margin:.3rem 0;justify-content:flex-start}.album p{margin:.2rem 0}.album details{margin:0}}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}

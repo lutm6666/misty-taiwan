@@ -107,7 +107,7 @@ test('序一開頭就教查訪，三個例子都查得到', () => {
 });
 test('查訪時寫了日期，會提醒切換，對錯都回同一句', () => {
   const say = t => E.create(story).visit(t).at(-1).text;
-  assert.match(say('5/11'), /回答問題/); assert.equal(say('5/11'), say('5/12'));
+  assert.match(say('5/11'), /「待解」便條/); assert.equal(say('5/11'), say('5/12'));
 });
 test('把所有名字一次貼上去沒有用', () => {
   const g = E.create(story); g.answer('5/11');
@@ -306,4 +306,19 @@ test('提示會跳過玩家已經查過的步驟，次數不多算', () => {
   assert.equal(b.hint()[0].text, '再想想'); assert.equal(b.hintsUsed(), 1);
   assert.equal(b.hint()[0].text, '最後一段'); assert.equal(b.hintsUsed(), 2);
   q.hints[0].until = '沒有這個編號'; assert.ok(E.validate(s).some(x => /沒有這個編號/.test(x)));
+});
+
+test('畫面程式沒有同名函式（後面的會默默蓋掉前面的，翻證物的箭頭就這樣壞過）', () => {
+  const root = path.join(__dirname, '..');
+  for (const f of fs.readdirSync(root).filter(f => f.endsWith('.js'))) {
+    const names = [...fs.readFileSync(path.join(root, f), 'utf8').matchAll(/^(?:async )?(?:function|const|let) (\w+)/gm)].map(m => m[1]);
+    assert.deepEqual(names.filter((n, i) => names.indexOf(n) !== i), [], f);
+  }
+});
+test('底部只有輸入欄和思考；作答在待解便條，文字裡不再提舊按鈕', () => {
+  const read = f => fs.readFileSync(path.join(__dirname, '..', f), 'utf8'), html = read('index.html');
+  const bar = /<section id="ask">([\s\S]*?)<\/section>/.exec(html)[1];
+  assert.deepEqual([...bar.matchAll(/<(?:input|button)[^>]*?(?:id="(\w+)"|aria-label="([^"]+)")/g)].map(m => m[1] || m[2]), ['text', '去查', 'hint']);
+  assert.match(bar, /placeholder="想查什麼？"/); assert.match(html, /id="todo"/); assert.match(html, /<dialog id="note"/);
+  for (const f of ['engine.js', ...fs.readdirSync(dir).map(f => 'story/' + f)]) assert.doesNotMatch(read(f), /切到「/, f);
 });
