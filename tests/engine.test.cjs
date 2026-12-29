@@ -322,3 +322,13 @@ test('底部只有輸入欄和思考；作答在待解便條，文字裡不再�
   assert.match(bar, /placeholder="想查什麼？"/); assert.match(html, /id="todo"/); assert.match(html, /<dialog id="note"/);
   for (const f of ['engine.js', ...fs.readdirSync(dir).map(f => 'story/' + f)]) assert.doesNotMatch(read(f), /切到「/, f);
 });
+test('街圖和描圖紙：對得到彼此，座標在圖內，也有文字可以讀', () => {
+  const inside = (size, pts, where) => pts.forEach(p => assert.ok(p.length === 2 && p.every(v => v >= 0 && v <= size), `${where}：${p}`));
+  for (const s of Object.values(globalThis.MISTY)) for (const [id, d] of Object.entries(s.docs)) {
+    if (!d.map && !d.trace) continue;
+    const m = d.map || s.docs[d.trace.on]?.map, where = `${s.id} 的 ${id}`; assert.ok(m, `${where}：找不到街圖`);
+    assert.ok(d.body.some(b => b.photo), `${where}：要有文字說明`);
+    if (d.map) { for (const l of m.lanes) inside(m.size || 600, l.pts, where); inside(m.size || 600, [...(m.doors || []), ...(m.marks || [])].map(x => x.at), where); }
+    else inside(m.size || 600, [...d.trace.pts, ...(d.trace.stops || []).map(x => x.at)], where);
+  }
+});
