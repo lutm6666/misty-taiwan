@@ -24,26 +24,27 @@ const MistyPhoto = (() => {
 
   /* ---------- 桌上 ---------- */
   function sheet(doc, others) {
-    const s = { doc, at: 0, back: false }, box = make('div', 'album'), print = make('button', 'print'), bar = make('div', 'tools'), text = make('details');
+    const s = { doc, at: 0, back: false }, box = make('div', 'album'), print = make('button', 'print'), bar = make('div', 'tools');
     print.type = 'button';
     const draw = () => {
       const f = face(s); f.onload = () => print.classList.toggle('tall', f.naturalHeight > f.naturalWidth); print.replaceChildren(f); print.setAttribute('aria-label', s.back ? `背面寫著：${doc.back}` : `放大看：${doc.title}`);
       bar.replaceChildren(button('拿近看', () => open(s, others(), draw)), ...controls(s, draw));
     };
     print.onclick = () => open(s, others(), draw);
-    text.append(make('summary', '', '看不清楚，讀文字'));
-    for (const b of doc.body) if (typeof b === 'string' || b.photo) text.append(make('p', '', b.photo || b));
     const notes = doc.body.filter(b => b.hand && !(doc.back && b.hand.includes(doc.back))).map(b => make('p', 'hand', b.hand));
-    draw(); box.append(print, bar, ...notes, text);
+    draw(); box.append(print, bar, ...notes);
     return box;
   }
 
   /* ---------- 拿近看 ---------- */
   const MAX = 5;
-  let box, stage, bar, main, other, list, done, z, x, y;
+  let box, stage, bar, name, less, more, main, other, list, done, z, x, y;
   function build() {
     box = make('dialog'); box.id = 'viewer'; box.setAttribute('aria-label', '拿近看相片');
-    stage = make('div', 'stage'); bar = make('div', 'tools'); box.append(stage, bar); document.body.append(box);
+    stage = make('div', 'stage'); bar = make('div', 'tools'); name = make('h2');
+    const top = make('div', 'head'); top.append(name, button('放回桌上', () => box.close()));
+    less = button('－', () => by(.625)); more = button('＋', () => by(1.6)); less.className = more.className = 'zoom'; less.setAttribute('aria-label', '縮小'); more.setAttribute('aria-label', '放大');
+    box.append(top, stage, bar); document.body.append(box);
     box.addEventListener('close', () => done?.());
     // 手指或滑鼠：一指拖、兩指開合、點一下放大或還原
     const at = new Map(); let gap = 0, moved = 0;
@@ -70,13 +71,16 @@ const MistyPhoto = (() => {
   function place() {
     const edge = (z - 1) / 2; x = Math.min(edge, Math.max(-edge, x)); y = Math.min(edge, Math.max(-edge, y));
     for (const p of stage.children) p.firstChild.style.transform = `translate(${x * 100}%,${y * 100}%) scale(${z})`;
-    stage.classList.toggle('near', z > 1);
+    stage.classList.toggle('near', z > 1); less.disabled = z <= 1; more.disabled = z >= MAX;
   }
   function draw() {
-    stage.replaceChildren(...[main, other].filter(Boolean).map(s => { const p = make('div', 'pane'); p.append(face(s)); if (other) p.append(make('span', 'which', s.doc.title)); return p; }));
+    stage.replaceChildren(...[main, other].filter(Boolean).map(s => { const p = make('div', 'pane'); p.append(face(s)); return p; }));
     stage.classList.toggle('two', Boolean(other));
-    const pick = other ? [button('收起另一張', () => { other = null; z = 1; x = y = 0; draw(); })] : list.map(d => button(list.length > 1 ? `對照：${d.title}` : '拿另一張對照', () => { other = { doc: d, at: 0, back: false }; z = 1; x = y = 0; draw(); }));
-    bar.replaceChildren(button('放大', () => by(1.6)), button('縮小', () => by(.625)), ...controls(main, draw), ...pick, button('放回桌上', () => box.close()));
+    // 第一排：縮放、換張、翻面；要對照的相片才有第二排，再按一次就收起來
+    const row = (...n) => { const r = make('div', 'row'); r.append(...n); return r; }, set = d => { other = d && { doc: d, at: 0, back: false }; z = 1; x = y = 0; draw(); };
+    name.textContent = main.doc.title;
+    bar.replaceChildren(row(less, more, ...controls(main, draw)));
+    if (list.length) bar.append(row(make('span', '', '對照'), ...list.map(d => { const on = other?.doc === d, b = button(d.title, () => set(on ? null : d)); b.setAttribute('aria-pressed', on); return b; })));
     place();
   }
   function open(s, others, then) {

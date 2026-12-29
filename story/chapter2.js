@@ -51,6 +51,7 @@
   "docs": {
     "lin": {
       "title": "林家收到的相片",
+      "with": ["original", "wu"],
       "kind": "相片",
       "image": "lin1",
       "back": "取 731",
@@ -102,6 +103,7 @@
     },
     "original": {
       "title": "林家留底小樣",
+      "with": ["lin"],
       "kind": "相片",
       "image": "lin0",
       "body": [
@@ -115,6 +117,7 @@
     },
     "wu": {
       "title": "吳家收到的相片",
+      "with": ["lin"],
       "kind": "相片",
       "image": "wu1",
       "back": "取 735",
@@ -140,6 +143,7 @@
     "glass": {
       "title": "老闆的放大鏡",
       "kind": "遺物",
+      "art": "glass",
       "body": [
         "木柄被磨出一個指窩。阿芬說，父親臨終那晚還握著它。"
       ],

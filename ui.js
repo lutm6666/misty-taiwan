@@ -88,14 +88,17 @@ function cover() {
 }
 function open(story) {
   drop(); quiet();
-  game = MistyEngine.create(story, store.get(story.id));
+  const old = store.get(story.id);
+  game = MistyEngine.create(story, old);
+  given = old ? store.get(story.id + ':asked') ?? game.current()?.id ?? '' : '';   // 舊存檔沒記過這一筆，就照舊把題目擺出來
+  from = old ? store.get(story.id + ':from') : 0;
   form = null; seen = new Set(store.get(story.id + ':seen') || game.state.docs); page = game.state.docs[0] ?? null;
   $('#cover').hidden = true; $('#game').hidden = false;
   $('#title').replaceChildren(story.title, el('small', '', story.place));
   speaker = null; $('#log').replaceChildren(); $('#text').value = ''; asked = null; struck = new Set(solved()); tab('talk'); draw(game.state.log, false); save();
   raining(true);
 }
-const save = () => { store.set(game.story.id, game.state); store.set(game.story.id + ':seen', [...seen]); };
+const save = () => { store.set(game.story.id, game.state); store.set(game.story.id + ':seen', [...seen]); store.set(game.story.id + ':asked', given); store.set(game.story.id + ':from', from); };
 
 /* ---------- 手記 ---------- */
 let speaker = null;   // 同一個人連著說話，只放一次頭像
@@ -151,6 +154,7 @@ function draw(list, animate = true) {
     if (e.doc) play('paper', at(i));
     if (e.echo) { hush(at(i) + 3); play('breath', at(i)); }
   });
+  if (animate && from === null && reading()) { from = game.state.log.length - list.length; save(); }
   if (animate) noted(); else before = tally();
   if (game.state.end && !log.querySelector('.end')) {
     const n = game.hintsUsed(), end = el('div', 'end');
@@ -158,13 +162,16 @@ function draw(list, animate = true) {
     log.append(end, recap(game.story.recap));
     if (animate) play('stamp', 1.95);
   }
-  desk(); ask(); who();
+  desk(); ask(animate ? at(rows.length) : null); who();
   // 停在這次新內容的開頭，長一點的回應才不會被捲過頭
-  if (animate && rows.length) log.scrollTop = rows[0].offsetTop - log.offsetTop - 12; else log.scrollTop = log.querySelector('.me') ? log.scrollHeight : 0;   // 剛開案就從頭讀
+  if (animate && rows.length) log.scrollTop = rows[0].offsetTop - log.offsetTop - 12; else {   // 剛開案從頭讀；後續看到一半，回到那一段的開頭；不然停在最底
+    const mine = [...log.querySelectorAll('.me')].at(-1);
+    log.scrollTop = !mine ? 0 : reading() ? (rows[from ?? -1] ?? mine).offsetTop - log.offsetTop - 12 : log.scrollHeight;
+  }
 }
 
 /* ---------- 證物：一次一件，點頁籤或按箭頭切換 ---------- */
-const isReport = () => game.current()?.type === 'report';
+const isReport = () => !reading() && game.current()?.type === 'report';
 const pages = () => [...(isReport() ? [REPORT] : []), ...game.state.docs];
 const top0 = () => { $('#desk').scrollTop = $('#bench').scrollTop = 0; };
 function show(id) { if (id !== page) play('paper'); page = id; desk(); top0(); }
@@ -204,7 +211,7 @@ function paper(id) {
   if (d.kind === '紙片') { const t = el('div', 'tri'), i = el('div'); i.append(MistyArt.plum()); t.append(i); n.append(t); }
   if (d.cut) n.append(MistyArt.plum());
   if (isMap(d)) n.append(MistyMap.sheet(id, () => Object.fromEntries(game.state.docs.map(i => [i, game.story.docs[i]]))));
-  else if (pic) n.append(MistyPhoto.sheet(d, () => game.state.docs.map(i => game.story.docs[i]).filter(MistyPhoto.has)));
+  else if (pic) n.append(MistyPhoto.sheet(d, () => (d.with || []).filter(i => game.state.docs.includes(i)).map(i => game.story.docs[i])));
   else for (const b of d.body) {
     if (typeof b === 'string') n.append(el('p', '', b));
     else if (b.seal) n.append(MistyArt.crackedSeal());
@@ -360,25 +367,39 @@ function noted() {
 }
 
 /* ---------- 待解便條：解過的劃掉，眼前這一題排在最下面，點了就能寫答案 ---------- */
-let asked = null, writing = null, looked = null, reply = null, struck = new Set(), held = [], more = false;   // asked 手記提過的題；writing 正在寫的題；looked 翻開看過的題；struck 已經劃掉的；held 闔上便條才寫進手記的內容；more 這次翻開後答對過，手記有後續可看
+let given = '', from = null, asked = null, writing = null, looked = null, reply = null, struck = new Set(), held = [], more = false;   // given 已經出給玩家的題（讀完後續、按了「看完了」才出）；from 還沒讀完的後續從手記第幾段開始；asked 手記提過的題；writing 正在寫的題；looked 翻開看過的題；struck 已經劃掉的；held 闔上便條才寫進手記的內容；more 這次翻開後答對過，手記有後續可看
 // 照解開的順序排；靠查訪解開的題認 by（一查到就結案時，引擎不會另記題號）
 const solved = () => { const at = q => { const i = game.state.done.indexOf(q.id); return i < 0 && q.by ? game.state.done.indexOf(q.by) : i; }; return game.story.questions.filter(q => at(q) >= 0).sort((a, b) => at(a) - at(b)).map(q => q.id); };
-function ask() {
-  const q = game.current(), b = $('#todo');
+const reading = () => { const q = game.current(); return Boolean(q) && given !== q.id; };   // 有下一題，但玩家還在看後續
+function ask(delay = null) {
+  const wait = reading(), q = wait ? null : game.current(), b = $('#todo');
   $('#ask').hidden = $('#hint').hidden = game.state.end;
   $('#hint').textContent = isReport() ? '謄清本' : '思考';
-  b.textContent = q ? '待解' : '已解'; b.classList.toggle('new', Boolean(q) && looked !== q.id);
+  b.textContent = q || wait ? '待解' : '已解'; b.classList.toggle('new', Boolean(q) && looked !== q.id);
   b.setAttribute('aria-label', q ? `待解便條：${q.ask}` : '待解便條');
+  $('#log .onward')?.remove();
+  if (wait) {   // 後續的最後放一顆按鈕，按了才出題；題目本身先不露
+    const n = el('button', 'onward', `看完了，${game.current().type === 'report' ? '寫謄清本' : $('#log .me') ? '看下一題' : '看題目'} ›`);
+    if (delay === null) n.style.animation = 'none'; else n.style.animationDelay = delay + 's';
+    n.onclick = () => { play('paper'); const row = give(); row.scrollIntoView({ block: 'nearest' }); row.focus({ preventScroll: true }); };
+    $('#log').append(n);
+  }
   if (!q || asked === q.id) return;
   asked = q.id;   // 新的一題也在手記裡提一句，不會漏看
   const n = el('button', 'filed asked', q.ask);
   n.prepend(el('b', '', '待解')); n.append(el('small', '', isReport() ? '攤開 ›' : '作答 ›')); n.onclick = () => unfold(true);
   $('#log').append(n);
 }
+function give() {   // 出題
+  given = game.current().id; from = null; save();
+  if (isReport()) page = REPORT;
+  desk(); ask();
+  return $('#log').lastElementChild;
+}
 function unfold(write) {
-  const note = $('#note'), q = game.current();
+  const note = $('#note'), q = reading() ? null : game.current();
   if (write && isReport()) return toReport();
-  play('paper'); reply = null; writing = write && q ? q.id : null; looked = q?.id ?? null;
+  play('paper'); reply = null; writing = write && q ? q.id : null; if (q) looked = q.id;
   // 電腦上便條擺在旁邊，左邊的證物還能翻；手機就蓋在最上面
   if (!note.open) { if (narrow.matches) note.showModal(); else note.show(); }
   jot(); if (writing) $('#answer').focus(); else note.focus();
@@ -386,21 +407,21 @@ function unfold(write) {
 }
 function toReport() { fold(); page = REPORT; tab('desk'); top0(); }
 function jot() {
-  const q = game.current(), list = $('#list'), rows = [];
+  const wait = reading(), q = wait ? null : game.current(), list = $('#list'), rows = [];
   for (const id of solved()) {
     const li = el('li', struck.has(id) ? 'done' : 'done just'); li.append(el('i', '', '已解'), el('s', '', game.story.questions.find(q => q.id === id).ask));
     struck.add(id); rows.push(li);
   }
   if (q) {
-    const li = el('li', reply?.right ? 'now next' : 'now'), b = el('button', 'q'), on = writing === q.id;
+    const li = el('li', 'now'), b = el('button', 'q'), on = writing === q.id;
     b.append(el('i', '', '待解'), el('span', '', q.ask)); li.append(b);
     b.setAttribute('aria-expanded', on); if (isReport()) b.append(el('small', '', '攤開謄清本 ›'));
     b.onclick = () => { if (isReport()) return toReport(); writing = on ? null : q.id; jot(); $('#answer')?.focus(); };
     if (on) li.append(sheet(q));
     if (reply && !reply.right) { const r = el('p', 'reply'); r.setAttribute('role', 'status'); r.append(el('b', '', reply.said), reply.text); li.append(r); }
     rows.push(li);
-  } else if (!game.state.end) rows.push(el('li', 'none', '眼下沒有要解的題，先去查訪。'));
-  if (more) { const li = el('li', 'after'), b = el('button', '', game.state.end ? '回手記，看結局 ›' : '回手記，看後續 ›'); b.onclick = fold; li.append(b); rows.push(li); }
+  } else if (!game.state.end && !more) rows.push(el('li', 'none', wait ? '手記還沒看完。看完了，才有下一題。' : '眼下沒有要解的題，先去查訪。'));
+  if (more || wait) { const li = el('li', 'after'), b = el('button', '', game.state.end ? '回手記，看結局 ›' : '回手記，看後續 ›'); b.onclick = () => { fold(); tab('talk'); }; li.append(b); rows.push(li); }
   list.replaceChildren(...rows);
   list.scrollTop = list.scrollHeight;
 }
@@ -415,16 +436,13 @@ function sheet(q) {
     const docs = game.state.docs.length, done = game.state.done.length, out = game.answer(v), right = solved().includes(q.id);
     held.push(...out); save(); play('pen');
     if (game.state.docs.length > docs) page = game.state.docs[docs];
-    if (isReport() && !form) page = REPORT;
     if (!right && game.state.done.length > done) return fold();   // 寫的是別的去處，查到了新東西：直接回手記看
     reply = { right, said: v, text: out.filter(e => e.text && !e.me).map(e => e.who ? `「${e.text}」` : e.text).join('') };
-    if (right) { more = true; writing = null; looked = game.current()?.id ?? null; play('stamp', .35); }
+    if (right) { more = true; writing = null; play('stamp', .35); }
     jot(); (right ? $('#list .after button') : $('#answer'))?.focus();
-    ask0();
   };
   return f;
 }
-const ask0 = () => $('#todo').classList.remove('new');
 // 闔上便條，再把剛才的作答和後續寫進手記；這樣敲門聲和新段落才不會在便條底下悄悄過去
 function fold() {
   const out = held; held = []; more = false; reply = null; writing = null;
@@ -446,7 +464,6 @@ $('#entry').onsubmit = e => {
   const before = game.state.docs.length, out = game.visit(v);
   $('#text').value = ''; save(); play('pen');
   if (game.state.docs.length > before) page = game.state.docs[before];   // 自動攤開剛拿到的第一件
-  if (isReport() && !form) page = REPORT;
   tab('talk'); draw(out);
 };
 // 注音選字時按 Enter 不算送出（Safari 會漏報 isComposing，所以多看 keyCode）
@@ -454,6 +471,7 @@ function typing(e) { if (e.key === 'Enter' && (e.isComposing || e.keyCode === 22
 $('#text').onkeydown = typing;
 $('#hint').onclick = () => {
   if (isReport()) return toReport();
+  if (reading()) return unfold();   // 還沒出題，不能先給提示
   fold();
   const out = game.hint(); save(); tab('talk'); draw(out);
 };
@@ -470,7 +488,7 @@ $('#sound').onclick = () => {
 };
 soundLabel();
 $('#leave').onclick = cover;
-$('#restart').onclick = () => { if (confirm('要從頭開始這一案嗎？這一案的進度會清掉。')) { store.del(game.story.id); store.del(game.story.id + ':seen'); store.del(game.story.id + ':read'); open(game.story); } };
+$('#restart').onclick = () => { if (confirm('要從頭開始這一案嗎？這一案的進度會清掉。')) { store.del(game.story.id); store.del(game.story.id + ':seen'); store.del(game.story.id + ':read'); store.del(game.story.id + ':asked'); store.del(game.story.id + ':from'); open(game.story); } };
 $('#who').onclick = $('#whoTab').onclick = e => album(true, null, e.currentTarget.dataset.book);
 $('#books').onclick = e => { const b = e.target.closest('button'); if (b) album(alone, null, b.dataset.book); };
 $('#album').onclick = () => album(false);
