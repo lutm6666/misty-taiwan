@@ -78,7 +78,7 @@ header h2 small{color:#c3a873;margin-left:.9em;font-size:.86em}
 .folder b{display:block;font-weight:400;font-size:1.4rem;line-height:2.4rem;border-bottom:1px solid rgba(90,55,20,.5)}
 .folder p{margin:.7rem 0 0;font-family:var(--hand);font-size:1.1rem}
 #pager{position:absolute;top:-2.45rem;left:50%;transform:translateX(-50%);z-index:3;margin:0;display:flex;align-items:center;gap:.3rem;padding:0 .4rem;line-height:1;filter:drop-shadow(0 3px 3px rgba(0,0,0,.6))}
-#pager button{width:62px;min-height:38px;font-size:2rem;line-height:1;color:#ffdf9c}
+#pager button{width:62px;min-height:38px;padding:0;display:grid;place-items:center;color:#ffdf9c}#pager svg{width:1.5rem;height:1.5rem;fill:none;stroke:currentColor;stroke-width:3;stroke-linecap:round;stroke-linejoin:round}
 
 #tray{position:relative;flex:none;display:flex;gap:1.2rem;height:clamp(6.6rem,20vh,10.5rem)}
 #props{flex:none;align-self:center;height:min(100%,7.4rem);display:flex;align-items:center;gap:.9rem;padding:0 .3rem}

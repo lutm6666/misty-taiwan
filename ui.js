@@ -384,7 +384,7 @@ function jot() {
   if (q) {
     const li = el('li', reply?.right ? 'now next' : 'now'), b = el('button', 'q'), on = writing === q.id;
     b.append(el('i', '', '待解'), el('span', '', q.ask)); li.append(b);
-    if (!on) b.append(el('small', '', isReport() ? '攤開謄清本 ›' : '點這裡作答 ›')); else b.setAttribute('aria-expanded', true);
+    b.setAttribute('aria-expanded', on); if (isReport()) b.append(el('small', '', '攤開謄清本 ›'));
     b.onclick = () => { if (isReport()) return toReport(); writing = on ? null : q.id; jot(); $('#answer')?.focus(); };
     if (on) li.append(sheet(q));
     if (reply && !reply.right) { const r = el('p', 'reply'); r.setAttribute('role', 'status'); r.append(el('b', '', reply.said), reply.text); li.append(r); }
