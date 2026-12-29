@@ -8,7 +8,7 @@ const store = {
   del(k) { try { localStorage.removeItem('misty2:' + k); } catch { /* 同上 */ } },
 };
 const REPORT = '#report';
-let game, mode = 'visit', page = null, form = null, seen = new Set();
+let game, page = null, form = null, seen = new Set();
 const narrow = matchMedia('(max-width:860px)');
 
 /* ---------- 聲音（sound.js；錄音在 foley.js 和 rain.js，封面出現後才載入） ---------- */
@@ -77,7 +77,7 @@ document.addEventListener('visibilitychange', () => { if (audio) document.hidden
 
 /* ---------- 封面 ---------- */
 function cover() {
-  MistyPhoto.close(); $('#people').close(); quiet(); raining(false);
+  MistyPhoto.close(); $('#people').close(); drop(); quiet(); raining(false);
   $('#game').hidden = true; $('#cover').hidden = false;
   $('#cases').replaceChildren(...Object.values(MISTY).map(s => {
     const saved = store.get(s.id), b = el('button', saved?.end ? 'shut' : '');
@@ -87,13 +87,13 @@ function cover() {
   }));
 }
 function open(story) {
-  quiet();
+  drop(); quiet();
   game = MistyEngine.create(story, store.get(story.id));
   form = null; seen = new Set(store.get(story.id + ':seen') || game.state.docs); page = game.state.docs[0] ?? null;
   $('#cover').hidden = true; $('#game').hidden = false;
   $('#title').replaceChildren(story.title, el('small', '', story.place));
   $('#notes').value = store.get(story.id + ':notes') || '';
-  speaker = null; $('#log').replaceChildren(); tab('talk'); setMode('visit'); draw(game.state.log, false); save();
+  speaker = null; $('#log').replaceChildren(); $('#text').value = ''; asked = null; struck = new Set(solved()); tab('talk'); draw(game.state.log, false); save();
   raining(true);
 }
 const save = () => { store.set(game.story.id, game.state); store.set(game.story.id + ':seen', [...seen]); };
@@ -113,10 +113,10 @@ function row(e) {
     const g = el('div', 'guide'), list = el('div');
     for (const [kind, name] of e.guide) {
       const b = el('button', '', name); b.prepend(el('small', '', kind));
-      b.onclick = () => { setMode('visit'); $('#text').value = name; $('#text').focus(); };
+      b.onclick = () => { $('#text').value = name; $('#text').focus(); };
       list.append(b);
     }
-    g.append(el('b', '', '查訪可以查什麼'), list, el('p', '', e.text));
+    g.append(el('b', '', '查訪可以查什麼'), list, el('p', '', game.story.guide?.text ?? e.text));   // 舊存檔裡的說明還在講舊按鈕，一律用現在的
     return g;
   }
   if (e.knock) {   // 擬聲字一定看得到；聲音只是輔助，點一下可以重聽
@@ -132,7 +132,7 @@ function row(e) {
     pic.title = '看人物介紹'; pic.onclick = () => { alone = true; book = 'who'; gather(); album(true, folk.find(p => p.face === face)?.name); };
     p.classList.add('first'); p.append(pic, el('b', '', e.who));
   }
-  p.append(e.who ? `「${e.text}」` : e.text);
+  p.append(e.who ? `「${e.text}」` : e.text.replace(/先切到「回答問題」(再寫)?/, '翻開「待解」便條寫上去'));
   return p;
 }
 function draw(list, animate = true) {
@@ -349,21 +349,81 @@ function noted() {
   }
 }
 
-/* ---------- 提問與輸入 ---------- */
+/* ---------- 待解便條：解過的劃掉，眼前這一題排在最下面，點了就能寫答案 ---------- */
+let asked = null, writing = null, looked = null, reply = null, struck = new Set(), held = [];   // asked 手記提過的題；writing 正在寫的題；looked 翻開看過的題；struck 已經劃掉的；held 闔上便條才寫進手記的內容
+// 照解開的順序排；靠查訪解開的題認 by（一查到就結案時，引擎不會另記題號）
+const solved = () => { const at = q => { const i = game.state.done.indexOf(q.id); return i < 0 && q.by ? game.state.done.indexOf(q.by) : i; }; return game.story.questions.filter(q => at(q) >= 0).sort((a, b) => at(a) - at(b)).map(q => q.id); };
 function ask() {
-  const q = game.current(), closed = !q || Boolean(q.by) || isReport(), answer = $('[data-mode=answer]');
-  $('#question').hidden = !q; $('#ask').hidden = game.state.end;
-  if (q) $('#question span').textContent = q.ask;
-  $('#hint').textContent = isReport() ? '攤開謄清本' : '思考';
-  answer.disabled = closed;
-  setMode(closed ? 'visit' : mode);
+  const q = game.current(), b = $('#todo');
+  $('#ask').hidden = game.state.end;
+  $('#hint').textContent = isReport() ? '謄清本' : '思考';
+  b.textContent = q ? '待解' : '已解'; b.classList.toggle('new', Boolean(q) && looked !== q.id);
+  b.setAttribute('aria-label', q ? `待解便條：${q.ask}` : '待解便條');
+  if (!q || asked === q.id) return;
+  asked = q.id;   // 新的一題也在手記裡提一句，不會漏看
+  const n = el('button', 'filed asked', q.ask);
+  n.prepend(el('b', '', '待解')); n.append(el('small', '', isReport() ? '攤開 ›' : '作答 ›')); n.onclick = () => unfold(true);
+  $('#log').append(n);
 }
-function setMode(m) {
-  mode = m; $('#ask').dataset.ask = m;
-  $('#entry button').textContent = m === 'visit' ? '去查' : '寫下';
-  $$('[data-mode]').forEach(b => b.setAttribute('aria-pressed', b.dataset.mode === m));
-  $('#text').placeholder = m === 'visit' ? '人物、地方或物品' : game?.current()?.type === 'date' ? '寫下日期' : '寫下你的答案';
+function unfold(write) {
+  const note = $('#note'), q = game.current();
+  if (write && isReport()) return toReport();
+  play('paper'); reply = null; writing = write && q ? q.id : null; looked = q?.id ?? null;
+  // 電腦上便條擺在旁邊，左邊的證物還能翻；手機就蓋在最上面
+  if (!note.open) { if (narrow.matches) note.showModal(); else note.show(); }
+  jot(); if (writing) $('#answer').focus(); else note.focus();
+  ask();
 }
+function toReport() { fold(); page = REPORT; tab('desk'); top0(); }
+function jot() {
+  const q = game.current(), list = $('#list'), rows = [];
+  for (const id of solved()) {
+    const li = el('li', struck.has(id) ? 'done' : 'done just'); li.append(el('i', '', '已解'), el('s', '', game.story.questions.find(q => q.id === id).ask));
+    struck.add(id); rows.push(li);
+  }
+  if (q) {
+    const li = el('li', reply?.right ? 'now next' : 'now'), b = el('button', 'q'), on = writing === q.id;
+    b.append(el('i', '', '待解'), el('span', '', q.ask)); li.append(b);
+    if (!on) b.append(el('small', '', isReport() ? '攤開謄清本 ›' : '點這裡作答 ›')); else b.setAttribute('aria-expanded', true);
+    b.onclick = () => { if (isReport()) return toReport(); writing = on ? null : q.id; jot(); $('#answer')?.focus(); };
+    if (on) li.append(sheet(q));
+    if (reply && !reply.right) { const r = el('p', 'reply'); r.setAttribute('role', 'status'); r.append(el('b', '', reply.said), reply.text); li.append(r); }
+    rows.push(li);
+  } else if (!game.state.end) rows.push(el('li', 'none', '眼下沒有要解的題，先去查訪。'));
+  if (reply?.right && held.length) { const li = el('li', 'after'), b = el('button', '', game.state.end ? '回手記，看結局 ›' : '回手記，看後續 ›'); b.onclick = fold; li.append(b); rows.push(li); }
+  list.replaceChildren(...rows);
+  list.scrollTop = list.scrollHeight;
+}
+function sheet(q) {
+  const f = el('form', 'write'), i = el('input'), b = el('button', '', '寫下');
+  i.id = 'answer'; i.maxLength = 40; i.enterKeyHint = 'send'; i.autocapitalize = 'off'; i.spellcheck = false; i.onkeydown = typing;
+  i.placeholder = q.type === 'date' ? '寫下日期' : '寫下你的答案'; i.setAttribute('aria-label', i.placeholder);
+  f.autocomplete = 'off'; f.append(i, b);
+  f.onsubmit = e => {
+    e.preventDefault();
+    const v = i.value.trim(); if (!v) return;
+    const docs = game.state.docs.length, done = game.state.done.length, out = game.answer(v), right = solved().includes(q.id);
+    held.push(...out); save(); play('pen');
+    if (game.state.docs.length > docs) page = game.state.docs[docs];
+    if (isReport() && !form) page = REPORT;
+    if (!right && game.state.done.length > done) return fold();   // 寫的是別的去處，查到了新東西：直接回手記看
+    reply = { right, said: v, text: out.filter(e => e.text && !e.me).map(e => e.who ? `「${e.text}」` : e.text).join('') };
+    if (right) { writing = null; looked = game.current()?.id ?? null; play('stamp', .35); }
+    jot(); (right ? $('#list .after button') : $('#answer'))?.focus();
+    ask0();
+  };
+  return f;
+}
+const ask0 = () => $('#todo').classList.remove('new');
+// 闔上便條，再把剛才的作答和後續寫進手記；這樣敲門聲和新段落才不會在便條底下悄悄過去
+function fold() {
+  const out = held; held = []; reply = null; writing = null;
+  if ($('#note').open) $('#note').close();
+  if (out.length) { tab('talk'); draw(out); }
+}
+function drop() { held = []; if ($('#note').open) $('#note').close(); looked = null; }   // 離開這一案：手記存檔裡都有，不必再寫
+
+/* ---------- 查訪 ---------- */
 function tab(t) {
   $('#game').dataset.tab = t;
   $$('#tabs [data-tab]').forEach(b => b.setAttribute('aria-pressed', b.dataset.tab === t));
@@ -372,18 +432,26 @@ function tab(t) {
 $('#entry').onsubmit = e => {
   e.preventDefault();
   const v = $('#text').value; if (!v.trim()) return;
-  const before = game.state.docs.length, out = game[mode](v);
+  fold();
+  const before = game.state.docs.length, out = game.visit(v);
   $('#text').value = ''; save(); play('pen');
   if (game.state.docs.length > before) page = game.state.docs[before];   // 自動攤開剛拿到的第一件
   if (isReport() && !form) page = REPORT;
   tab('talk'); draw(out);
 };
 // 注音選字時按 Enter 不算送出（Safari 會漏報 isComposing，所以多看 keyCode）
-$('#text').onkeydown = e => { if (e.key === 'Enter' && (e.isComposing || e.keyCode === 229)) e.preventDefault(); };
+function typing(e) { if (e.key === 'Enter' && (e.isComposing || e.keyCode === 229)) e.preventDefault(); }
+$('#text').onkeydown = typing;
 $('#hint').onclick = () => {
-  if (isReport()) { page = REPORT; tab('desk'); top0(); return; }
+  if (isReport()) return toReport();
+  fold();
   const out = game.hint(); save(); tab('talk'); draw(out);
 };
+$('#todo').onclick = () => $('#note').open ? fold() : unfold();
+$('#noteClose').onclick = fold;
+$('#note').onclose = fold;
+$('#note').onclick = e => { if (e.target === $('#note') && narrow.matches) { const r = e.target.getBoundingClientRect(); if (e.clientY < r.top || e.clientY > r.bottom || e.clientX < r.left || e.clientX > r.right) fold(); } };
+$('#note').onkeydown = e => { if (e.key === 'Escape' && !e.isComposing) { e.preventDefault(); fold(); $('#todo').focus(); } };
 $('#notes').oninput = e => store.set(game.story.id + ':notes', e.target.value);
 const soundLabel = () => { $('#sound').textContent = LOUD[loud][0]; };
 $('#sound').onclick = () => {
@@ -394,7 +462,6 @@ $('#sound').onclick = () => {
 soundLabel();
 $('#leave').onclick = cover;
 $('#restart').onclick = () => { if (confirm('要從頭開始這一案嗎？進度會清掉，便條會留著。')) { store.del(game.story.id); store.del(game.story.id + ':seen'); store.del(game.story.id + ':read'); open(game.story); } };
-$$('[data-mode]').forEach(b => b.onclick = () => { setMode(b.dataset.mode); $('#text').focus(); });
 $('#who').onclick = $('#whoTab').onclick = e => album(true, null, e.currentTarget.dataset.book);
 $('#books').onclick = e => { const b = e.target.closest('button'); if (b) album(alone, null, b.dataset.book); };
 $('#album').onclick = () => album(false);
@@ -402,7 +469,7 @@ $('#peopleClose').onclick = () => $('#people').close();
 $('#people').onclick = e => { if (e.target === $('#people')) $('#people').close(); };   // 點旁邊也能闔上
 $$('#tabs [data-tab]').forEach(b => b.onclick = () => tab(b.dataset.tab));
 $$('#pager button').forEach((b, i) => b.onclick = () => flip(i ? 1 : -1));
-narrow.addEventListener('change', () => { if (!$('#game').hidden) desk(); });
+narrow.addEventListener('change', () => { if (!$('#game').hidden) { fold(); desk(); } });
 // iPhone 鍵盤彈出時，把畫面縮到鍵盤上方
 const fit = () => { document.documentElement.style.setProperty('--h', visualViewport.height + 'px'); scrollTo(0, 0); };
 if (window.visualViewport) { visualViewport.addEventListener('resize', fit); fit(); }
