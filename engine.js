@@ -286,6 +286,7 @@
       ids.add(id);
     }
     for (const [id, d] of Object.entries(story.docs)) if (docText(d).length > LIMIT.doc) bad.push(`證物 ${id}：超過 ${LIMIT.doc} 字`);
+    for (const [q, a] of story.recap?.known || []) if (!q || !a || q.length + a.length > LIMIT.line + 15) bad.push(`結案整理：太長或沒寫完「${q}」`);
     say('開場', story.start.say); give('開場', story.start);
     for (const t of story.topics) { say(`查訪 ${t.id}`, t.say); say(`查訪 ${t.id} 重問`, t.again); give(`查訪 ${t.id}`, t); }
     for (const q of story.questions) {

@@ -34,4 +34,4 @@ const q = g.current();
 console.log('\n手上的證物：' + g.state.docs.map(d => story.docs[d].title).join('、'));
 if (q) console.log('眼前的問題：' + q.ask);
 if (q?.type === 'report') console.log(q.fields.map(f => `  ${f.label}：${f.blank ? '（可填，可留白）' : f.value}`).join('\n') + `\n  ${q.small}`);
-if (g.state.end) console.log('—— 結案 ——');
+if (g.state.end) console.log(['—— 結案 ——', '【弄清楚的事】', ...story.recap.known.map(([a, b]) => `${a}\n  ${b}`), '【還沒弄懂】', ...story.recap.open].join('\n'));

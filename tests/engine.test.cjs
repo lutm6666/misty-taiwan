@@ -368,3 +368,12 @@ test('第三章：各題的各種說法', () => {
 test('第三章：交給周伯的底聯不能寫出住戶姓氏、藏身處和取送簿', () => {
   const r = ch3.questions.at(-1); assert.doesNotMatch(r.fields.map(f => f.label + (f.value || '')).join(), /榕巷|天井|郭|蔡|陳|送衣|玉枝|阿泉/);
 });
+test('每一案結案都有整理：動機講明白，月琴的下落每章都交代', () => {
+  for (const s of Object.values(globalThis.MISTY)) {
+    assert.ok(s.recap.known.length >= 2 && s.recap.open.length >= 1, s.id);
+    if (s.id !== 'practice') assert.match(JSON.stringify(s.recap), /月琴/, s.id);
+  }
+  // 第二章：買房子的、送飯的、找月琴的，都要在必經的台詞裡叫得出是誰
+  const said = ch2.questions.find(q => q.id === 'client').then.say.map(l => l.text || l).join('');
+  for (const w of [/水生.*買林家的房子/, /先害人被抓.*低價買走房子/, /打聽替爹送飯的人/, /許月琴/]) assert.match(said, w);
+});
