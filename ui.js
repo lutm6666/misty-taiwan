@@ -92,7 +92,6 @@ function open(story) {
   form = null; seen = new Set(store.get(story.id + ':seen') || game.state.docs); page = game.state.docs[0] ?? null;
   $('#cover').hidden = true; $('#game').hidden = false;
   $('#title').replaceChildren(story.title, el('small', '', story.place));
-  $('#notes').value = store.get(story.id + ':notes') || '';
   speaker = null; $('#log').replaceChildren(); $('#text').value = ''; asked = null; struck = new Set(solved()); tab('talk'); draw(game.state.log, false); save();
   raining(true);
 }
@@ -452,7 +451,6 @@ $('#noteClose').onclick = fold;
 $('#note').onclose = fold;
 $('#note').onclick = e => { if (e.target === $('#note') && narrow.matches) { const r = e.target.getBoundingClientRect(); if (e.clientY < r.top || e.clientY > r.bottom || e.clientX < r.left || e.clientX > r.right) fold(); } };
 $('#note').onkeydown = e => { if (e.key === 'Escape' && !e.isComposing) { e.preventDefault(); fold(); $('#todo').focus(); } };
-$('#notes').oninput = e => store.set(game.story.id + ':notes', e.target.value);
 const soundLabel = () => { $('#sound').textContent = LOUD[loud][0]; };
 $('#sound').onclick = () => {
   loud = (loud + 1) % LOUD.length; store.set('loud', loud); store.del('mute'); soundLabel();
@@ -461,7 +459,7 @@ $('#sound').onclick = () => {
 };
 soundLabel();
 $('#leave').onclick = cover;
-$('#restart').onclick = () => { if (confirm('要從頭開始這一案嗎？進度會清掉，便條會留著。')) { store.del(game.story.id); store.del(game.story.id + ':seen'); store.del(game.story.id + ':read'); open(game.story); } };
+$('#restart').onclick = () => { if (confirm('要從頭開始這一案嗎？這一案的進度會清掉。')) { store.del(game.story.id); store.del(game.story.id + ':seen'); store.del(game.story.id + ':read'); open(game.story); } };
 $('#who').onclick = $('#whoTab').onclick = e => album(true, null, e.currentTarget.dataset.book);
 $('#books').onclick = e => { const b = e.target.closest('button'); if (b) album(alone, null, b.dataset.book); };
 $('#album').onclick = () => album(false);
