@@ -323,6 +323,12 @@ test('底部只有輸入欄；待解和思考釘在右側，作答在待解便�
   assert.match(bar, /placeholder="想查什麼？"/); assert.match(html, /id="todo"/); assert.match(html, /<dialog id="note"/);
   for (const f of ['engine.js', ...fs.readdirSync(dir).map(f => 'story/' + f)]) assert.doesNotMatch(read(f), /切到「/, f);
 });
+test('相片只跟劇本指定的那幾張對照，而且兩邊互相找得到', () => {
+  for (const s of Object.values(globalThis.MISTY)) for (const [id, d] of Object.entries(s.docs)) for (const o of d.with || []) {
+    assert.ok(s.docs[o]?.image, `${s.id} 的 ${id}：${o}`); assert.ok(s.docs[o].with?.includes(id), `${o} 要能對照回 ${id}`);
+  }
+  assert.equal(globalThis.MISTY.chapter2.docs.doors.with, undefined);   // 試相三張自己換著看就好
+});
 test('街圖和描圖紙：對得到彼此，座標在圖內，也有文字可以讀', () => {
   const inside = (size, pts, where) => pts.forEach(p => assert.ok(p.length === 2 && p.every(v => v >= 0 && v <= size), `${where}：${p}`));
   for (const s of Object.values(globalThis.MISTY)) for (const [id, d] of Object.entries(s.docs)) {
