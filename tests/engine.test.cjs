@@ -74,7 +74,7 @@ test('查不到時，依寫的內容給對應的回話', () => {
 test('猜中還沒開放的查訪，回話和無關的詞同一個樣子', () => {
   for (const s of Object.values(globalThis.MISTY)) {
     const shape = t => { const g = E.create(s); return g.visit(t).at(-1).text; };
-    for (const [real, fake] of { practice: [['豆漿店', '水果店'], ['春生', '冬生'], ['阿土', '阿珠']], chapter1: [['阿順', '阿珠'], ['孩子', '老師'], ['失物簿', '相命簿']], chapter2: [['飯鋪', '雜貨鋪'], ['水生', '嗚啦'], ['永昌號', '永發號'], ['裁相刀', '水果刀']] }[s.id]) assert.equal(shape(real).replace(real, ''), shape(fake).replace(fake, ''), real);
+    for (const [real, fake] of { practice: [['豆漿店', '水果店'], ['春生', '冬生'], ['阿土', '阿珠']], chapter1: [['阿順', '阿珠'], ['孩子', '老師'], ['失物簿', '相命簿']], chapter2: [['飯鋪', '雜貨鋪'], ['水生', '嗚啦'], ['永昌號', '永發號'], ['裁相刀', '水果刀']], chapter3: [['玉枝姨', '玉蘭姨'], ['取送簿', '相命簿'], ['契紙', '符紙']] }[s.id]) assert.equal(shape(real).replace(real, ''), shape(fake).replace(fake, ''), real);
   }
 });
 test('人物檔案跟著進度增補，查到新住處會留下舊的', () => {
@@ -315,10 +315,56 @@ test('畫面程式沒有同名函式（後面的會默默蓋掉前面的，翻�
     assert.deepEqual(names.filter((n, i) => names.indexOf(n) !== i), [], f);
   }
 });
-test('底部只有輸入欄和思考；作答在待解便條，文字裡不再提舊按鈕', () => {
+test('底部只有輸入欄；待解和思考釘在右側，作答在待解便條，文字裡不再提舊按鈕', () => {
   const read = f => fs.readFileSync(path.join(__dirname, '..', f), 'utf8'), html = read('index.html');
   const bar = /<section id="ask">([\s\S]*?)<\/section>/.exec(html)[1];
-  assert.deepEqual([...bar.matchAll(/<(?:input|button)[^>]*?(?:id="(\w+)"|aria-label="([^"]+)")/g)].map(m => m[1] || m[2]), ['text', '去查', 'hint']);
+  assert.deepEqual([...bar.matchAll(/<(?:input|button)[^>]*?(?:id="(\w+)"|aria-label="([^"]+)")/g)].map(m => m[1] || m[2]), ['text', '去查']);
+  assert.match(html, /<div id="tags"><button id="todo"[^>]*>待解<\/button><button id="hint">思考<\/button><\/div>/);
   assert.match(bar, /placeholder="想查什麼？"/); assert.match(html, /id="todo"/); assert.match(html, /<dialog id="note"/);
   for (const f of ['engine.js', ...fs.readdirSync(dir).map(f => 'story/' + f)]) assert.doesNotMatch(read(f), /切到「/, f);
+});
+test('街圖和描圖紙：對得到彼此，座標在圖內，也有文字可以讀', () => {
+  const inside = (size, pts, where) => pts.forEach(p => assert.ok(p.length === 2 && p.every(v => v >= 0 && v <= size), `${where}：${p}`));
+  for (const s of Object.values(globalThis.MISTY)) for (const [id, d] of Object.entries(s.docs)) {
+    if (!d.map && !d.trace) continue;
+    const m = d.map || s.docs[d.trace.on]?.map, where = `${s.id} 的 ${id}`; assert.ok(m, `${where}：找不到街圖`);
+    assert.ok(d.body.some(b => b.photo), `${where}：要有文字說明`);
+    if (d.map) { for (const l of m.lanes) inside(m.size || 600, l.pts, where); inside(m.size || 600, [...(m.doors || []), ...(m.marks || [])].map(x => x.at), where); }
+    else inside(m.size || 600, [...d.trace.pts, ...(d.trace.stops || []).map(x => x.at)], where);
+  }
+});
+
+test('日期寫成「初六」也看得懂', () => {
+  const q = { type: 'date', accept: ['7月6日'] };
+  for (const t of ['七月初六', '7月初六', '七月 初六', '七月初六日', '民國四十七年七月初六']) assert.equal(E.judge(q, t), 'right', t);
+  assert.equal(E.judge(q, '初六'), 'partial'); assert.equal(E.judge(q, '七月初七'), 'wrong'); assert.equal(E.judge(q, '初七'), 'wrong');
+  assert.equal(E.judge(q, '七月初'), 'partial'); assert.equal(E.judge(q, '初六十'), 'format');
+  assert.equal(E.judge({ type: 'date', accept: ['7月10日'] }, '七月初十'), 'right');
+});
+
+const ch3 = globalThis.MISTY.chapter3;
+test('第三章能從頭玩到結局：猜對還要看過證物，報告要留白', () => {
+  const g = E.create(ch3), q = () => g.current().id;
+  g.answer('幫老闆撿帽子'); g.answer('第三站'); assert.equal(q(), 'stop'); g.visit('提盒'); assert.equal(q(), 'address');
+  g.answer('榕巷的六號'); g.visit('街圖'); assert.equal(q(), 'address'); g.visit('描圖紙'); assert.equal(q(), 'tree');
+  g.answer('後面相通'); g.visit('木匠'); assert.equal(q(), 'tree'); g.visit('小窗'); assert.equal(q(), 'broker'); assert.ok(g.state.docs.includes('dual'));
+  g.visit('月曆'); g.visit('契紙'); g.answer('經手的賴德發'); g.visit('取送簿'); g.answer('七月初六'); assert.equal(q(), 'copy');
+  g.seal({ 明晚住處: '榕巷' }); assert.equal(q(), 'copy'); g.seal({ 明晚住處: '' }); assert.equal(g.state.end, true); assert.equal(g.state.docs.length, 9);
+});
+test('第三章：各題的各種說法', () => {
+  const say = {
+    trick: [['帽子', '掉下來的帽子', '老闆頭上那頂帽子'], ['手帕', '不是帽子', '帽子或手帕']],
+    stop: [['三', '第三站', '第三順位', '不是第二站，是第三站'], ['二', '第四站', '第三或第四站', '不是第三站', '第十三站', '三層', '3號', '井巷三號']],
+    address: [['榕巷六號', '榕巷的六號', '六號榕巷', '榕巷六號那扇門', '第三站，榕巷六號'], ['六號', '榕巷十六號', '榕巷六十號', '榕巷五號或六號', '榕巷六號對面', '井巷三號', '不是榕巷六號']],
+    tree: [['後面相通', '同一個院子', '兩扇門共用一座天井', '他沒走街上，走天井', '不用走外面，從裡面穿過去', '從榕巷六號的天井走到井巷十二號', '從屋裡直接遞過去', '穿過楊桃天井到井巷', '穿過楊桃樹的天井到井巷', '從楊桃樹天井走過去', '從灶間後面的天井走到井巷', '兩間屋子後面打通', '後門通井巷十二號', '同一間房子前後門', '六號通到十二號', '兩門相通，穿過種楊桃的天井直接從後門放出來', '直接從屋後天井送過去', '前門榕巷六號後門井巷十二號', '前門在榕巷六號，後門在井巷十二號', '井巷十二號是後門，榕巷六號是前門', '兩棟屋子背後相連', '拆了木籬從天井走過去', '兩戶合用同一個院子', '沒經過新街，從天井穿過去'], ['同一棟房子', '沒有打通', '六號不通十二號', '天井種了楊桃樹', '從小窗看見有楊桃的天井', '楊桃', '後門', '不相通', '後面沒有通', '盒子洗過了', '用傘遮', '從天井看到楊桃樹', '從屋後天井看見楊桃', '前門榕巷六號', '後門井巷十二號', '前門榕巷六號後門井巷十號', '屋子後面有磚牆擋住', '把提盒從窗戶遞出去', '只是隔壁鄰居', '兩家各自有天井']],
+    broker: [['賴德發', '賴德發這個人', '不是黃添，是賴德發'], ['黃添', '何春', '賴德發或黃添']],
+  };
+  for (const [id, [right, wrong]] of Object.entries(say)) {
+    const q = ch3.questions.find(q => q.id === id);
+    for (const t of right) assert.equal(E.judge(q, t), 'right', `${id}：${t}`);
+    for (const t of wrong) assert.notEqual(E.judge(q, t), 'right', `${id}：${t}`);
+  }
+});
+test('第三章：交給周伯的底聯不能寫出住戶姓氏、藏身處和取送簿', () => {
+  const r = ch3.questions.at(-1); assert.doesNotMatch(r.fields.map(f => f.label + (f.value || '')).join(), /榕巷|天井|郭|蔡|陳|送衣|玉枝|阿泉/);
 });

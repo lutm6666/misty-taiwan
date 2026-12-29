@@ -77,7 +77,7 @@ document.addEventListener('visibilitychange', () => { if (audio) document.hidden
 
 /* ---------- 封面 ---------- */
 function cover() {
-  MistyPhoto.close(); $('#people').close(); drop(); quiet(); raining(false);
+  MistyPhoto.close(); globalThis.MistyMap?.close(); $('#people').close(); drop(); quiet(); raining(false);
   $('#game').hidden = true; $('#cover').hidden = false;
   $('#cases').replaceChildren(...Object.values(MISTY).map(s => {
     const saved = store.get(s.id), b = el('button', saved?.end ? 'shut' : '');
@@ -176,7 +176,7 @@ function desk() {
   if (now) bar.scrollLeft = now.offsetLeft - (bar.clientWidth - now.offsetWidth) / 2;
   if (!page) { const f = el('div', 'folder'); f.append(el('b', '', game.story.title), el('p', '', '還沒有證物。先去查訪。')); sheet.replaceChildren(f); }
   else if (page === REPORT) { if (sheet.firstChild !== form) sheet.replaceChildren(form); }
-  else if (sheet.firstChild?.dataset.doc !== game.story.id + '/' + page) sheet.replaceChildren(paper(page));
+  else if (sheet.firstChild?.dataset.doc !== tagOf(page)) sheet.replaceChildren(paper(page));
   const i = list.indexOf(page), [prev, next] = $$('#pager button');
   $('#pager').hidden = list.length < 2; $('#pager span').textContent = `${i + 1}／${list.length}`;
   prev.disabled = i <= 0; next.disabled = i >= list.length - 1;
@@ -186,14 +186,17 @@ function desk() {
 }
 
 const SKIN = { 帳冊: 'ledger', 表格: 'ledger', 抄本: 'ledger', 單據: 'slip', 字條: 'note', 紙片: 'scrap' };
+const isMap = d => Boolean(globalThis.MistyMap?.has(d));
+const tagOf = id => game.story.id + '/' + id + (isMap(game.story.docs[id]) ? ':' + game.state.docs.length : '');   // 拿到描圖紙後，街圖那頁要重畫才會多出「疊上」
 function paper(id) {
   const d = game.story.docs[id], pic = MistyPhoto.has(d), n = el('article', `paper ${pic ? 'black' : d.art ? 'object' : SKIN[d.kind] || 'note'}${d.cut ? ' cut' : ''}`), h = el('h3', '', d.title);
-  n.dataset.doc = game.story.id + '/' + id;
+  n.dataset.doc = tagOf(id);
   h.append(el('small', '', d.kind)); n.append(h);
   if (d.art) n.append(MistyArt.object(d.art));
   if (d.kind === '紙片') { const t = el('div', 'tri'), i = el('div'); i.append(MistyArt.plum()); t.append(i); n.append(t); }
   if (d.cut) n.append(MistyArt.plum());
-  if (pic) n.append(MistyPhoto.sheet(d, () => game.state.docs.map(i => game.story.docs[i]).filter(MistyPhoto.has)));
+  if (isMap(d)) n.append(MistyMap.sheet(id, () => Object.fromEntries(game.state.docs.map(i => [i, game.story.docs[i]]))));
+  else if (pic) n.append(MistyPhoto.sheet(d, () => game.state.docs.map(i => game.story.docs[i]).filter(MistyPhoto.has)));
   else for (const b of d.body) {
     if (typeof b === 'string') n.append(el('p', '', b));
     else if (b.seal) n.append(MistyArt.crackedSeal());
@@ -354,7 +357,7 @@ let asked = null, writing = null, looked = null, reply = null, struck = new Set(
 const solved = () => { const at = q => { const i = game.state.done.indexOf(q.id); return i < 0 && q.by ? game.state.done.indexOf(q.by) : i; }; return game.story.questions.filter(q => at(q) >= 0).sort((a, b) => at(a) - at(b)).map(q => q.id); };
 function ask() {
   const q = game.current(), b = $('#todo');
-  $('#ask').hidden = game.state.end;
+  $('#ask').hidden = $('#hint').hidden = game.state.end;
   $('#hint').textContent = isReport() ? '謄清本' : '思考';
   b.textContent = q ? '待解' : '已解'; b.classList.toggle('new', Boolean(q) && looked !== q.id);
   b.setAttribute('aria-label', q ? `待解便條：${q.ask}` : '待解便條');
