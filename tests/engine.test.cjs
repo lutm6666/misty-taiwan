@@ -451,8 +451,8 @@ test('第四章：何春為何相信、黃添要什麼、月琴的下落，都�
   assert.match(said('stall'), /回鄉.*陳伯過身.*認得他兒子的字.*買屋沒談成/); assert.match(said('returnDay'), /哄兒子把鑰匙交出去/);
   assert.match(said('purpose'), /訂錢一收.*只能認賠.*郭家.*陳家/); assert.match(said('tonight'), /月琴今晚還活著/);
 });
-test('第四章：交給周伯的底聯不提代筆人、月琴、買方和證人', () => {
-  const r = ch4.questions.at(-1); assert.doesNotMatch(JSON.stringify(r.fields.map(f => [f.label, f.value || ''])), /何春|月琴|黃添|和泰|阿泉|玉枝|木匠|渡口/);
+test('第四章：交給周伯的底聯不提代筆人、月琴、買方、證人，也看不出假信已識破', () => {
+  const r = ch4.questions.at(-1); assert.doesNotMatch(JSON.stringify(r.fields.map(f => [f.label, f.value || ''])), /何春|月琴|黃添|和泰|阿泉|玉枝|木匠|渡口|陳|過世|七月/);
 });
 test('跨章的人物：後一章只寫新增的段落，不重抄前章', () => {
   const P = globalThis.MISTY_PEOPLE, texts = p => (p.bio || []).filter(f => f !== '＊').map(f => parse(f).text);
