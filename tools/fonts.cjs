@@ -3,7 +3,7 @@
 const fs = require('fs'), path = require('path'), root = path.join(__dirname, '..');
 const FONTS = [['Cactus Classical Serif', 'cactus'], ['Iansui', 'iansui']];
 function characters() {
-  const files = ['index.html', 'ui.js', 'art.js', 'photo.js', 'map.js', 'people.js', 'lore.js', 'engine.js', ...fs.readdirSync(path.join(root, 'story')).filter(f => f.endsWith('.js')).map(f => 'story/' + f)];
+  const files = ['index.html', 'ui.js', 'art.js', 'photo.js', 'map.js', 'fold.js', 'people.js', 'lore.js', 'engine.js', ...fs.readdirSync(path.join(root, 'story')).filter(f => f.endsWith('.js')).map(f => 'story/' + f)];
   const all = new Set(files.map(f => fs.readFileSync(path.join(root, f), 'utf8')).join(''));
   for (let c = 33; c < 127; c++) all.add(String.fromCharCode(c));
   // 玩家常會自己打的字

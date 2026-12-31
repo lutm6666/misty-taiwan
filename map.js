@@ -51,16 +51,14 @@ globalThis.MistyMap = (() => {
   /* ---------- 桌上 ---------- */
   // held 是手上所有證物 { 編號: 證物 }，街圖和描圖紙都在手上才能疊
   function sheet(id, held) {
-    const doc = held()[id], n = make('div', 'album maps'), print = make('button', 'print flat'), bar = make('div', 'tools'), text = make('details'), pair = () => {
+    const doc = held()[id], n = make('div', 'album maps'), print = make('button', 'print flat'), bar = make('div', 'tools'), pair = () => {
       const h = held(), t = doc.trace ? id : Object.keys(h).find(k => h[k].trace?.on === id), m = doc.trace ? doc.trace.on : id;
       return h[m] && t ? [h[m], h[t], t] : null;
     };
     const go = () => { const p = pair(); show(p ? p[0] : doc, p?.[1], p?.[2]); };
-    print.type = 'button'; print.append(sheetOf(doc)); print.setAttribute('aria-label', `攤開看：${doc.title}`); print.onclick = go;
+    print.type = 'button'; print.append(sheetOf(doc)); print.setAttribute('aria-label', [`攤開看：${doc.title}`, ...doc.body.map(b => b.photo).filter(Boolean)].join('。')); print.onclick = go;
     bar.append(button(pair() ? (doc.trace ? '疊到街圖上' : '疊上描圖紙') : '攤開看', go));
-    text.append(make('summary', '', '看不清楚，讀文字'));
-    for (const b of doc.body) if (typeof b === 'string' || b.photo) text.append(make('p', '', b.photo || b));
-    n.append(print, bar, ...doc.body.filter(b => b.hand).map(b => make('p', 'hand', b.hand)), text);
+    n.append(print, bar, ...doc.body.filter(b => b.hand).map(b => make('p', 'hand', b.hand)));
     return n;
   }
 
