@@ -461,3 +461,11 @@ test('跨章的人物：後一章只寫新增的段落，不重抄前章', () =>
     for (const t of texts(p).filter(t => !old.includes(t))) for (const o of old) for (let i = 0; i + 14 <= t.length; i++) assert.ok(!o.includes(t.slice(i, i + 14)), `${s.id} ${p.name}：${t.slice(i, i + 14)}`);
   }
 });
+test('第四章：店主一提到木匠就查得到，再查一次問出約條；先看舊家書再去渡口，話也接得上', () => {
+  const g = E.create(ch4);
+  for (const t of ['家書', '兒子的來信']) g.visit(t);
+  g.answer('7/18'); g.visit('舊家書'); assert.doesNotMatch(text(g.visit('渡口')), /還差舊家書/);
+  g.answer('修傘攤'); g.visit('底稿'); g.answer('8/2'); for (const t of ['字條', '月曆', '契紙']) g.visit(t);
+  g.answer('黃添'); g.visit('請款單'); assert.match(text(g.visit('春雨')), /木匠/);
+  g.visit('木匠'); assert.ok(g.state.docs.includes('work')); g.visit('木匠'); assert.ok(g.state.docs.includes('deal'));
+});
