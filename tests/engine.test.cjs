@@ -469,3 +469,7 @@ test('第四章：店主一提到木匠就查得到，再查一次問出約條�
   g.answer('黃添'); g.visit('請款單'); assert.match(text(g.visit('春雨')), /木匠/);
   g.visit('木匠'); assert.ok(g.state.docs.includes('work')); g.visit('木匠'); assert.ok(g.state.docs.includes('deal'));
 });
+test('圖的下面不放「看不清楚，讀文字」', () => {
+  const root = path.join(__dirname, '..');
+  for (const f of fs.readdirSync(root).filter(f => /\.(js|html|css)$/.test(f))) assert.doesNotMatch(fs.readFileSync(path.join(root, f), 'utf8'), /讀文字|看不清楚，|'details'|<details/, f);
+});
