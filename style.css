@@ -100,6 +100,11 @@ header h2 small{color:#c3a873;margin-left:.9em;font-size:.86em}
 .paper .photo{background:#2f2820;color:#d8ccb4;padding:1rem;border:9px solid #efe6cf}
 .paper>button{display:block;margin:1.1rem auto 0;padding:.2rem 1.3rem;border:1px solid currentColor;letter-spacing:.12em}
 .paper svg{display:block;overflow:visible}
+.fold{margin:.9rem 0 .2rem}.leaf{position:relative;display:flex;justify-content:flex-end;height:12.5rem;perspective:1100px}
+.half{display:flex;width:50%;height:100%;background:var(--leaf),#efe3c2;box-shadow:0 2px 6px rgba(60,35,10,.4)}.half>div{flex:1;min-width:0;display:flex;flex-direction:column;align-items:center;padding-top:.7rem;border-left:1px solid rgba(140,58,40,.28)}
+.half b,.half span{writing-mode:vertical-rl;white-space:nowrap;font:400 1.22rem/1 var(--hand);letter-spacing:.06em}.half b{height:5.4rem;color:var(--ink)}.half svg{width:2rem;height:4.7rem;margin-top:.15rem;transition:opacity .5s}.half path{fill:none;stroke:#28304a;stroke-width:2.6;stroke-linejoin:round;stroke-linecap:round;opacity:.88}
+.half.back{position:absolute;left:0;top:0;transform-origin:100% 50%;transition:transform .8s cubic-bezier(.45,.05,.3,1),background-color .5s;border-right:1px solid rgba(80,45,15,.55)}.half.back>div{border-left-color:transparent}.half.back span{margin-top:6.2rem;font-size:1.3rem;color:var(--pen);opacity:.72;transform:scaleX(-1)}
+.shut .half.back{transform:rotateY(180deg);background:rgba(243,232,203,.42)}.shut .half.back span{opacity:1;font-weight:700}.shut .half svg{opacity:.13}
 .paper .seal{margin:.4rem 0 .4rem auto}
 /* 帳冊：線裝與紅格 */
 .ledger{transform:rotate(-.4deg);padding-left:3.3rem;background:linear-gradient(90deg,rgba(60,30,8,.42),transparent 2.6rem),var(--leaf),#f3e3b8;background-blend-mode:normal,multiply}

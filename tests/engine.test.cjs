@@ -347,6 +347,14 @@ test('街圖和描圖紙：對得到彼此，座標在圖內，也有文字可�
   }
 });
 
+test('可以摺的紙：兩半欄數一樣，字數放得下，也算進證物字數', () => {
+  for (const s of Object.values(globalThis.MISTY)) for (const [id, d] of Object.entries(s.docs)) for (const { fold } of d.body.filter(b => b.fold)) {
+    const where = `${s.id} 的 ${id}`; assert.equal(fold.marks.length, fold.heads.length, where); assert.ok(fold.marks.length >= 3 && fold.marks.length <= 5, where);
+    assert.ok(fold.heads.every(t => t.length <= 5) && fold.marks.every(t => t.length <= 3), where); assert.equal(new Set(fold.marks).size, fold.marks.length, where);
+  }
+  const story = structuredClone(globalThis.MISTY.practice), id = Object.keys(story.docs)[0]; story.docs[id].body = [{ fold: { marks: ['字'.repeat(150)], heads: ['字'.repeat(60)] } }];
+  assert.ok(E.validate(story).some(x => x.includes('200')));
+});
 test('日期寫成「初六」也看得懂', () => {
   const q = { type: 'date', accept: ['7月6日'] };
   for (const t of ['七月初六', '7月初六', '七月 初六', '七月初六日', '民國四十七年七月初六']) assert.equal(E.judge(q, t), 'right', t);

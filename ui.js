@@ -214,6 +214,7 @@ function paper(id) {
   else for (const b of d.body) {
     if (typeof b === 'string') n.append(el('p', '', b));
     else if (b.seal) n.append(MistyArt.crackedSeal());
+    else if (b.fold) n.append(MistyFold.sheet(b.fold));
     else if (b.table) {
       const t = el('table');
       for (const r of b.table) { const tr = t.insertRow(); for (const c of r) { const td = tr.insertCell(); if (typeof c === 'string') td.textContent = c; else { td.className = 'late'; td.textContent = c.late; } } }
