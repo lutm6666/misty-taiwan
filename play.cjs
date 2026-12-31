@@ -12,7 +12,7 @@ if (!story) { console.log('有這些案子：' + Object.keys(globalThis.MISTY).j
 const g = E.create(story), find = name => g.state.docs.find(d => story.docs[d].title.includes(name));
 const cell = c => (typeof c === 'string' ? c : `${c.late}（不同墨色）`);
 const pictures = d => (d.images || [d.image]).filter(Boolean).map(x => `（圖檔）img/${x.image || x}.webp`);
-const show = d => [`【${story.docs[d].title}】`, ...pictures(story.docs[d]), ...story.docs[d].body.map(b => typeof b === 'string' ? b : b.table ? b.table.map(r => r.map(cell).join(' ｜ ')).join('\n') : b.hand ? `（手寫）${b.hand}` : b.stamp || b.seal ? `（印）${b.stamp || b.seal}` : `（照片）${b.photo}`), ...(story.docs[d].echo === undefined ? [] : ['（可以「聽」）'])].join('\n');
+const show = d => [`【${story.docs[d].title}】`, ...pictures(story.docs[d]), ...story.docs[d].body.map(b => typeof b === 'string' ? b : b.table ? b.table.map(r => r.map(cell).join(' ｜ ')).join('\n') : b.fold ? `（一張紙，正中央一道直摺，可以沿著它把左半摺到右半上）\n左半，由左到右，字都左右相反：${b.fold.marks.join(' ｜ ')}\n右半，由左到右是欄頭，底下的日期都塗掉了：${b.fold.heads.join(' ｜ ')}`: b.hand ? `（手寫）${b.hand}` : b.stamp || b.seal ? `（印）${b.stamp || b.seal}` : `（照片）${b.photo}`), ...(story.docs[d].echo === undefined ? [] : ['（可以「聽」）'])].join('\n');
 const line = e => e.guide ? `【查訪可以查什麼】${e.guide.map(x => x.join('：')).join('、')}。${e.text}` : e.doc ? `＋取得證物：${story.docs[e.doc].title}` : e.me ? `> ${e.mode} ${e.text}` : e.hint ? `提示 ${e.hint}/${e.of}：${e.text}` : e.who ? `${e.who}「${e.text}」` : e.text;
 // 兩本冊子：只有查到的才翻得到，和網頁一樣
 const books = () => ({ 人物冊: g.people([globalThis.MISTY_PEOPLE.me, ...globalThis.MISTY_PEOPLE[id]].map(p => (p.name === '沈硯生' ? { ...p, bio: p.bio.filter(f => f[1] !== 'echo') } : p))), 見聞冊: g.people(globalThis.MISTY_LORE[id]) });

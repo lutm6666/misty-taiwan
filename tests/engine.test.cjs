@@ -74,7 +74,7 @@ test('查不到時，依寫的內容給對應的回話', () => {
 test('猜中還沒開放的查訪，回話和無關的詞同一個樣子', () => {
   for (const s of Object.values(globalThis.MISTY)) {
     const shape = t => { const g = E.create(s); return g.visit(t).at(-1).text; };
-    for (const [real, fake] of { practice: [['豆漿店', '水果店'], ['春生', '冬生'], ['阿土', '阿珠']], chapter1: [['阿順', '阿珠'], ['孩子', '老師'], ['失物簿', '相命簿']], chapter2: [['飯鋪', '雜貨鋪'], ['水生', '嗚啦'], ['永昌號', '永發號'], ['裁相刀', '水果刀']], chapter3: [['玉枝姨', '玉蘭姨'], ['取送簿', '相命簿'], ['契紙', '符紙']] }[s.id]) assert.equal(shape(real).replace(real, ''), shape(fake).replace(fake, ''), real);
+    for (const [real, fake] of { practice: [['豆漿店', '水果店'], ['春生', '冬生'], ['阿土', '阿珠']], chapter1: [['阿順', '阿珠'], ['孩子', '老師'], ['失物簿', '相命簿']], chapter2: [['飯鋪', '雜貨鋪'], ['水生', '嗚啦'], ['永昌號', '永發號'], ['裁相刀', '水果刀']], chapter3: [['玉枝姨', '玉蘭姨'], ['取送簿', '相命簿'], ['契紙', '符紙']], chapter4: [['渡口', '山口'], ['請款單', '募款單'], ['木匠', '鐵匠']] }[s.id]) assert.equal(shape(real).replace(real, ''), shape(fake).replace(fake, ''), real);
   }
 });
 test('人物檔案跟著進度增補，查到新住處會留下舊的', () => {
@@ -409,4 +409,55 @@ test('吳家為什麼也收到假相片：第二章先留疑問，第三章的�
   assert.match(wu, /屋主.*搬走.*租的/); assert.ok(ch2.recap.open.some(t => /吳家.*租/.test(t)));
   assert.match(s.questions.find(q => q.id === 'tree').then.say.map(l => l.text || l).join(''), /沒有屋子可賣.*嚇屋主趕人/);
   assert.ok(s.recap.known.some(([q, a]) => /吳家.*租/.test(q) && /空屋/.test(a)));
+});
+
+const ch4 = globalThis.MISTY.chapter4;
+test('第四章能從頭玩到結局：線索沒看過就不過關，代筆人要留白', () => {
+  const g = E.create(ch4), q = () => g.current()?.id;
+  g.visit('家書'); g.answer('七月十八日'); assert.equal(q(), 'day'); g.visit('兒子的來信'); assert.equal(q(), 'stall');
+  g.visit('舊家書'); g.visit('渡口'); g.answer('茶攤前'); assert.equal(q(), 'stall'); g.answer('修傘攤旁邊'); assert.equal(q(), 'returnDay');
+  g.answer('8/2'); assert.equal(q(), 'returnDay'); g.visit('底稿'); assert.equal(q(), 'agent');
+  for (const t of ['字條', '月曆', '契紙']) g.visit(t);
+  g.answer('賴德發'); assert.equal(q(), 'agent'); g.answer('黃添'); assert.equal(q(), 'purpose');
+  for (const t of ['請款單', '散頁', '板壁', '木匠']) g.visit(t);
+  g.answer('看屋收訂金'); assert.equal(q(), 'tonight');
+  g.visit('阿泉'); g.visit('回條'); g.answer('針收到了，線呢'); assert.equal(q(), 'copy');
+  assert.match(text(g.seal({ 寫信的人: '何春' })), /躲得了/); assert.equal(q(), 'copy');
+  g.seal({ 寫信的人: '' }); assert.equal(g.state.end, true); assert.equal(g.state.docs.length, Object.keys(ch4.docs).length);
+});
+test('第四章：各題的各種說法', () => {
+  const say = {
+    day: [['7/18', '七月十八', '七月十八日晚上'], ['七月九日', '7/16', '七月廿一日', '八月二日']],
+    stall: [['修傘攤', '修傘的旁邊', '何春', '修傘攤旁邊那攤'], ['茶攤前', '樹下']],
+    returnDay: [['八月二日', '8/2', '八月初二'], ['8/5', '8/8', '7/21', '7/31']],
+    agent: [['黃添', '是黃添'], ['何春', '賴德發', '葉進']],
+    purpose: [['看屋收訂', '客人來看屋，黃添收訂金', '帶客人看兩間店面，收訂金', '收訂金，帶買主看房子', '客人看店，付一成', '趁兒子沒回來，帶客人看屋收訂金', '看房付頭款', '客人來看房子，黃添要收客人的錢'],
+      ['看屋', '收訂金', '拆牆', '過戶', '看房子談價錢', '看屋確定', '不是看屋收訂金', '賣房子']],
+    tonight: [['針收到了，線呢？', '線呢', '針', '借針那句', '不是補衫，是針收到了', '後面問線的那句'], ['補衫', '補天', '飯錢清', '△七', '針沒收到']],
+  };
+  for (const [id, [right, wrong]] of Object.entries(say)) {
+    const q = ch4.questions.find(q => q.id === id);
+    for (const t of right) assert.equal(E.judge(q, t), 'right', `${id}：${t}`);
+    for (const t of wrong) assert.notEqual(E.judge(q, t), 'right', `${id}：${t}`);
+  }
+});
+test('第四章：底稿摺回去，每個日期對到的欄頭和答案一致', () => {
+  const { marks, heads } = ch4.docs.draft.body.find(b => b.fold).fold, under = h => marks[marks.length - 1 - heads.indexOf(h)];
+  assert.equal(under('八月返家'), '二日'); assert.equal(under('七月交信'), '廿一日');   // 廿一日和信末日期相同，玩家能自己驗證摺法
+  assert.match(ch4.docs.home.body[0].hand, /七月廿一日$/); assert.equal(E.judge(ch4.questions.find(q => q.id === 'returnDay'), '八月' + under('八月返家')), 'right');
+});
+test('第四章：何春為何相信、黃添要什麼、月琴的下落，都在必經台詞裡講到', () => {
+  const said = id => { const q = ch4.questions.find(q => q.id === id); return [...q.then.say, ...q.proof.flatMap(p => ch4.topics.find(t => t.give?.includes(p)).say)].map(l => l.text || l).join(''); };
+  assert.match(said('stall'), /回鄉.*陳伯過身.*認得他兒子的字.*買屋沒談成/); assert.match(said('returnDay'), /哄兒子把鑰匙交出去/);
+  assert.match(said('purpose'), /訂錢一收.*只能認賠.*郭家.*陳家/); assert.match(said('tonight'), /月琴今晚還活著/);
+});
+test('第四章：交給周伯的底聯不提代筆人、月琴、買方和證人', () => {
+  const r = ch4.questions.at(-1); assert.doesNotMatch(JSON.stringify(r.fields.map(f => [f.label, f.value || ''])), /何春|月琴|黃添|和泰|阿泉|玉枝|木匠|渡口/);
+});
+test('跨章的人物：後一章只寫新增的段落，不重抄前章', () => {
+  const P = globalThis.MISTY_PEOPLE, texts = p => (p.bio || []).filter(f => f !== '＊').map(f => parse(f).text);
+  for (const s of Object.values(globalThis.MISTY)) for (const p of P[s.id].filter(p => p.from)) {
+    const old = texts(P[p.from].find(o => o.name === p.name));
+    for (const t of texts(p).filter(t => !old.includes(t))) for (const o of old) for (let i = 0; i + 14 <= t.length; i++) assert.ok(!o.includes(t.slice(i, i + 14)), `${s.id} ${p.name}：${t.slice(i, i + 14)}`);
+  }
 });
